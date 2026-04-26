@@ -32,7 +32,7 @@ from hand-written ones.
 |---|---|---|---|
 | 1 | Linear join chain: `from()`, `join()`, `filter()`, `fn()` | Complete | `JoinBuilder` (templates), `DataSource`, `RuleDefinition`, `RuleResult` |
 | 2 | First/Second split, END phantom type, bi-linear joins (15 overloads) | Complete | `Join0Gate`, `Join0First`, `BaseRuleBuilder`, `JoinGate` |
-| 3a | `not()`/`exists()` constraint scopes | Complete | `NotScope`, `ExistsScope` |
+| 3a | `not()`/`exists()` constraint scopes | Complete | Chain form: `NotScope`, `ExistsScope`; Lambda form: `not(Consumer)`, `exists(Consumer)` with outer fact access |
 | 3b | OOPath traversal: `path2()..path6()` | Complete | `RuleOOPathBuilder`, `BaseTuple`, `PathContext`, `OOPathStep` |
 | 4 | `Variable<T>` cross-fact binding | Complete | `Variable`, `Predicate3`, `Predicate4` |
 | 5 | `extensionPoint()`/`extendsRule()` cross-rule inheritance | Complete | `RuleExtendsPoint`, `RuleBuilder.extendsRule()`, `ParametersFirst.extendsRule()` |
@@ -300,21 +300,39 @@ public Object scopeTemplate() { ... }
 
 `alwaysEmit = true` prevents boundary omission — these methods should exist on all arities.
 
-### Sandbox Simplification: Global Scope Evaluation
+### Scope Evaluation
 
-The scope sub-network is registered with the outer `rd` upfront at `not()`/`exists()` call
-time. During `matchedTuples()`, it evaluates independently of the specific outer fact
-combination — it runs against `ctx` globally:
+**Scope evaluation:** Two forms are available:
+- **Lambda form** (`not(scope -> ...)`, `exists(scope -> ...)`): evaluates per outer tuple. Scope predicates receive all outer facts plus inner facts, enabling type-safe cross-scope references. The scope IS a `JoinNGate` of the outer arity — chain `join()` and `filter()` inside exactly as in the outer chain.
+- **Chain form** (`.not().join().filter().end()`): evaluates globally against ctx. No outer fact access. Retained for simple cases.
+
+#### Lambda-scope form (with outer fact access)
 
 ```java
-.filter(facts -> negations.stream()
-        .allMatch(neg -> neg.matchedTuples(ctx).isEmpty()))
-.filter(facts -> existences.stream()
-        .allMatch(ex -> !ex.matchedTuples(ctx).isEmpty()))
+// Find persons with no orders exceeding their account balance
+builder.from(Ctx::persons)                         // Join1First<DS, Person>
+    .join(Ctx::accounts)                           // Join2First<DS, Person, Account>
+    .filter((ctx, p, a) -> a.ownerId() == p.id())
+    .not(scope -> scope                            // scope: Join2Gate<Void, DS, Person, Account>
+        .join(Ctx::orders)                         //   → Join3First<..., Order>
+        .filter((ctx, p, a, o) ->                  // p, a from outer; o is inner
+            o.customerId() == p.id()
+            && o.amount() > a.balance()))
+    .fn((ctx, p, a) -> ...);
 ```
 
-Full Drools tracks the per-outer-tuple connection via beta memory. The sandbox simplification
-is sufficient for API design validation.
+Java resolves `not()` vs `not(Consumer)` by overload. Chained scopes work naturally:
+
+```java
+builder.from(Ctx::persons)
+    .not(scope -> scope
+        .join(Ctx::orders)
+        .filter((ctx, p, o) -> o.customerId() == p.id() && o.amount() > 1000))
+    .exists(scope -> scope
+        .join(Ctx::accounts)
+        .filter((ctx, p, a) -> a.ownerId() == p.id() && a.balance() > 500))
+    .fn((ctx, p) -> ...);
+```
 
 ### Permuplate Features Exercised
 
