@@ -10,6 +10,7 @@ import io.quarkiverse.permuplate.PermuteParam;
 import io.quarkiverse.permuplate.PermuteReturn;
 import io.quarkiverse.permuplate.PermuteDefaultReturn;
 import io.quarkiverse.permuplate.PermuteSealedFamily;
+import io.quarkiverse.permuplate.PermuteSelf;
 import io.quarkiverse.permuplate.PermuteTypeParam;
 
 /**
@@ -155,6 +156,10 @@ public class JoinBuilder {
          * <p>Sandbox simplification: the scope evaluates independently of the specific
          * outer fact combination (runs against ctx globally). Full Drools tracks the
          * per-tuple connection via beta memory.
+         *
+         * <p>For type-safe access to outer facts inside the scope, prefer the lambda overload:
+         * {@link #not(java.util.function.Consumer)} / {@link #exists(java.util.function.Consumer)}.
+         * The lambda scope evaluates per outer tuple; the chain form evaluates globally.
          */
         @PermuteMethod(varName = "scope", values = {"not", "exists"}, name = "${scope}",
                        macros = {"Scope=capitalize(scope)"})
@@ -164,6 +169,71 @@ public class JoinBuilder {
         @PermuteBody(body = "{ RuleDefinition<DS> scopeRd = new RuleDefinition<>(\"${scope}-scope\"); rd.add${Scope}(scopeRd); return new ${Scope}Scope<>(this, scopeRd); }")
         public Object scopeTemplate() {
             return null; // replaced by @PermuteBody
+        }
+
+        /**
+         * Lambda-scope not: the outer fact combination is valid ONLY IF the scope produces
+         * zero matching tuples. Unlike the chain form ({@code not().join().filter().end()}),
+         * the scope predicate here receives ALL outer facts as well as inner facts — enabling
+         * type-safe cross-scope references.
+         *
+         * <p>The scope parameter is a {@code JoinNGate} of the same outer arity. Call
+         * {@code scope.join()} and {@code scope.filter()} exactly as you would in the outer
+         * chain; predicates see outer facts first, then inner facts:
+         * <pre>{@code
+         * builder.from(Ctx::persons)
+         *     .not(scope -> scope
+         *         .join(Ctx::orders)
+         *         .filter((ctx, p, o) -> o.customerId().equals(p.name())))
+         *     .fn((ctx, p) -> ...);
+         * }</pre>
+         *
+         * <p>Evaluation: per-outer-tuple (one scope evaluation per outer fact combination),
+         * unlike the chain form which evaluates globally.
+         */
+        /**
+         * Lambda-scope not/exists: the outer fact combination is tested per outer tuple.
+         * Unlike the chain form ({@code not().join().filter().end()}), scope predicates
+         * receive ALL outer facts as well as inner facts — enabling type-safe cross-scope
+         * references.
+         *
+         * <p>The scope parameter is a {@code JoinNGate} of the same outer arity. Call
+         * {@code scope.join()} and {@code scope.filter()} exactly as in the outer chain;
+         * predicates see outer facts first, then inner facts:
+         * <pre>{@code
+         * builder.from(Ctx::persons)
+         *     .not(scope -> scope
+         *         .join(Ctx::orders)
+         *         .filter((ctx, p, o) -> o.customerId().equals(p.name())))
+         *     .fn((ctx, p) -> ...);
+         * }</pre>
+         *
+         * <p>Java resolves {@code not()} vs {@code not(Consumer)} by overload.
+         * The chain form evaluates globally; the lambda form evaluates per outer tuple.
+         */
+        @PermuteMethod(varName = "scope", values = {"not", "exists"}, name = "${scope}",
+                       macros = {"Scope=capitalize(scope)"})
+        @PermuteReturn(className = "Join${i}Gate", typeArgs = "'END, DS, ' + alphaList", alwaysEmit = true)
+        @PermuteBody(body = "{ RuleDefinition<DS> scopeRd = new RuleDefinition<>(\"${scope}-scope\"); rd.add${Scope}(scopeRd); for (int k = 0; k < rd.factArity(); k++) scopeRd.addOuterPlaceholder(); scopeFn.accept(cast(newScopeBuilder(scopeRd))); return cast(this); }")
+        public Object lambdaScopeTemplate(
+                @PermuteDeclr(type = "java.util.function.Consumer<Join${i}Gate<Void, DS, ${alphaList}>>")
+                Object scopeFn) {
+            return null; // replaced by @PermuteBody
+        }
+
+        /**
+         * Factory: constructs a scope builder of the current generated arity backed by
+         * a fresh RuleDefinition. Returns {@code Object} so that {@code cast()} at the
+         * call site handles the type — this is the only string-template surface required,
+         * because Java has no syntax for "construct an instance of my own generated class."
+         *
+         * <p>END is {@code Void}: the scope builder is discarded when the lambda returns
+         * and never calls {@code end()}.
+         */
+        @PermuteReturn(className = "Join${i}Gate", typeArgs = "'Void, DS, ' + alphaList", alwaysEmit = true)
+        @PermuteBody(body = "{ return new Join${i}Gate<>(null, scopeRd); }")
+        protected Object newScopeBuilder(RuleDefinition<DS> scopeRd) {
+            return new Join0Gate<>(null, scopeRd); // template placeholder — replaced by @PermuteBody
         }
 
         /**

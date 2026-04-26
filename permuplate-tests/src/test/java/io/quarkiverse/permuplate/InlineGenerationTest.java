@@ -834,23 +834,23 @@ public class InlineGenerationTest {
 
         String src = java.nio.file.Files.readString(generatedFile.toPath());
 
-        // Sealed interfaces are present
-        assertThat(src).contains("sealed interface JoinBuilderSecond");
+        // Sealed interfaces are present (JoinNSecond was renamed to JoinNGate)
+        assertThat(src).contains("sealed interface JoinBuilderGate");
         assertThat(src).contains("sealed interface JoinBuilderFirst");
 
         // permits expanded to full family ranges
-        assertThat(src).contains("permits Join1Second, Join2Second, Join3Second, Join4Second, Join5Second, Join6Second");
+        assertThat(src).contains("permits Join1Gate, Join2Gate, Join3Gate, Join4Gate, Join5Gate, Join6Gate");
         assertThat(src).contains("permits Join1First, Join2First, Join3First, Join4First, Join5First, Join6First");
 
-        // All generated Second classes implement JoinBuilderSecond
-        assertThat(src).contains("implements JoinSecond<DS>, JoinBuilderSecond<END, DS>");
+        // All generated Gate classes implement JoinBuilderGate
+        assertThat(src).contains("implements JoinGate<DS>, JoinBuilderGate<END, DS>");
 
         // All generated First classes implement JoinBuilderFirst
         assertThat(src).contains("implements JoinBuilderFirst<END, DS>");
 
         // Template sentinel classes are absent from structural declarations (keepTemplate=false)
         // (Javadoc comments in generated output may still reference the sentinel names)
-        assertThat(src).doesNotContain("class Join0Second");
+        assertThat(src).doesNotContain("class Join0Gate");
         assertThat(src).doesNotContain("class Join0First");
     }
 }
