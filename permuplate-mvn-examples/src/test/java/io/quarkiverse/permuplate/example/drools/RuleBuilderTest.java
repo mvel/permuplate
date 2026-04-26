@@ -498,6 +498,115 @@ public class RuleBuilderTest {
     }
 
     // =========================================================================
+    // Lambda not()/exists() scopes — per-outer-tuple evaluation
+    // =========================================================================
+
+    @Test
+    public void testLambdaNotScopeReferencesOuterFact() {
+        // not(scope) references the outer Person by name.
+        // Alice: scope finds ACC1 (name matches "Alice" && balance > 500) → scope matches → Alice BLOCKED
+        // Bob:   scope finds nothing (name "Bob" never matches "Alice") → scope empty → Bob PASSES
+        var rule = builder.from(Ctx::persons)
+                .not(scope -> scope
+                        .join(Ctx::accounts)
+                        .filter((ctx, p, a) -> p.name().equals("Alice") && a.balance() > 500.0))
+                .fn((ctx, p) -> {
+                });
+
+        rule.run(ctx);
+        assertThat(rule.executionCount()).isEqualTo(1);
+        assertThat(((Person) rule.capturedFact(0, 0)).name()).isEqualTo("Bob");
+    }
+
+    @Test
+    public void testLambdaExistsScopeReferencesOuterFact() {
+        // exists(scope) references the outer Person by age.
+        // Alice (30): scope finds ACC1 where p.age() > 20 && balance > 500 → scope matches → Alice PASSES
+        // Bob (17):   scope finds nothing (17 not > 20) → scope empty → Bob BLOCKED
+        var rule = builder.from(Ctx::persons)
+                .exists(scope -> scope
+                        .join(Ctx::accounts)
+                        .filter((ctx, p, a) -> p.age() > 20 && a.balance() > 500.0))
+                .fn((ctx, p) -> {
+                });
+
+        rule.run(ctx);
+        assertThat(rule.executionCount()).isEqualTo(1);
+        assertThat(((Person) rule.capturedFact(0, 0)).name()).isEqualTo("Alice");
+    }
+
+    @Test
+    public void testLambdaNotTwoOuterFacts() {
+        // Outer chain: persons × accounts. Scope references BOTH outer facts.
+        // Filter: "no order where amount > person.age AND amount < account.balance"
+        // Alice(30)+ACC1(1000): ORD1(150) → 150>30 AND 150<1000 → scope matches → BLOCKED
+        // Alice(30)+ACC2(50):   ORD1(150) → 150>30 AND 150<50 false; ORD2(25) → 25>30 false → empty → PASSES
+        // Bob(17)+ACC1(1000):   ORD1(150) → 150>17 AND 150<1000 → scope matches → BLOCKED
+        // Bob(17)+ACC2(50):     ORD2(25) → 25>17 AND 25<50 → scope matches → BLOCKED
+        // Only (Alice, ACC2) survives.
+        var rule = builder.from(Ctx::persons)
+                .join(Ctx::accounts)
+                .not(scope -> scope
+                        .join(Ctx::orders)
+                        .filter((ctx, p, a, o) -> o.amount() > p.age() && o.amount() < a.balance()))
+                .fn((ctx, p, a) -> {
+                });
+
+        rule.run(ctx);
+        assertThat(rule.executionCount()).isEqualTo(1);
+        assertThat(((Person) rule.capturedFact(0, 0)).name()).isEqualTo("Alice");
+        assertThat(((Account) rule.capturedFact(0, 1)).id()).isEqualTo("ACC2");
+    }
+
+    @Test
+    public void testChainedLambdaNotThenExists() {
+        // not(scope): blocks Alice (name matches && balance > 500), Bob passes
+        // exists(scope): requires p.age() > 20 && balance > 500 — Bob(17) fails → Bob blocked
+        // Result: 0 executions
+        var rule = builder.from(Ctx::persons)
+                .not(scope -> scope
+                        .join(Ctx::accounts)
+                        .filter((ctx, p, a) -> p.name().equals("Alice") && a.balance() > 500.0))
+                .exists(scope -> scope
+                        .join(Ctx::accounts)
+                        .filter((ctx, p, a) -> p.age() > 20 && a.balance() > 500.0))
+                .fn((ctx, p) -> {
+                });
+
+        rule.run(ctx);
+        assertThat(rule.executionCount()).isEqualTo(0);
+    }
+
+    @Test
+    public void testLambdaAndChainFormCoexist() {
+        // Chain form and lambda form both callable; chain form uses global eval (existing behaviour).
+        // Both: no account where balance < person.age... wait, use simpler shared condition:
+        // "some account with balance > 500 exists" — ACC1 qualifies globally
+        // Chain form (global): ACC1 qualifies globally → all persons blocked by not → 0
+        // Lambda form (per-tuple): same condition but outer-aware — same result since no outer ref
+        var chainRule = builder.from(Ctx::persons)
+                .not()
+                .join(Ctx::accounts)
+                .filter((Object) (io.quarkiverse.permuplate.example.drools.Predicate2<Ctx, Account>) (ctx,
+                        a) -> a.balance() > 500.0)
+                .end()
+                .fn((ctx, p) -> {
+                });
+
+        var lambdaRule = builder.from(Ctx::persons)
+                .not(scope -> scope
+                        .join(Ctx::accounts)
+                        .filter((ctx, p, a) -> a.balance() > 500.0))
+                .fn((ctx, p) -> {
+                });
+
+        chainRule.run(ctx);
+        lambdaRule.run(ctx);
+        assertThat(chainRule.executionCount()).isEqualTo(0);
+        assertThat(lambdaRule.executionCount()).isEqualTo(0);
+    }
+
+    // =========================================================================
     // OOPath — pathN() traversal
     // =========================================================================
 

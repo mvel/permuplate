@@ -49,6 +49,23 @@ public class RuleDefinition<DS> {
         List<Object[]> tuples(DS ctx);
     }
 
+    /**
+     * A mutable fact-source cell for outer-fact injection. One placeholder is registered
+     * per outer fact position when building a lambda-scope sub-network. Before evaluating
+     * the scope for each outer tuple, the caller injects the outer fact value via
+     * {@link #set(Object)}; the cell then yields that value as a single-element tuple.
+     */
+    private static class OuterPlaceholder<DS> implements TupleSource<DS> {
+        private Object value;
+
+        void set(Object value) { this.value = value; }
+
+        @Override
+        public List<Object[]> tuples(DS ctx) {
+            return Collections.singletonList(new Object[]{ value });
+        }
+    }
+
     private final String name;
     private final List<TupleSource<DS>> sources = new ArrayList<>();
     private int accumulatedFacts = 0;
@@ -57,6 +74,7 @@ public class RuleDefinition<DS> {
     private final List<List<Object>> executions = new ArrayList<>();
     private final List<RuleDefinition<DS>> negations = new ArrayList<>();
     private final List<RuleDefinition<DS>> existences = new ArrayList<>();
+    private final List<OuterPlaceholder<DS>> outerPlaceholders = new ArrayList<>();
     private int ooPathRootIndex = -1;
     private final List<OOPathStep> ooPathSteps = new ArrayList<>();
 
@@ -156,6 +174,43 @@ public class RuleDefinition<DS> {
      */
     void addParamsFact() {
         accumulatedFacts++;
+    }
+
+    /**
+     * Registers a mutable outer-fact placeholder at the next fact position.
+     * Called when constructing a lambda-scope sub-network: one placeholder per outer fact.
+     * Before each scope evaluation the caller injects the current outer tuple values via
+     * {@link #scopeMatches(Object[], Object)}.
+     */
+    public void addOuterPlaceholder() {
+        OuterPlaceholder<DS> ph = new OuterPlaceholder<>();
+        sources.add(ph);
+        outerPlaceholders.add(ph);
+        accumulatedFacts++;
+    }
+
+    /**
+     * Returns the number of outer-fact placeholder positions registered via
+     * {@link #addOuterPlaceholder()}. Zero means chain-form scope (global evaluation).
+     */
+    public int outerArity() {
+        return outerPlaceholders.size();
+    }
+
+    /**
+     * Evaluates this scope sub-network for a specific outer tuple. Injects each outer
+     * fact value into its placeholder cell, then runs the scope normally. Used by
+     * {@link #matchedTuplesFrom} when this sub-network has {@code outerArity() > 0}.
+     *
+     * @param outerFacts the current outer tuple array (must have length >= outerArity())
+     * @param ctx        the data-source context
+     * @return true if the scope produces at least one matched tuple
+     */
+    boolean scopeMatches(Object[] outerFacts, DS ctx) {
+        for (int k = 0; k < outerPlaceholders.size(); k++) {
+            outerPlaceholders.get(k).set(outerFacts[k]);
+        }
+        return !matchedTuples(ctx).isEmpty();
     }
 
     public void bindVariable(Variable<?> v, int factIndex) {
@@ -281,13 +336,17 @@ public class RuleDefinition<DS> {
         List<Object[]> filtered = combinations.stream()
                 .filter(facts -> filters.stream().allMatch(f -> f.test(ctx, facts)))
                 // not() constraint: outer tuple valid only if scope produces ZERO matches.
-                // Scope evaluates independently against ctx (sandbox simplification —
-                // full Drools tracks per-outer-tuple via beta memory).
+                // Lambda-form scopes (outerArity() > 0) evaluate per outer tuple via scopeMatches().
+                // Chain-form scopes (outerArity() == 0) evaluate globally (sandbox simplification).
                 .filter(facts -> negations.stream()
-                        .allMatch(neg -> neg.matchedTuples(ctx).isEmpty()))
+                        .allMatch(neg -> neg.outerArity() > 0
+                                ? !neg.scopeMatches(facts, ctx)
+                                : neg.matchedTuples(ctx).isEmpty()))
                 // exists() constraint: outer tuple valid only if scope produces AT LEAST ONE match.
                 .filter(facts -> existences.stream()
-                        .allMatch(ex -> !ex.matchedTuples(ctx).isEmpty()))
+                        .allMatch(ex -> ex.outerArity() > 0
+                                ? ex.scopeMatches(facts, ctx)
+                                : !ex.matchedTuples(ctx).isEmpty()))
                 .collect(Collectors.toList());
         return applyOOPath(filtered, ctx);
     }
