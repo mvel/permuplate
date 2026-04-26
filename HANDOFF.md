@@ -1,42 +1,42 @@
-# Handover — 2026-04-26 (Lambda Scope and Vol2 DSL)
+# Handover — 2026-04-27 (Lambda Scope Complete)
 
-**Head commit:** `c599504`
+**Head commit:** `fc26446`
 
 ---
 
 ## What Changed This Session
 
-1. **Lambda-scope `not(Consumer)`/`exists(Consumer)` — sandbox** — `not(scope -> scope.join(...).filter((ctx, p, o) -> ...))` now works at all arities 1–6. Scope IS a `JoinNGate` backed by a fresh `RuleDefinition` with outer-fact placeholders. Chain form unchanged. 305 permuplate tests pass.
+1. **Multi-inner-join lambda scope — sandbox** — 3 new TDD tests prove the cross-product logic already handles multiple inner joins in a scope. No implementation needed. 66 sandbox DSL tests.
 
-2. **`@PermuteConst` added to Permuplate** — new annotation + APT + Maven plugin support for field initializer substitution (`@PermuteConst("${i}") int ARITY = 2`). Fixes pre-existing vol2 build failure.
+2. **Multi-inner-join lambda scope — vol2** — 1 new test (`testLambdaNotScopeTwoInnerJoins`). Passes. 91 vol2 tests total.
 
-3. **Lambda-scope `not(Consumer)`/`exists(Consumer)` — vol2** — `ScopeGate0<CTX>` through `ScopeGate10` family; `ScopeDescriptor` on `RuleDescriptor`; `UnitInstance.scopeGuard()` evaluates scopes synchronously; `DataSource.asList()` added. 89 vol2 tests pass.
+3. **Arity-2 outer-fact lambda scope — vol2 (issue #124, now closed)** — Full fix:
+   - `@PermuteReturn(when="false")` silently ignored on non-Object return types — root cause documented in garden (GE-20260427-cf8a08)
+   - Changed `when="false"` → `when="i == 2"` on path5/path6 stubs in Join2Gate
+   - `Join2Gate` and `Join2First` both changed to `from=2, keepTemplate=false` — independent generation, no erasure conflicts
+   - `UnitInstance.scopeGuard()` for 2-source rules now wraps `Consumer3` (both outer facts available), not `JoinRightInlet` (right fact only)
+   - `testLambdaNotScopeTwoOuterFacts`: Alice blocked (on blocklist), Bob fires — passes end-to-end
 
-4. **Vol2 unit tests** — `RuleProapgationAndExecutionTest#testLambdaNotScopeBlocksWhenScopeHasMatch` and `testLambdaExistsScopeRequiresMatch` at bottom of `/Users/mdproctor/dev/droolsoct2025/droolsvol2/src/test/java/org/drools/core/RuleProapgationAndExecutionTest.java`.
-
-5. **Docs/garden** — DROOLS-DSL.md updated, DECISIONS.md entry added, 3 forage entries pushed, IDEAS.md created (rename propagation for interpolated `@PermuteDeclr` type strings).
+4. **`@PermuteConst` new annotation** — already shipped last session; vol2 build now clean.
 
 ---
 
 ## Open Design Decisions (queued)
 
-- **Remove END phantom type** — still queued. Lambda scope doesn't need END (scope builders use `Void`), but the chain form still does. Deferred.
-- **ctx at end** — vol2 already moved ctx; sandbox deferred. Big change, separate session.
-- **Maven Central** — group ID gate: `io.github.mdproctor` (fast) vs `io.quarkiverse` (slower).
+*Unchanged — `git show HEAD~1:HANDOFF.md`*
 
 ---
 
 ## Immediate Next Steps
 
-1. **vol2 scope tests are minimal** — only `CTX3(persons, blocklist)` single-join cases. Consider adding multi-outer-fact scope tests (2 outer facts, chained not+exists).
-2. **vol2 scope evaluation is global per outer tuple** — current `scopeGuard()` is wired to the "right inlet" only (single join). Multi-join rules (`sources.size() > 2`) still throw `UnsupportedOperationException`.
+1. **Maven Central** — group ID decision still queued: `io.github.mdproctor` (fast) vs `io.quarkiverse` (slower).
+2. **ctx at end** — vol2 already moved ctx; sandbox deferred. Still the next big DSL change.
+3. **Vol2 test coverage** — the existing 91 tests are mostly structural. More execution tests (multi-join, filters, exists) would increase confidence in the reactive model.
 
 ---
 
 ## Notes
 
 - Vol2 location: `/Users/mdproctor/dev/droolsoct2025/droolsvol2/`, branch `droolsvol2`
-- Permuplate IntelliJ plugin: **uninstalled** — leave out while doing vol2 DSL work (rename propagation in annotation strings would cascade unintentionally)
-- Vol2 pre-existing 165-error build: **fixed** by `@PermuteConst`
-
-*Everything else unchanged — `git show HEAD~1:HANDOFF.md`*
+- IntelliJ Permuplate plugin: **uninstalled** — leave out while working on vol2
+- 3 new garden entries: GE-20260427-cf8a08 (PermuteReturn(when) gotcha), GE-20260427-0e7508 (scopeGuard inlet bug), GE-20260427-5413df (when=i==N technique)
