@@ -774,7 +774,7 @@ not as a source. As a result, `rd.sourceCount()` does not include the params slo
 | Limitation | Root cause | Workaround / Note |
 |---|---|---|
 | `NotScope.filter()` requires double-cast | `filter(Object predicate)` — intentionally untyped inside the scope (see ADR-0004) | Cast: `filter((Object) (Predicate2<Ctx, T>) (ctx, t) -> ...)` |
-| not()/exists() evaluate globally, not per outer-tuple | Sandbox simplification — full Drools uses beta memory for per-tuple scoping | Sufficient for API design validation; migration requires beta memory integration |
+| Chain-form `not()`/`exists()` evaluate globally, not per outer-tuple | Chain form (`.not().join().filter().end()`) is a sandbox simplification — full Drools uses beta memory for per-tuple scoping. Lambda form (`not(scope -> ...)`, `exists(scope -> ...)`) evaluates per outer tuple using `OuterPlaceholder` injection. | Lambda form resolves this limitation. Chain form retained for simple cases where global evaluation is acceptable. |
 | OOPath + extends combination not tested | No test exercises a rule with both `path2()` and `extendsRule()` | Structurally supported — `copyInto()` deliberately skips the OOPath pipeline |
 | Maximum arity is 6 | Practical limit for the sandbox | Change `to=6` to `to=10` on all templates; tests scale automatically |
 | `wrapPredicate()` uses reflection at build time | Typed lambdas are erased at runtime; method lookup required | One-time cost at rule construction; negligible in practice |
