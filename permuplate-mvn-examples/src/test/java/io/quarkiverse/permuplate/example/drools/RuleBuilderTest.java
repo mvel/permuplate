@@ -607,6 +607,77 @@ public class RuleBuilderTest {
     }
 
     // =========================================================================
+    // Lambda not()/exists() scopes — multiple inner joins
+    // =========================================================================
+
+    @Test
+    public void testLambdaNotScopeTwoInnerJoins() {
+        // Scope has two inner joins: accounts and orders.
+        // Filter references all three types: outer Person + inner Account + inner Order.
+        // Alice: name matches "Alice" AND ACC1.balance(1000)>500 AND ORD1.amount(150)>100 → scope matches → BLOCKED
+        // Bob:   name "Bob" never matches "Alice" → scope empty → PASSES
+        var rule = builder.from(Ctx::persons)
+                .not(scope -> scope
+                        .join(Ctx::accounts)
+                        .join(Ctx::orders)
+                        .filter((ctx, p, a, o) -> p.name().equals("Alice")
+                                && a.balance() > 500.0
+                                && o.amount() > 100.0))
+                .fn((ctx, p) -> {
+                });
+
+        rule.run(ctx);
+        assertThat(rule.executionCount()).isEqualTo(1);
+        assertThat(((Person) rule.capturedFact(0, 0)).name()).isEqualTo("Bob");
+    }
+
+    @Test
+    public void testLambdaExistsScopeTwoInnerJoins() {
+        // Scope has two inner joins: accounts and orders.
+        // exists: fires only when scope finds a matching (account, order) pair.
+        // Alice: name matches AND ACC1.balance(1000)>500 AND ORD1.amount(150)>100 → scope matches → PASSES
+        // Bob:   name "Bob" never matches "Alice" → scope empty → BLOCKED
+        var rule = builder.from(Ctx::persons)
+                .exists(scope -> scope
+                        .join(Ctx::accounts)
+                        .join(Ctx::orders)
+                        .filter((ctx, p, a, o) -> p.name().equals("Alice")
+                                && a.balance() > 500.0
+                                && o.amount() > 100.0))
+                .fn((ctx, p) -> {
+                });
+
+        rule.run(ctx);
+        assertThat(rule.executionCount()).isEqualTo(1);
+        assertThat(((Person) rule.capturedFact(0, 0)).name()).isEqualTo("Alice");
+    }
+
+    @Test
+    public void testLambdaNotScopeTwoInnerJoinsWithIntermediateFilter() {
+        // Scope chains two joins with a filter between them (on account only).
+        // Filter 1: account.balance > person.age (per-outer-tuple)
+        // Filter 2 (all-facts): order.amount > account.balance
+        // Alice(30): ACC1(1000)>30 ✓, ORD1(150)>1000 ✗; ACC1(1000)>30 ✓, ORD2(25)>1000 ✗;
+        //            ACC2(50)>30 ✓, ORD1(150)>50 ✓ → scope has match → Alice BLOCKED
+        // Bob(17):   ACC1(1000)>17 ✓, ORD1(150)>1000 ✗; ACC2(50)>17 ✓, ORD1(150)>50 ✓ → BLOCKED
+        // Both blocked. Result: 0.
+        var rule = builder.from(Ctx::persons)
+                .not(scope -> scope
+                        .join(Ctx::accounts)
+                        .filter((ctx, p, a) -> a.balance() > p.age())
+                        .join(Ctx::orders)
+                        .filter((ctx, p, a, o) -> o.amount() > a.balance() - 900.0))
+                .fn((ctx, p) -> {
+                });
+
+        rule.run(ctx);
+        // ACC2(50)-900 = -850, so o.amount() > -850 is always true for any order.
+        // ACC1(1000)-900 = 100, so ORD1(150)>100 ✓ for both persons.
+        // → both blocked
+        assertThat(rule.executionCount()).isEqualTo(0);
+    }
+
+    // =========================================================================
     // OOPath — pathN() traversal
     // =========================================================================
 
