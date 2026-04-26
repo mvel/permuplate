@@ -570,6 +570,29 @@ public class PermuteProcessor extends AbstractProcessor {
         // 5g3. @PermuteEnumConst — expand sentinel enum constants (no-op for non-enum types)
         io.quarkiverse.permuplate.core.PermuteEnumConstTransformer.transform(classDecl, ctx);
 
+        // 5g4a. @PermuteConst — replace field initializer with JEXL expression result
+        classDecl.findAll(com.github.javaparser.ast.body.FieldDeclaration.class).forEach(field -> {
+            field.getAnnotations().stream()
+                    .filter(a -> a.getNameAsString().equals("PermuteConst")
+                            || a.getNameAsString().equals("io.quarkiverse.permuplate.PermuteConst"))
+                    .findFirst()
+                    .ifPresent(ann -> {
+                        String expr = ann.asSingleMemberAnnotationExpr().getMemberValue()
+                                .asStringLiteralExpr().asString();
+                        String result = ctx.evaluate(expr);
+                        field.getVariables().forEach(var -> {
+                            try {
+                                var.setInitializer(new com.github.javaparser.ast.expr.IntegerLiteralExpr(
+                                        Integer.parseInt(result.trim())));
+                            } catch (NumberFormatException e) {
+                                var.setInitializer(new com.github.javaparser.ast.expr.StringLiteralExpr(result.trim()));
+                            }
+                        });
+                        field.getAnnotations().removeIf(a -> a.getNameAsString().equals("PermuteConst")
+                                || a.getNameAsString().equals("io.quarkiverse.permuplate.PermuteConst"));
+                    });
+        });
+
         // 5g4. Infer return type from last 'return new X<>()' in body when X is in generated set
         if (classDecl instanceof ClassOrInterfaceDeclaration coidForBodyInference) {
             inferReturnFromBodyApt(coidForBodyInference, generatedSet);

@@ -381,6 +381,9 @@ public class InlineGenerator {
             // Synthesise @PermuteDelegate method bodies
             applyPermuteDelegate(generated, parentCu);
 
+            // @PermuteConst — replace field initializers with JEXL expression results
+            applyPermuteConst(generated, ctx);
+
             // Strip all Permuplate annotations from the generated type and its members
             stripPermuteAnnotations(generated);
 
@@ -2484,6 +2487,28 @@ public class InlineGenerator {
      */
     // ===== Infrastructure — Stripping, Mixin Injection, Annotation Scanning =====
 
+    private static void applyPermuteConst(TypeDeclaration<?> classDecl, EvaluationContext ctx) {
+        classDecl.findAll(FieldDeclaration.class).forEach(field -> {
+            field.getAnnotations().stream()
+                    .filter(a -> a.getNameAsString().equals("PermuteConst")
+                            || a.getNameAsString().equals("io.quarkiverse.permuplate.PermuteConst"))
+                    .findFirst()
+                    .ifPresent(ann -> {
+                        String expr = ann.asSingleMemberAnnotationExpr().getMemberValue()
+                                .asStringLiteralExpr().asString();
+                        String result = ctx.evaluate(expr);
+                        field.getVariables().forEach(var -> {
+                            try {
+                                var.setInitializer(new com.github.javaparser.ast.expr.IntegerLiteralExpr(
+                                        Integer.parseInt(result.trim())));
+                            } catch (NumberFormatException e) {
+                                var.setInitializer(new com.github.javaparser.ast.expr.StringLiteralExpr(result.trim()));
+                            }
+                        });
+                    });
+        });
+    }
+
     static void stripPermuteAnnotations(TypeDeclaration<?> classDecl) {
         Set<String> PERMUPLATE_ANNOTATIONS = Set.of(
                 "Permute", "io.quarkiverse.permuplate.Permute",
@@ -2516,7 +2541,8 @@ public class InlineGenerator {
                 "PermuteMixin", "io.quarkiverse.permuplate.PermuteMixin",
                 "PermuteBodyFragment", "io.quarkiverse.permuplate.PermuteBodyFragment",
                 "PermuteBodyFragments", "io.quarkiverse.permuplate.PermuteBodyFragments",
-                "PermuteSealedFamily", "io.quarkiverse.permuplate.PermuteSealedFamily");
+                "PermuteSealedFamily", "io.quarkiverse.permuplate.PermuteSealedFamily",
+                "PermuteConst", "io.quarkiverse.permuplate.PermuteConst");
 
         // Strip from the class itself
         classDecl.getAnnotations().removeIf(a -> PERMUPLATE_ANNOTATIONS.contains(a.getNameAsString()));
