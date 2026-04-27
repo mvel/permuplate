@@ -14,3 +14,4 @@
 | [2026-04-24-mdp01-naming-the-gate.md](2026-04-24-mdp01-naming-the-gate.md) | 2026-04-24 | Naming insight: JoinNSecond→JoinNGate, END phantom type to remove, vol2 further along than expected |
 | [2026-04-26-mdp01-the-outer-facts-problem.md](2026-04-26-mdp01-the-outer-facts-problem.md) | 2026-04-26 | Lambda-scope not/exists with outer fact access: scope IS a JoinNGate; @PermuteConst added to Permuplate; vol2 ScopeGate family + reactive scope evaluation |
 | [2026-04-27-mdp01-when-when-doesnt.md](2026-04-27-mdp01-when-when-doesnt.md) | 2026-04-27 | Fixing arity-2 lambda scope in vol2: @PermuteReturn(when=) silently ignored on non-Object return types; keepTemplate restructure; Consumer3 vs inlet for scope |
+| [2026-04-27-mdp02-ctx-is-now-optional.md](2026-04-27-mdp02-ctx-is-now-optional.md) | 2026-04-27 | 3+ source patterns, chain-form not/exists, ctx-optional on all builder methods; erasure arity boundary, sed overfitting, invokePredicate arity detection |
