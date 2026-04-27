@@ -156,8 +156,9 @@ public class VariableFilterExtTest {
         long count = Arrays.stream(JoinBuilder.Join4First.class.getMethods())
                 .filter(m -> m.getName().equals("filter"))
                 .count();
-        // All-facts overload + single-fact (filterLatest) + 5 variable overloads (m=2..6) = 7
-        assertThat(count).isEqualTo(7);
+        // ctx-first all-facts + ctx-first single-fact + no-ctx all-facts + no-ctx single-fact
+        // + 5 variable overloads (m=2..6) = 9
+        assertThat(count).isEqualTo(9);
     }
 
     /**

@@ -1460,4 +1460,81 @@ public class RuleBuilderTest {
         assertThat(rule1.executionCount()).isEqualTo(1); // rule1 unchanged
         assertThat(rule2.executionCount()).isEqualTo(1); // rule2 reset and re-run
     }
+
+    // =========================================================================
+    // No-ctx filter and fn overloads
+    // =========================================================================
+
+    @Test
+    public void testNoCtxFilterSingleFact() {
+        // filter(NCtxPredicate1<Person>) — no ctx, single accumulated fact.
+        // Bob=17, Alice=30. Only Alice passes age>=18.
+        var rule = builder.from(ctx -> ctx.persons())
+                .filter((Person p) -> p.age() >= 18)
+                .fn((ctx, p) -> {
+                });
+
+        assertThat(rule.filterCount()).isEqualTo(1);
+        rule.run(ctx);
+        assertThat(rule.executionCount()).isEqualTo(1); // Alice(30) only
+        assertThat(rule.capturedFact(0, 0)).isEqualTo(new Person("Alice", 30));
+    }
+
+    @Test
+    public void testNoCtxFnSingleFact() {
+        // fn(NCtxConsumer1<Person>) — no ctx consumer, single fact.
+        // All persons pass (no filter), fn receives fact without ctx.
+        var rule = builder.from(ctx -> ctx.persons())
+                .fn((Person p) -> {
+                });
+
+        rule.run(ctx);
+        assertThat(rule.executionCount()).isEqualTo(2); // Alice + Bob
+    }
+
+    @Test
+    public void testNoCtxFilterAndFnSingleFact() {
+        // Both filter and fn in no-ctx form. filter by age==30 → only Alice.
+        var rule = builder.from(ctx -> ctx.persons())
+                .filter((Person p) -> p.age() == 30)
+                .fn((Person p) -> {
+                });
+
+        rule.run(ctx);
+        assertThat(rule.executionCount()).isEqualTo(1);
+        assertThat(rule.capturedFact(0, 0)).isEqualTo(new Person("Alice", 30));
+    }
+
+    @Test
+    public void testNoCtxFnTwoFacts() {
+        // fn(NCtxConsumer2<Person, Account>) — no ctx, 2-fact join.
+        // ctx-first filter keeps only Alice+ACC1; no-ctx fn receives the 2 facts.
+        var rule = builder.from(ctx -> ctx.persons())
+                .join(ctx -> ctx.accounts())
+                .filter((ctx, a, b) -> a.age() >= 18 && b.balance() > 500.0)
+                .fn((Person p, Account a) -> {
+                });
+
+        rule.run(ctx);
+        assertThat(rule.executionCount()).isEqualTo(1); // Alice(30)+ACC1(1000)
+        assertThat(rule.capturedFact(0, 0)).isEqualTo(new Person("Alice", 30));
+        assertThat(rule.capturedFact(0, 1)).isEqualTo(new Account("ACC1", 1000.0));
+    }
+
+    @Test
+    public void testNoCtxFilterThreeFacts() {
+        // filter(NCtxPredicate3<Person, Account, Order>) — no-ctx 3-fact filter.
+        // At i=3, NCtxPredicate3 is available (not suppressed unlike i=2).
+        // age>=18 AND amount>100 → Alice+ACC1+ORD1 and Alice+ACC2+ORD1 pass (2 results).
+        var rule = builder.from(ctx -> ctx.persons())
+                .join(ctx -> ctx.accounts())
+                .join(ctx -> ctx.orders())
+                .filter((Person p, Account a, Order o) -> p.age() >= 18 && o.amount() > 100.0)
+                .fn((ctx, p, a, o) -> {
+                });
+
+        assertThat(rule.filterCount()).isEqualTo(1);
+        rule.run(ctx);
+        assertThat(rule.executionCount()).isEqualTo(2); // Alice×{ACC1,ACC2}×ORD1
+    }
 }

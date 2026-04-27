@@ -297,8 +297,7 @@ public class JoinBuilder {
         }
 
         /**
-         * Terminal operation. {@code alwaysEmit=true} prevents boundary omission —
-         * RuleDefinition is not in the generated set.
+         * Terminal operation — ctx-first form. {@code alwaysEmit=true} prevents boundary omission.
          *
          * <p>Placed on Join0Gate so that after {@code not()...end()} or
          * {@code exists()...end()} (which return JoinNGate), the fluent chain
@@ -310,6 +309,15 @@ public class JoinBuilder {
                 Object action) {
             rd.setAction(action);
             return new RuleResult<>(rd);
+        }
+
+        /** Terminal operation — no-ctx form: {@code fn((fact1, ...) -> ...)}. */
+        @PermuteReturn(className = "RuleResult", typeArgs = "'DS'", alwaysEmit = true)
+        @PermuteBody(body = "{ rd.setAction((Consumer${i+1}<DS, ${alphaList}>) (ctx, ${typeArgList(1, i, 'lower')}) -> fn.accept(${typeArgList(1, i, 'lower')})); return new RuleResult<>(rd); }")
+        public Object fn(
+                @PermuteDeclr(type = "NCtxConsumer${i}<${alphaList}>")
+                Object fn) {
+            return null;
         }
     }
 
@@ -336,7 +344,7 @@ public class JoinBuilder {
         }
 
         /**
-         * All-facts filter — applies a predicate to all accumulated facts.
+         * All-facts filter — ctx-first form.
          */
         public Object filter(
                 @PermuteDeclr(type = "Predicate${i+1}<DS, ${alphaList}>")
@@ -346,10 +354,24 @@ public class JoinBuilder {
         }
 
         /**
-         * Single-fact filter — applies a predicate to the most recently joined fact only.
-         * Suppressed at i=1 via {@code @PermuteFilter}: at arity 1 both overloads
-         * would have {@code filter(Predicate2<DS, A>)} — a compile error. The filter
-         * expression {@code "i > 1"} skips this method when i=1, generating one clone per arity at i≥2.
+         * All-facts filter — no-ctx form: {@code filter((fact1, ...) -> ...)}.
+         * Suppressed at i=2 (via @PermuteFilter on single-clone @PermuteMethod) to avoid
+         * 2-param ambiguity with filterLatest(Predicate2<DS,B>). At i=2, the 2-param
+         * no-ctx lambda is indistinguishable from the 2-param ctx-first single-fact lambda.
+         * Wraps to ctx-first internally before delegating to rd.addFilter.
+         */
+        @PermuteFilter("i != 2")
+        @PermuteMethod(varName = "x", from = "${i}", to = "${i}", name = "filter")
+        @PermuteBody(body = "{ rd.addFilter((Predicate${i+1}<DS, ${alphaList}>) (ctx, ${typeArgList(1, i, 'lower')}) -> pred.test(${typeArgList(1, i, 'lower')})); return this; }")
+        public Object filterAllFactsNoCtx(
+                @PermuteDeclr(type = "NCtxPredicate${i}<${alphaList}>")
+                Object pred) {
+            return null;
+        }
+
+        /**
+         * Single-fact filter — ctx-first form. Suppressed at i=1 because both
+         * overloads would have {@code filter(Predicate2<DS, A>)} at arity 1.
          */
         @PermuteFilter("i > 1")
         @PermuteMethod(varName = "x", from = "${i}", to = "${i}", name = "filter")
@@ -358,6 +380,19 @@ public class JoinBuilder {
                 Object predicate) {
             rd.addFilter(predicate);
             return this;
+        }
+
+        /**
+         * Single-fact filter — no-ctx form: {@code filter(latestFact -> ...)}.
+         * Wraps to ctx-first (Predicate2) internally before delegating to rd.addFilter.
+         */
+        @PermuteFilter("i > 1")
+        @PermuteMethod(varName = "x", from = "${i}", to = "${i}", name = "filter")
+        @PermuteBody(body = "{ rd.addFilter((Predicate2<DS, ${alpha(i)}>) (ctx, ${lower(i)}) -> pred.test(${lower(i)})); return this; }")
+        public Object filterLatestNoCtx(
+                @PermuteDeclr(type = "NCtxPredicate1<${alpha(i)}>")
+                Object pred) {
+            return null;
         }
 
         /**
