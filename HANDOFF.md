@@ -1,39 +1,54 @@
-# Handover — 2026-04-27 (Vol2 DSL Completion)
+# Handover — 2026-04-27 (Filter Bug and Sandbox Ctx-Optional)
 
-**Head commit:** `a9aede8`
+**Head commit:** `03fd8f5`
 
 ---
 
 ## What Changed This Session
 
-1. **3+ source pattern execution — vol2** — delta evaluation in `UnitInstance.wireHead()`: when fact F is added to source K, fire only combinations where source K=F; other slots snapshot via `asList()`. Matches RETE semantics without RETE infrastructure. 2 new TDD tests. Also fixed pre-existing bug: `Join2First.filter(Predicate${i+1})` was a stub that never called `storeFilter`.
+1. **Vol2 test coverage — 94→103 tests** — 9 new tests across: ctx-at-end filter/ifn
+   forms, lambda exists/not with 2 and 3 outer facts (new CTX6 record), remove from
+   3-source rule, 2-source all-facts post-join filter, and chained per-inlet + post-join
+   filters + ctx-at-end all-facts.
 
-2. **Chain-form not()/exists() — vol2** — `ChainScope<END, CTX>` with `join()`, `filter()`, `end()`. Uses same `ScopeDescriptor`/`scopeHasMatch` infrastructure as lambda form with `globalEval=true` (global not per-tuple). 2 new tests.
+2. **Fixed vol2 2-source all-facts post-join filter** — `wireHead()` 2-source path
+   called `subscribeWithFilter()` which blindly cast all filters to `Predicate2`,
+   ClassCasting any multi-fact predicate. Fix: `isMultiFactFilter()` detects
+   `paramCount > 2` and wraps the filter into the join consumer instead. Single-fact
+   filters (`Predicate2`) continue via the per-inlet path unchanged.
+   Files: `UnitInstance.java` — closes #126.
 
-3. **ctx-optional on all builder methods — vol2** — `ifn(Consumer1<B>)`, `ifn(Consumer2<B, Context<CTX>>)`, `filter(Predicate1<B>)`, `filter(PredicateN<facts>)`, `filter(PredicateN+1<facts, ctx>)`. Wrapping at store time keeps hot path unchanged. Key complications:
-   - Erasure conflict at arity n=2: suppressed single-fact ctx-first at n=2 via `when="n != 2"` to make room for no-ctx all-facts
-   - `invokePredicate` updated to detect ctx-first vs no-ctx via `m.getParameterCount()` — routes accordingly, zero branching in hot path
-   - sed overfitting: path callback lambdas `(ctx, b) -> b.pages()` wrongly stripped; fixed manually
+3. **Sandbox ctx-optional — additive NCtxConsumer/NCtxPredicate families** —
+   `FunctionalTemplate2.java` generates `NCtxConsumer1..6` and `NCtxPredicate1..6`
+   (no-ctx, different class = different erasure). Added alongside existing ctx-first
+   `fn()`/`filter()` overloads — fully additive, no breaking changes.
+   No-ctx all-facts filter suppressed at i=2 (2-param lambda ambiguity with
+   `filterLatest`). 5 new sandbox tests. Closes #127.
 
-4. **Issue #124 closed** — keepTemplate restructuring for vol2 gate classes fully resolved.
+4. **Issues workflow** — CLAUDE.md updated: every commit must reference a GitHub issue.
+   Issues #125–#128 created and closed this session.
 
-**Vol2 total: 94 tests, all passing.**
+5. **Garden** — 2 new entries: GE-20260427-5c5bab (`@PermuteFilter` silently ignored
+   on plain methods + single-clone fix), GE-20260427-68030c (new interface families
+   to bypass erasure conflicts).
 
 ---
 
 ## Open Design Decisions (queued)
 
-- **Maven Central** — `io.github.mdproctor` (fast) vs `io.quarkiverse` (slower). Still the adoption gate.
-- **ctx at end / optional in sandbox** — done in vol2; sandbox still has ctx-first everywhere. Large but mechanical change when ready.
-- **Vol2 3+ outer source scope** — `scopeGuard` for 2-source rules now passes both outer facts via `Consumer3`. For 3+ source outer rules, scope checking uses the full combinations array from `evaluateAllCombinations`. Not yet tested with scope.
+- **Maven Central** — parked until asked. See memory.
+- **DECISIONS.md gaps** — two new patterns not yet in DECISIONS.md: `@PermuteFilter`
+  single-clone `@PermuteMethod` idiom; `NCtxConsumer`/`NCtxPredicate` naming convention
+  for no-ctx sandbox interfaces.
 
 ---
 
 ## Immediate Next Steps
 
-1. **Maven Central decision** — one decision, no code, unblocks adoption.
-2. **Vol2 test coverage expansion** — 94 tests is good; multi-join scope, 3-source + not/exists, more filter combinations would increase confidence.
-3. **Sandbox ctx-optional** — port the vol2 API pattern to the sandbox DSL.
+1. **Add to DECISIONS.md** — two entries: the `@PermuteFilter`+single-clone idiom and
+   the `NCtxConsumer`/`NCtxPredicate` naming. Create an issue first.
+2. **Vol2 next feature** — test coverage is solid at 103. Decide what DSL feature comes
+   next or whether to wrap the vol2 chapter and publish the blog series.
 
 ---
 
@@ -41,4 +56,4 @@
 
 - Vol2 location: `/Users/mdproctor/dev/droolsoct2025/droolsvol2/`, branch `droolsvol2`
 - IntelliJ Permuplate plugin: **uninstalled** — leave out while working on vol2
-- 3 new garden entries: GE-20260427-c94b12, GE-20260427-23f4a7, GE-20260427-226217 (all jvm/)
+- Sandbox: `permuplate-mvn-examples`, 131 tests passing, 305 total across full build

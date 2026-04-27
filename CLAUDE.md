@@ -160,3 +160,5 @@ The guide covers Mark's voice and personality, the three collaboration registers
   If it does, help break it into separate issues before beginning work.
 - When staging changes before a commit, check if they span multiple issues.
   If they do, suggest splitting the commit using `git add -p`.
+- Every commit must reference a GitHub issue (`closes #N` or `refs #N`).
+  Create an issue before committing if one doesn't exist.
