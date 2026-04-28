@@ -1,5 +1,6 @@
 package io.quarkiverse.permuplate.example.drools;
 
+import java.util.Arrays;
 import java.util.List;
 
 import io.quarkiverse.permuplate.Permute;
@@ -97,6 +98,98 @@ public class RuleOOPathBuilder {
                        alwaysEmit = true)
         @PermuteBody(body = "{ return path((Function2<PathContext<T>, A, Iterable<B>>) (ctx, a) -> (Iterable<B>) fn.apply((A) a, (PathContext<T>) ctx), (Predicate2<PathContext<T>, B>) (ctx, b) -> flt.test((B) b, (PathContext<T>) ctx)); }")
         public Object path(Function2<A, PathContext<T>, Iterable<B>> fn, CtxLastPredicate1<B, PathContext<T>> flt) {
+            return null;
+        }
+
+        // ---- Array traversal (B[]) ----
+
+        /** No-ctx array traversal, no predicate. Method references to array-returning methods supported. */
+        @SuppressWarnings("unchecked")
+        @PermuteReturn(when = "i == 2", typeParam = "END")
+        @PermuteReturn(when = "i > 2", className = "RuleOOPathBuilder.Path${i-1}",
+                       typeArgs = "'END, T, ' + typeArgList(2, i, 'alpha')",
+                       alwaysEmit = true)
+        @PermuteBody(body = "{ return path((Function2<PathContext<T>, A, Iterable<B>>) (ctx, a) -> java.util.Arrays.asList(fn.apply((A) a)), (Predicate2<PathContext<T>, B>) (ctx, b) -> true); }")
+        public Object pathArray(Function1<A, B[]> fn) {
+            return null;
+        }
+
+        /** No-ctx array traversal with no-ctx predicate. */
+        @SuppressWarnings("unchecked")
+        @PermuteReturn(when = "i == 2", typeParam = "END")
+        @PermuteReturn(when = "i > 2", className = "RuleOOPathBuilder.Path${i-1}",
+                       typeArgs = "'END, T, ' + typeArgList(2, i, 'alpha')",
+                       alwaysEmit = true)
+        @PermuteBody(body = "{ return path((Function2<PathContext<T>, A, Iterable<B>>) (ctx, a) -> java.util.Arrays.asList(fn.apply((A) a)), (Predicate2<PathContext<T>, B>) (ctx, b) -> flt.test((B) b)); }")
+        public Object pathArray(Function1<A, B[]> fn, NCtxPredicate1<B> flt) {
+            return null;
+        }
+
+        /** Ctx-at-end array traversal, no predicate. */
+        @SuppressWarnings("unchecked")
+        @PermuteReturn(when = "i == 2", typeParam = "END")
+        @PermuteReturn(when = "i > 2", className = "RuleOOPathBuilder.Path${i-1}",
+                       typeArgs = "'END, T, ' + typeArgList(2, i, 'alpha')",
+                       alwaysEmit = true)
+        @PermuteBody(body = "{ return path((Function2<PathContext<T>, A, Iterable<B>>) (ctx, a) -> java.util.Arrays.asList(fn.apply((A) a, (PathContext<T>) ctx)), (Predicate2<PathContext<T>, B>) (ctx, b) -> true); }")
+        public Object pathArray(Function2<A, PathContext<T>, B[]> fn) {
+            return null;
+        }
+
+        /** Ctx-at-end array traversal with ctx-at-end predicate. */
+        @SuppressWarnings("unchecked")
+        @PermuteReturn(when = "i == 2", typeParam = "END")
+        @PermuteReturn(when = "i > 2", className = "RuleOOPathBuilder.Path${i-1}",
+                       typeArgs = "'END, T, ' + typeArgList(2, i, 'alpha')",
+                       alwaysEmit = true)
+        @PermuteBody(body = "{ return path((Function2<PathContext<T>, A, Iterable<B>>) (ctx, a) -> java.util.Arrays.asList(fn.apply((A) a, (PathContext<T>) ctx)), (Predicate2<PathContext<T>, B>) (ctx, b) -> flt.test((B) b, (PathContext<T>) ctx)); }")
+        public Object pathArray(Function2<A, PathContext<T>, B[]> fn, CtxLastPredicate1<B, PathContext<T>> flt) {
+            return null;
+        }
+
+        // ---- Single-object traversal (B, null-safe) ----
+
+        /** No-ctx single-object traversal, no predicate. Null return is treated as no child. */
+        @SuppressWarnings("unchecked")
+        @PermuteReturn(when = "i == 2", typeParam = "END")
+        @PermuteReturn(when = "i > 2", className = "RuleOOPathBuilder.Path${i-1}",
+                       typeArgs = "'END, T, ' + typeArgList(2, i, 'alpha')",
+                       alwaysEmit = true)
+        @PermuteBody(body = "{ return path((Function2<PathContext<T>, A, Iterable<B>>) (ctx, a) -> { B __v = (B) fn.apply((A) a); return __v != null ? java.util.List.of(__v) : java.util.List.of(); }, (Predicate2<PathContext<T>, B>) (ctx, b) -> true); }")
+        public Object pathSingle(Function1<A, B> fn) {
+            return null;
+        }
+
+        /** No-ctx single-object traversal with no-ctx predicate. */
+        @SuppressWarnings("unchecked")
+        @PermuteReturn(when = "i == 2", typeParam = "END")
+        @PermuteReturn(when = "i > 2", className = "RuleOOPathBuilder.Path${i-1}",
+                       typeArgs = "'END, T, ' + typeArgList(2, i, 'alpha')",
+                       alwaysEmit = true)
+        @PermuteBody(body = "{ return path((Function2<PathContext<T>, A, Iterable<B>>) (ctx, a) -> { B __v = (B) fn.apply((A) a); return __v != null ? java.util.List.of(__v) : java.util.List.of(); }, (Predicate2<PathContext<T>, B>) (ctx, b) -> flt.test((B) b)); }")
+        public Object pathSingle(Function1<A, B> fn, NCtxPredicate1<B> flt) {
+            return null;
+        }
+
+        /** Ctx-at-end single-object traversal, no predicate. */
+        @SuppressWarnings("unchecked")
+        @PermuteReturn(when = "i == 2", typeParam = "END")
+        @PermuteReturn(when = "i > 2", className = "RuleOOPathBuilder.Path${i-1}",
+                       typeArgs = "'END, T, ' + typeArgList(2, i, 'alpha')",
+                       alwaysEmit = true)
+        @PermuteBody(body = "{ return path((Function2<PathContext<T>, A, Iterable<B>>) (ctx, a) -> { B __v = (B) fn.apply((A) a, (PathContext<T>) ctx); return __v != null ? java.util.List.of(__v) : java.util.List.of(); }, (Predicate2<PathContext<T>, B>) (ctx, b) -> true); }")
+        public Object pathSingle(Function2<A, PathContext<T>, B> fn) {
+            return null;
+        }
+
+        /** Ctx-at-end single-object traversal with ctx-at-end predicate. */
+        @SuppressWarnings("unchecked")
+        @PermuteReturn(when = "i == 2", typeParam = "END")
+        @PermuteReturn(when = "i > 2", className = "RuleOOPathBuilder.Path${i-1}",
+                       typeArgs = "'END, T, ' + typeArgList(2, i, 'alpha')",
+                       alwaysEmit = true)
+        @PermuteBody(body = "{ return path((Function2<PathContext<T>, A, Iterable<B>>) (ctx, a) -> { B __v = (B) fn.apply((A) a, (PathContext<T>) ctx); return __v != null ? java.util.List.of(__v) : java.util.List.of(); }, (Predicate2<PathContext<T>, B>) (ctx, b) -> flt.test((B) b, (PathContext<T>) ctx)); }")
+        public Object pathSingle(Function2<A, PathContext<T>, B> fn, CtxLastPredicate1<B, PathContext<T>> flt) {
             return null;
         }
     }
