@@ -297,25 +297,27 @@ public class JoinBuilder {
         }
 
         /**
-         * Terminal operation — ctx-first form. {@code alwaysEmit=true} prevents boundary omission.
+         * Terminal operation — no-ctx form: {@code fn((fact1, ...) -> ...)}.
+         * {@code alwaysEmit=true} prevents boundary omission.
          *
          * <p>Placed on Join0Gate so that after {@code not()...end()} or
          * {@code exists()...end()} (which return JoinNGate), the fluent chain
          * can call {@code fn()} directly. Join0First inherits this via extends.
          */
         @PermuteReturn(className = "RuleResult", typeArgs = "'DS'", alwaysEmit = true)
-        public Object fn(
-                @PermuteDeclr(type = "Consumer${i+1}<DS, ${alphaList}>")
-                Object action) {
-            rd.setAction(action);
-            return new RuleResult<>(rd);
-        }
-
-        /** Terminal operation — no-ctx form: {@code fn((fact1, ...) -> ...)}. */
-        @PermuteReturn(className = "RuleResult", typeArgs = "'DS'", alwaysEmit = true)
         @PermuteBody(body = "{ rd.setAction((Consumer${i+1}<DS, ${alphaList}>) (ctx, ${typeArgList(1, i, 'lower')}) -> fn.accept(${typeArgList(1, i, 'lower')})); return new RuleResult<>(rd); }")
         public Object fn(
                 @PermuteDeclr(type = "NCtxConsumer${i}<${alphaList}>")
+                Object fn) {
+            return null;
+        }
+
+        /** Terminal operation — ctx-at-end form: {@code fn((fact1, ..., ctx) -> ...)}. */
+        @PermuteReturn(className = "RuleResult", typeArgs = "'DS'", alwaysEmit = true)
+        @PermuteMethod(varName = "x", from = "${i}", to = "${i}", name = "fn")
+        @PermuteBody(body = "{ rd.setAction((Consumer${i+1}<DS, ${alphaList}>) (ctx, ${typeArgList(1, i, 'lower')}) -> fn.accept(${typeArgList(1, i, 'lower')}, ctx)); return new RuleResult<>(rd); }")
+        public Object fnCtxLast(
+                @PermuteDeclr(type = "CtxLastConsumer${i}<${alphaList}, DS>")
                 Object fn) {
             return null;
         }
@@ -344,46 +346,31 @@ public class JoinBuilder {
         }
 
         /**
-         * All-facts filter — ctx-first form.
-         */
-        public Object filter(
-                @PermuteDeclr(type = "Predicate${i+1}<DS, ${alphaList}>")
-                Object predicate) {
-            rd.addFilter(predicate);
-            return this;
-        }
-
-        /**
          * All-facts filter — no-ctx form: {@code filter((fact1, ...) -> ...)}.
-         * Suppressed at i=2 (via @PermuteFilter on single-clone @PermuteMethod) to avoid
-         * 2-param ambiguity with filterLatest(Predicate2<DS,B>). At i=2, the 2-param
-         * no-ctx lambda is indistinguishable from the 2-param ctx-first single-fact lambda.
          * Wraps to ctx-first internally before delegating to rd.addFilter.
          */
-        @PermuteFilter("i != 2")
-        @PermuteMethod(varName = "x", from = "${i}", to = "${i}", name = "filter")
         @PermuteBody(body = "{ rd.addFilter((Predicate${i+1}<DS, ${alphaList}>) (ctx, ${typeArgList(1, i, 'lower')}) -> pred.test(${typeArgList(1, i, 'lower')})); return this; }")
-        public Object filterAllFactsNoCtx(
+        public Object filter(
                 @PermuteDeclr(type = "NCtxPredicate${i}<${alphaList}>")
                 Object pred) {
             return null;
         }
 
         /**
-         * Single-fact filter — ctx-first form. Suppressed at i=1 because both
-         * overloads would have {@code filter(Predicate2<DS, A>)} at arity 1.
+         * All-facts filter — ctx-at-end form: {@code filter((fact1, ..., ctx) -> ...)}.
+         * Wraps to ctx-first internally before delegating to rd.addFilter.
          */
-        @PermuteFilter("i > 1")
         @PermuteMethod(varName = "x", from = "${i}", to = "${i}", name = "filter")
-        public Object filterLatest(
-                @PermuteDeclr(type = "Predicate2<DS, ${alpha(i)}>")
-                Object predicate) {
-            rd.addFilter(predicate);
-            return this;
+        @PermuteBody(body = "{ rd.addFilter((Predicate${i+1}<DS, ${alphaList}>) (ctx, ${typeArgList(1, i, 'lower')}) -> pred.test(${typeArgList(1, i, 'lower')}, ctx)); return this; }")
+        public Object filterAllFactsCtxLast(
+                @PermuteDeclr(type = "CtxLastPredicate${i}<${alphaList}, DS>")
+                Object pred) {
+            return null;
         }
 
         /**
          * Single-fact filter — no-ctx form: {@code filter(latestFact -> ...)}.
+         * Suppressed at i=1 where NCtxPredicate1 equals the all-facts no-ctx overload.
          * Wraps to ctx-first (Predicate2) internally before delegating to rd.addFilter.
          */
         @PermuteFilter("i > 1")
@@ -391,6 +378,20 @@ public class JoinBuilder {
         @PermuteBody(body = "{ rd.addFilter((Predicate2<DS, ${alpha(i)}>) (ctx, ${lower(i)}) -> pred.test(${lower(i)})); return this; }")
         public Object filterLatestNoCtx(
                 @PermuteDeclr(type = "NCtxPredicate1<${alpha(i)}>")
+                Object pred) {
+            return null;
+        }
+
+        /**
+         * Single-fact filter — ctx-at-end form: {@code filter((latestFact, ctx) -> ...)}.
+         * Suppressed at i=1 where CtxLastPredicate1 equals the all-facts ctx-at-end overload.
+         * Wraps to ctx-first (Predicate2) internally before delegating to rd.addFilter.
+         */
+        @PermuteFilter("i > 1")
+        @PermuteMethod(varName = "x", from = "${i}", to = "${i}", name = "filter")
+        @PermuteBody(body = "{ rd.addFilter((Predicate2<DS, ${alpha(i)}>) (ctx, ${lower(i)}) -> pred.test(${lower(i)}, ctx)); return this; }")
+        public Object filterLatestCtxLast(
+                @PermuteDeclr(type = "CtxLastPredicate1<${alpha(i)}, DS>")
                 Object pred) {
             return null;
         }
@@ -423,7 +424,7 @@ public class JoinBuilder {
                 Object filterVar(
                 @PermuteParam(varName = "k", from = "1", to = "${m}",
                               type = "Variable<V${k}>", name = "v${k}") Variable<V1> v1,
-                @PermuteDeclr(type = "Predicate${m+1}<DS, ${typeArgList(1, m, 'V')}>")
+                @PermuteDeclr(type = "NCtxPredicate${m}<${typeArgList(1, m, 'V')}>")
                 Object predicate) {
             rd.addVariableFilter(v1, predicate);
             return this;

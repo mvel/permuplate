@@ -45,8 +45,8 @@ public class RuleBuilderTest {
     @Test
     public void testArity1Structural() {
         var rule = builder.from(ctx -> ctx.persons())
-                .filter((ctx, a) -> a.age() >= 18)
-                .fn((ctx, a) -> {
+                .filter((Person a) -> a.age() >= 18)
+                .fn((Person a) -> {
                 });
 
         assertThat(rule.sourceCount()).isEqualTo(1);
@@ -57,8 +57,8 @@ public class RuleBuilderTest {
     @Test
     public void testArity1AdultFilterMatchesOnlyAlice() {
         var rule = builder.from(ctx -> ctx.persons())
-                .filter((ctx, a) -> a.age() >= 18)
-                .fn((ctx, a) -> {
+                .filter((Person a) -> a.age() >= 18)
+                .fn((Person a) -> {
                 });
 
         rule.run(ctx);
@@ -70,7 +70,7 @@ public class RuleBuilderTest {
     @Test
     public void testArity1NoFilterMatchesAll() {
         var rule = builder.from(ctx -> ctx.persons())
-                .fn((ctx, a) -> {
+                .fn((Person a) -> {
                 });
 
         rule.run(ctx);
@@ -81,9 +81,9 @@ public class RuleBuilderTest {
     @Test
     public void testArity1MultipleFiltersChained() {
         var rule = builder.from(ctx -> ctx.persons())
-                .filter((ctx, a) -> a.age() >= 18)
-                .filter((ctx, a) -> a.name().startsWith("A"))
-                .fn((ctx, a) -> {
+                .filter((Person a) -> a.age() >= 18)
+                .filter((Person a) -> a.name().startsWith("A"))
+                .fn((Person a) -> {
                 });
 
         assertThat(rule.filterCount()).isEqualTo(2);
@@ -96,7 +96,7 @@ public class RuleBuilderTest {
     public void testArity2CrossProductNoFilter() {
         var rule = builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
-                .fn((ctx, a, b) -> {
+                .fn((Person a, Account b) -> {
                 });
 
         assertThat(rule.sourceCount()).isEqualTo(2);
@@ -108,8 +108,8 @@ public class RuleBuilderTest {
     public void testArity2FilterOnBothFacts() {
         var rule = builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, a, b) -> a.age() >= 18 && b.balance() > 500.0)
-                .fn((ctx, a, b) -> {
+                .filter((Person a, Account b) -> a.age() >= 18 && b.balance() > 500.0)
+                .fn((Person a, Account b) -> {
                 });
 
         rule.run(ctx);
@@ -124,9 +124,9 @@ public class RuleBuilderTest {
         // Chained .filter().filter() — verifies filterCount=2 is structurally recorded
         var rule = builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, a, b) -> a.age() >= 18)
-                .filter((ctx, a, b) -> b.balance() > 500.0)
-                .fn((ctx, a, b) -> {
+                .filter((Person a, Account b) -> a.age() >= 18)
+                .filter((Person a, Account b) -> b.balance() > 500.0)
+                .fn((Person a, Account b) -> {
                 });
 
         assertThat(rule.filterCount()).isEqualTo(2);
@@ -140,7 +140,7 @@ public class RuleBuilderTest {
     public void testArity2CapturedFactsDistinguishByType() {
         var rule = builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
-                .fn((ctx, a, b) -> {
+                .fn((Person a, Account b) -> {
                 });
 
         rule.run(ctx);
@@ -155,7 +155,7 @@ public class RuleBuilderTest {
         var rule = builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
                 .join(ctx -> ctx.orders())
-                .fn((ctx, a, b, c) -> {
+                .fn((Person a, Account b, Order c) -> {
                 });
 
         assertThat(rule.sourceCount()).isEqualTo(3);
@@ -170,10 +170,10 @@ public class RuleBuilderTest {
     public void testArity3IntermediateFilter() {
         var rule = builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, a, b) -> a.age() >= 18 && b.balance() > 500.0)
+                .filter((Person a, Account b) -> a.age() >= 18 && b.balance() > 500.0)
                 .join(ctx -> ctx.orders())
-                .filter((ctx, a, b, c) -> c.amount() > 100.0)
-                .fn((ctx, a, b, c) -> {
+                .filter((Person a, Account b, Order c) -> c.amount() > 100.0)
+                .fn((Person a, Account b, Order c) -> {
                 });
 
         assertThat(rule.sourceCount()).isEqualTo(3);
@@ -193,7 +193,7 @@ public class RuleBuilderTest {
                 .join(ctx -> ctx.accounts())
                 .join(ctx -> ctx.orders())
                 .join(ctx -> ctx.products())
-                .fn((ctx, a, b, c, d) -> {
+                .fn((Person a, Account b, Order c, Product d) -> {
                 });
 
         assertThat(rule.sourceCount()).isEqualTo(4);
@@ -212,7 +212,7 @@ public class RuleBuilderTest {
                 .join(ctx -> ctx.orders())
                 .join(ctx -> ctx.products())
                 .join(ctx -> ctx.transactions())
-                .fn((ctx, a, b, c, d, e) -> {
+                .fn((Person a, Account b, Order c, Product d, Transaction e) -> {
                 });
 
         assertThat(rule.sourceCount()).isEqualTo(5);
@@ -229,7 +229,7 @@ public class RuleBuilderTest {
                 .join(ctx -> ctx.products())
                 .join(ctx -> ctx.transactions())
                 .join(ctx -> ctx.persons())
-                .fn((ctx, a, b, c, d, e, f) -> {
+                .fn((Person a, Account b, Order c, Product d, Transaction e, Person f) -> {
                 });
 
         assertThat(rule.sourceCount()).isEqualTo(6);
@@ -240,8 +240,8 @@ public class RuleBuilderTest {
     @Test
     public void testFilterRejectsAllCombinations() {
         var rule = builder.from(ctx -> ctx.persons())
-                .filter((ctx, a) -> a.age() > 200)
-                .fn((ctx, a) -> {
+                .filter((Person a) -> a.age() > 200)
+                .fn((Person a) -> {
                 });
 
         rule.run(ctx);
@@ -252,7 +252,7 @@ public class RuleBuilderTest {
     @Test
     public void testMultipleExecutionsRecordedSeparately() {
         var rule = builder.from(ctx -> ctx.persons())
-                .fn((ctx, a) -> {
+                .fn((Person a) -> {
                 });
 
         rule.run(ctx);
@@ -273,8 +273,8 @@ public class RuleBuilderTest {
         // Runtime behaviour is equivalent to testArity2FilterOnBothFacts.
         var rule = builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, a, b) -> a.age() >= 18 && b.balance() > 500.0)
-                .fn((ctx, a, b) -> {
+                .filter((Person a, Account b) -> a.age() >= 18 && b.balance() > 500.0)
+                .fn((Person a, Account b) -> {
                 });
 
         rule.run(ctx);
@@ -291,8 +291,8 @@ public class RuleBuilderTest {
         var rule = builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
                 .join(ctx -> ctx.orders())
-                .filter((ctx, a, b, c) -> a.age() >= 18 && b.balance() > 500.0 && c.amount() > 100.0)
-                .fn((ctx, a, b, c) -> {
+                .filter((Person a, Account b, Order c) -> a.age() >= 18 && b.balance() > 500.0 && c.amount() > 100.0)
+                .fn((Person a, Account b, Order c) -> {
                 });
 
         rule.run(ctx);
@@ -313,8 +313,8 @@ public class RuleBuilderTest {
         // 2 persons × 1 high-balance account = 2 executions (person not filtered here).
         var rule = builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, b) -> b.balance() > 500.0)
-                .fn((ctx, a, b) -> {
+                .filter((Account b) -> b.balance() > 500.0)
+                .fn((Person a, Account b) -> {
                 });
 
         assertThat(rule.filterCount()).isEqualTo(1);
@@ -328,9 +328,9 @@ public class RuleBuilderTest {
         // Only Alice(30) + ACC1(1000) satisfies both.
         var rule = builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, b) -> b.balance() > 500.0)
-                .filter((ctx, a, b) -> a.age() >= 18)
-                .fn((ctx, a, b) -> {
+                .filter((Account b) -> b.balance() > 500.0)
+                .filter((Person a, Account b) -> a.age() >= 18)
+                .fn((Person a, Account b) -> {
                 });
 
         assertThat(rule.filterCount()).isEqualTo(2);
@@ -347,8 +347,8 @@ public class RuleBuilderTest {
         var rule = builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
                 .join(ctx -> ctx.orders())
-                .filter((ctx, c) -> c.amount() > 100.0)
-                .fn((ctx, a, b, c) -> {
+                .filter((Order c) -> c.amount() > 100.0)
+                .fn((Person a, Account b, Order c) -> {
                 });
 
         assertThat(rule.filterCount()).isEqualTo(1);
@@ -376,13 +376,13 @@ public class RuleBuilderTest {
         // Pre-build a 2-fact sub-network: only adult persons with high-balance accounts.
         var personAccounts = builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, a, b) -> a.age() >= 18 && b.balance() > 500.0);
+                .filter((Person a, Account b) -> a.age() >= 18 && b.balance() > 500.0);
 
         // Bi-linear join: orders (1 fact) x personAccounts (2 facts) -> 3-fact rule.
         // personAccounts' internal filter gates its own tuples; only Alice+ACC1 qualifies.
         var rule = builder.from(ctx -> ctx.orders())
                 .join(personAccounts)
-                .fn((ctx, a, b, c) -> {
+                .fn((Order a, Person b, Account c) -> {
                 });
 
         assertThat(rule.sourceCount()).isEqualTo(2); // 1 linear + 1 bi-linear = 2 entries
@@ -402,11 +402,11 @@ public class RuleBuilderTest {
         // against the combined (Person, Account) tuple. Result: both persons are joined
         // with only ACC1, giving 2 matches (not 1).
         var highBalanceAccounts = builder.from(ctx -> ctx.accounts())
-                .filter((ctx, a) -> a.balance() > 500.0); // only ACC1 passes
+                .filter((Account a) -> a.balance() > 500.0); // only ACC1 passes
 
         var rule = builder.from(ctx -> ctx.persons())
                 .join(highBalanceAccounts)
-                .fn((ctx, a, b) -> {
+                .fn((Person a, Account b) -> {
                 });
 
         rule.run(ctx);
@@ -424,16 +424,16 @@ public class RuleBuilderTest {
         // both rules would share the same beta memory for the personAccounts sub-network.
         var personAccounts = builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, a, b) -> a.age() >= 18 && b.balance() > 500.0);
+                .filter((Person a, Account b) -> a.age() >= 18 && b.balance() > 500.0);
 
         var rule1 = builder.from(ctx -> ctx.orders())
                 .join(personAccounts)
-                .fn((ctx, a, b, c) -> {
+                .fn((Order a, Person b, Account c) -> {
                 });
 
         var rule2 = builder.from(ctx -> ctx.products())
                 .join(personAccounts)
-                .fn((ctx, a, b, c) -> {
+                .fn((Product a, Person b, Account c) -> {
                 });
 
         rule1.run(ctx);
@@ -462,7 +462,7 @@ public class RuleBuilderTest {
                 .join(ctx -> ctx.accounts())
                 .filter((Object) (Predicate2<Ctx, Account>) (ctx, b) -> b.balance() > 500.0)
                 .end()
-                .fn((ctx, a) -> {
+                .fn((Person a) -> {
                 });
 
         rule.run(ctx);
@@ -476,7 +476,7 @@ public class RuleBuilderTest {
                 .join(ctx -> ctx.accounts())
                 .filter((Object) (Predicate2<Ctx, Account>) (ctx, b) -> b.balance() > 10000.0)
                 .end()
-                .fn((ctx, a) -> {
+                .fn((Person a) -> {
                 });
 
         rule.run(ctx);
@@ -490,7 +490,7 @@ public class RuleBuilderTest {
                 .join(ctx -> ctx.accounts())
                 .filter((Object) (Predicate2<Ctx, Account>) (ctx, b) -> b.balance() > 500.0)
                 .end()
-                .fn((ctx, a) -> {
+                .fn((Person a) -> {
                 });
 
         rule.run(ctx);
@@ -509,8 +509,8 @@ public class RuleBuilderTest {
         var rule = builder.from(Ctx::persons)
                 .not(scope -> scope
                         .join(Ctx::accounts)
-                        .filter((ctx, p, a) -> p.name().equals("Alice") && a.balance() > 500.0))
-                .fn((ctx, p) -> {
+                        .filter((Person p, Account a) -> p.name().equals("Alice") && a.balance() > 500.0))
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -526,8 +526,8 @@ public class RuleBuilderTest {
         var rule = builder.from(Ctx::persons)
                 .exists(scope -> scope
                         .join(Ctx::accounts)
-                        .filter((ctx, p, a) -> p.age() > 20 && a.balance() > 500.0))
-                .fn((ctx, p) -> {
+                        .filter((Person p, Account a) -> p.age() > 20 && a.balance() > 500.0))
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -548,8 +548,8 @@ public class RuleBuilderTest {
                 .join(Ctx::accounts)
                 .not(scope -> scope
                         .join(Ctx::orders)
-                        .filter((ctx, p, a, o) -> o.amount() > p.age() && o.amount() < a.balance()))
-                .fn((ctx, p, a) -> {
+                        .filter((Person p, Account a, Order o) -> o.amount() > p.age() && o.amount() < a.balance()))
+                .fn((Person p, Account a) -> {
                 });
 
         rule.run(ctx);
@@ -566,11 +566,11 @@ public class RuleBuilderTest {
         var rule = builder.from(Ctx::persons)
                 .not(scope -> scope
                         .join(Ctx::accounts)
-                        .filter((ctx, p, a) -> p.name().equals("Alice") && a.balance() > 500.0))
+                        .filter((Person p, Account a) -> p.name().equals("Alice") && a.balance() > 500.0))
                 .exists(scope -> scope
                         .join(Ctx::accounts)
-                        .filter((ctx, p, a) -> p.age() > 20 && a.balance() > 500.0))
-                .fn((ctx, p) -> {
+                        .filter((Person p, Account a) -> p.age() > 20 && a.balance() > 500.0))
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -590,14 +590,14 @@ public class RuleBuilderTest {
                 .filter((Object) (io.quarkiverse.permuplate.example.drools.Predicate2<Ctx, Account>) (ctx,
                         a) -> a.balance() > 500.0)
                 .end()
-                .fn((ctx, p) -> {
+                .fn((Person p) -> {
                 });
 
         var lambdaRule = builder.from(Ctx::persons)
                 .not(scope -> scope
                         .join(Ctx::accounts)
-                        .filter((ctx, p, a) -> a.balance() > 500.0))
-                .fn((ctx, p) -> {
+                        .filter((Person p, Account a) -> a.balance() > 500.0))
+                .fn((Person p) -> {
                 });
 
         chainRule.run(ctx);
@@ -620,10 +620,10 @@ public class RuleBuilderTest {
                 .not(scope -> scope
                         .join(Ctx::accounts)
                         .join(Ctx::orders)
-                        .filter((ctx, p, a, o) -> p.name().equals("Alice")
+                        .filter((Person p, Account a, Order o) -> p.name().equals("Alice")
                                 && a.balance() > 500.0
                                 && o.amount() > 100.0))
-                .fn((ctx, p) -> {
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -641,10 +641,10 @@ public class RuleBuilderTest {
                 .exists(scope -> scope
                         .join(Ctx::accounts)
                         .join(Ctx::orders)
-                        .filter((ctx, p, a, o) -> p.name().equals("Alice")
+                        .filter((Person p, Account a, Order o) -> p.name().equals("Alice")
                                 && a.balance() > 500.0
                                 && o.amount() > 100.0))
-                .fn((ctx, p) -> {
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -664,10 +664,10 @@ public class RuleBuilderTest {
         var rule = builder.from(Ctx::persons)
                 .not(scope -> scope
                         .join(Ctx::accounts)
-                        .filter((ctx, p, a) -> a.balance() > p.age())
+                        .filter((Person p, Account a) -> a.balance() > p.age())
                         .join(Ctx::orders)
-                        .filter((ctx, p, a, o) -> o.amount() > a.balance() - 900.0))
-                .fn((ctx, p) -> {
+                        .filter((Person p, Account a, Order o) -> o.amount() > a.balance() - 900.0))
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -691,7 +691,7 @@ public class RuleBuilderTest {
         var rule = path2Builder.path(
                 (pathCtx, lib) -> lib.rooms(),
                 (pathCtx, room) -> room.name() != null)
-                .fn((ctx, lib, t) -> {
+                .fn((lib, t) -> {
                 });
 
         rule.run(ctx);
@@ -719,7 +719,7 @@ public class RuleBuilderTest {
                 .path(
                         (pathCtx, room) -> room.books(),
                         (pathCtx, book) -> true)
-                .fn((ctx, lib, t) -> {
+                .fn((lib, t) -> {
                 });
 
         rule.run(ctx);
@@ -740,7 +740,7 @@ public class RuleBuilderTest {
                 .path(
                         (pathCtx, room) -> room.books(),
                         (pathCtx, book) -> book.published())
-                .fn((ctx, lib, t) -> {
+                .fn((lib, t) -> {
                 });
 
         rule.run(ctx);
@@ -765,7 +765,7 @@ public class RuleBuilderTest {
                 .path(
                         (pathCtx, room) -> room.books(),
                         (pathCtx, book) -> pathCtx.getTuple().getA().name().startsWith("Science"))
-                .fn((ctx, lib, t) -> {
+                .fn((lib, t) -> {
                 });
 
         rule.run(ctx);
@@ -791,7 +791,7 @@ public class RuleBuilderTest {
         var rule = path2Builder.path(
                 (pathCtx, lib) -> lib.rooms(),
                 (pathCtx, room) -> room.name() != null)
-                .fn((ctx, p, lib, t) -> {
+                .fn((p, lib, t) -> {
                 });
 
         rule.run(ctx);
@@ -818,8 +818,8 @@ public class RuleBuilderTest {
                 .join(ctx -> ctx.accounts())
                 .var(accountVar)
                 .filter(personVar, accountVar,
-                        (ctx, p, a) -> p.age() >= 18 && a.balance() > 500.0)
-                .fn((ctx, p, a) -> {
+                        (Person p, Account a) -> p.age() >= 18 && a.balance() > 500.0)
+                .fn((Person p, Account a) -> {
                 });
 
         rule.run(ctx);
@@ -840,7 +840,7 @@ public class RuleBuilderTest {
             builder.from(ctx -> ctx.persons())
                     .join(ctx -> ctx.accounts())
                     .filter(personVar, accountVar,
-                            (ctx, p, a) -> p.age() >= 18 && a.balance() > 500.0);
+                            (Person p, Account a) -> p.age() >= 18 && a.balance() > 500.0);
             org.junit.Assert.fail("Expected IllegalStateException");
         } catch (IllegalStateException e) {
             assertThat(e.getMessage()).contains("not bound");
@@ -869,8 +869,8 @@ public class RuleBuilderTest {
                 .join(ctx -> ctx.orders())
                 .var(orderVar) // orderVar → index 2
                 .filter(personVar, orderVar,
-                        (ctx, p, o) -> p.age() >= 18 && o.amount() > 100.0)
-                .fn((ctx, p, a, o) -> {
+                        (Person p, Order o) -> p.age() >= 18 && o.amount() > 100.0)
+                .fn((Person p, Account a, Order o) -> {
                 });
 
         rule.run(ctx);
@@ -896,8 +896,8 @@ public class RuleBuilderTest {
                 .join(ctx -> ctx.accounts())
                 .var($account)
                 .filter($person, $account,
-                        (ctx, p, a) -> p.age() >= 18 && a.balance() > 500.0)
-                .fn((ctx, p, a) -> {
+                        (Person p, Account a) -> p.age() >= 18 && a.balance() > 500.0)
+                .fn((Person p, Account a) -> {
                 });
 
         rule.run(ctx);
@@ -915,7 +915,7 @@ public class RuleBuilderTest {
         try {
             builder.from(ctx -> ctx.persons())
                     .join(ctx -> ctx.accounts())
-                    .filter($person, $account, (ctx, p, a) -> true);
+                    .filter($person, $account, (Person p, Account a) -> true);
             org.junit.Assert.fail("Expected IllegalStateException");
         } catch (IllegalStateException e) {
             // New generic implementation fails fast on the first unbound variable.
@@ -927,8 +927,8 @@ public class RuleBuilderTest {
     public void testFromFunctionShorthand() {
         // from(Function) — the standard entry point for building a rule.
         var rule = builder.from(ctx -> ctx.persons())
-                .filter((ctx, p) -> p.age() >= 18)
-                .fn((ctx, p) -> {
+                .filter((Person p) -> p.age() >= 18)
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -951,10 +951,10 @@ public class RuleBuilderTest {
                 .join(ctx -> ctx.orders())
                 .var(oVar)
                 .filter(pVar, aVar, oVar,
-                        (ctx, p, a, o) -> p.age() >= 18
+                        (Person p, Account a, Order o) -> p.age() >= 18
                                 && a.balance() > 500.0
                                 && o.amount() > 100.0)
-                .fn((ctx, p, a, o) -> {
+                .fn((Person p, Account a, Order o) -> {
                 });
 
         rule.run(ctx);
@@ -988,7 +988,7 @@ public class RuleBuilderTest {
                 .path(
                         (pathCtx, room) -> room.books(),
                         (pathCtx, book) -> book.published())
-                .fn((ctx, person, lib, t) -> {
+                .fn((person, lib, t) -> {
                 });
 
         rule.run(ctx);
@@ -1018,7 +1018,7 @@ public class RuleBuilderTest {
                 .path((pathCtx, lib) -> lib.rooms(), (pathCtx, room) -> true)
                 .path((pathCtx, room) -> room.books(), (pathCtx, book) -> true)
                 .path((pathCtx, book) -> book.pages(), (pathCtx, page) -> true)
-                .fn((ctx, lib, t) -> {
+                .fn((lib, t) -> {
                 });
 
         rule.run(ctx);
@@ -1060,7 +1060,7 @@ public class RuleBuilderTest {
                 .path((pathCtx, room) -> room.shelves(), (pathCtx, shelf) -> true)
                 .path((pathCtx, shelf) -> shelf.books(), (pathCtx, book) -> true)
                 .path((pathCtx, book) -> book.pages(), (pathCtx, page) -> true)
-                .fn((c, lib, t) -> {
+                .fn((lib, t) -> {
                 });
 
         rule.run(ctx5);
@@ -1087,7 +1087,7 @@ public class RuleBuilderTest {
                 .path((pathCtx, lib) -> lib.rooms(), (pathCtx, room) -> true)
                 .path((pathCtx, room) -> room.books(), (pathCtx, book) -> book.published())
                 .path((pathCtx, book) -> book.pages(), (pathCtx, page) -> true)
-                .fn((ctx, lib, t) -> {
+                .fn((lib, t) -> {
                 });
 
         rule.run(ctx);
@@ -1112,7 +1112,7 @@ public class RuleBuilderTest {
                 .path((pathCtx, room) -> room.books(), (pathCtx, book) -> true)
                 .path((pathCtx, book) -> book.pages(),
                         (pathCtx, page) -> pathCtx.getTuple().getA().name().equals("ScienceLib"))
-                .fn((ctx, lib, t) -> {
+                .fn((lib, t) -> {
                 });
 
         rule.run(ctx);
@@ -1153,7 +1153,7 @@ public class RuleBuilderTest {
                 .path((pathCtx, room) -> room.shelves(), (pathCtx, shelf) -> shelf.name().equals("ShelfA"))
                 .path((pathCtx, shelf) -> shelf.books(), (pathCtx, book) -> true)
                 .path((pathCtx, book) -> book.pages(), (pathCtx, page) -> true)
-                .fn((c, lib, t) -> {
+                .fn((lib, t) -> {
                 });
 
         rule.run(ctx5);
@@ -1197,7 +1197,7 @@ public class RuleBuilderTest {
                 .path((pathCtx, shelf) -> shelf.books(),
                         (pathCtx, book) -> pathCtx.getTuple().getB().name().equals("Physics"))
                 .path((pathCtx, book) -> book.pages(), (pathCtx, page) -> true)
-                .fn((c, lib, t) -> {
+                .fn((lib, t) -> {
                 });
 
         rule.run(ctx5);
@@ -1220,8 +1220,8 @@ public class RuleBuilderTest {
                 .var(vp)
                 .join(ctx -> ctx.accounts())
                 .var(va)
-                .filter(vp, va, (ctx, p, a) -> p.name().startsWith("A") && a.balance() > 500)
-                .fn((ctx, p, a) -> {
+                .filter(vp, va, (Person p, Account a) -> p.name().startsWith("A") && a.balance() > 500)
+                .fn((Person p, Account a) -> {
                 });
 
         rule.run(ctx);
@@ -1240,8 +1240,9 @@ public class RuleBuilderTest {
                 .var(va)
                 .join(ctx -> ctx.orders())
                 .var(vo)
-                .filter(vp, va, vo, (ctx, p, a, o) -> p.name().startsWith("A") && a.balance() > 500 && o.amount() > 100)
-                .fn((ctx, p, a, o) -> {
+                .filter(vp, va, vo,
+                        (Person p, Account a, Order o) -> p.name().startsWith("A") && a.balance() > 500 && o.amount() > 100)
+                .fn((Person p, Account a, Order o) -> {
                 });
 
         rule.run(ctx);
@@ -1257,8 +1258,8 @@ public class RuleBuilderTest {
         // rule.run(ctx) resets executions on each call — executionCount() reflects only
         // the most recent run, not accumulated across multiple runs.
         var rule = builder.from(ctx -> ctx.persons())
-                .filter((ctx, p) -> p.age() >= 18)
-                .fn((ctx, p) -> {
+                .filter((Person p) -> p.age() >= 18)
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -1280,8 +1281,8 @@ public class RuleBuilderTest {
         java.util.List<String> names = new java.util.ArrayList<>();
 
         var rule = builder.from(ctx -> ctx.persons())
-                .filter((ctx, p) -> p.age() >= 18)
-                .fn((ctx, p) -> names.add(p.name()));
+                .filter((Person p) -> p.age() >= 18)
+                .fn((Person p) -> names.add(p.name()));
 
         rule.run(ctx);
         assertThat(rule.executionCount()).isEqualTo(1);
@@ -1299,9 +1300,9 @@ public class RuleBuilderTest {
         // filter2: name starts with "A" → Alice passes
         // AND result: Alice only (executionCount=1)
         var rule = builder.from(ctx -> ctx.persons())
-                .filter((ctx, p) -> p.age() >= 18) // Alice passes
-                .filter((ctx, p) -> p.name().startsWith("A")) // Alice passes
-                .fn((ctx, p) -> {
+                .filter((Person p) -> p.age() >= 18) // Alice passes
+                .filter((Person p) -> p.name().startsWith("A")) // Alice passes
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -1316,9 +1317,9 @@ public class RuleBuilderTest {
         // filter2: name starts with "B" → Alice fails
         // Result: 0 executions (not 1 if order were reversed)
         var rule = builder.from(ctx -> ctx.persons())
-                .filter((ctx, p) -> p.age() >= 18) // Alice passes, Bob fails
-                .filter((ctx, p) -> p.name().startsWith("B")) // Alice fails
-                .fn((ctx, p) -> {
+                .filter((Person p) -> p.age() >= 18) // Alice passes, Bob fails
+                .filter((Person p) -> p.name().startsWith("B")) // Alice fails
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -1339,8 +1340,8 @@ public class RuleBuilderTest {
 
         var rule = builder.from(ctx -> untypedPersons)
                 .<Person> type()
-                .filter((ctx, p) -> p.age() >= 18)
-                .fn((ctx, p) -> {
+                .filter((Person p) -> p.age() >= 18)
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -1354,13 +1355,13 @@ public class RuleBuilderTest {
         // Same source with and without type() should give identical results.
         var withType = builder.from(ctx -> ctx.persons())
                 .<Person> type() // redundant but valid — already typed
-                .filter((ctx, p) -> p.age() >= 18)
-                .fn((ctx, p) -> {
+                .filter((Person p) -> p.age() >= 18)
+                .fn((Person p) -> {
                 });
 
         var withoutType = builder.from(ctx -> ctx.persons())
-                .filter((ctx, p) -> p.age() >= 18)
-                .fn((ctx, p) -> {
+                .filter((Person p) -> p.age() >= 18)
+                .fn((Person p) -> {
                 });
 
         withType.run(ctx);
@@ -1380,7 +1381,7 @@ public class RuleBuilderTest {
         // exists(orders > 100): SATISFIED — ORD1=150 exists → persons survive
         // Outer filter before scopes to narrow to Alice (age >= 18)
         var rule = builder.from(ctx -> ctx.persons())
-                .filter((ctx, p) -> p.age() >= 18)
+                .filter((Person p) -> p.age() >= 18)
                 .not()
                 .join(ctx -> ctx.orders())
                 .filter((Object) (Predicate2<Ctx, Order>) (ctx, o) -> o.amount() > 1000.0)
@@ -1389,7 +1390,7 @@ public class RuleBuilderTest {
                 .join(ctx -> ctx.orders())
                 .filter((Object) (Predicate2<Ctx, Order>) (ctx, o) -> o.amount() > 100.0)
                 .end()
-                .fn((ctx, p) -> {
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -1412,7 +1413,7 @@ public class RuleBuilderTest {
                 .join(ctx -> ctx.orders())
                 .filter((Object) (Predicate2<Ctx, Order>) (ctx, o) -> o.amount() > 100.0)
                 .end()
-                .fn((ctx, p) -> {
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -1425,8 +1426,8 @@ public class RuleBuilderTest {
         // Verifies it compiles and chains correctly without affecting execution.
         var rule = builder.from(ctx -> ctx.persons())
                 .index()
-                .filter((ctx, p) -> p.age() >= 18)
-                .fn((ctx, p) -> {
+                .filter((Person p) -> p.age() >= 18)
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -1439,13 +1440,13 @@ public class RuleBuilderTest {
         // Two rules built from the same RuleBuilder instance are fully independent.
         // Running one rule does not affect the other's state.
         var rule1 = builder.from(ctx -> ctx.persons())
-                .filter((ctx, p) -> p.age() >= 18)
-                .fn((ctx, p) -> {
+                .filter((Person p) -> p.age() >= 18)
+                .fn((Person p) -> {
                 });
 
         var rule2 = builder.from(ctx -> ctx.accounts())
-                .filter((ctx, a) -> a.balance() > 500.0)
-                .fn((ctx, a) -> {
+                .filter((Account a) -> a.balance() > 500.0)
+                .fn((Account a) -> {
                 });
 
         rule1.run(ctx);
@@ -1471,7 +1472,7 @@ public class RuleBuilderTest {
         // Bob=17, Alice=30. Only Alice passes age>=18.
         var rule = builder.from(ctx -> ctx.persons())
                 .filter((Person p) -> p.age() >= 18)
-                .fn((ctx, p) -> {
+                .fn((Person p) -> {
                 });
 
         assertThat(rule.filterCount()).isEqualTo(1);
@@ -1511,7 +1512,7 @@ public class RuleBuilderTest {
         // ctx-first filter keeps only Alice+ACC1; no-ctx fn receives the 2 facts.
         var rule = builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, a, b) -> a.age() >= 18 && b.balance() > 500.0)
+                .filter((Person a, Account b) -> a.age() >= 18 && b.balance() > 500.0)
                 .fn((Person p, Account a) -> {
                 });
 
@@ -1530,7 +1531,7 @@ public class RuleBuilderTest {
                 .join(ctx -> ctx.accounts())
                 .join(ctx -> ctx.orders())
                 .filter((Person p, Account a, Order o) -> p.age() >= 18 && o.amount() > 100.0)
-                .fn((ctx, p, a, o) -> {
+                .fn((Person p, Account a, Order o) -> {
                 });
 
         assertThat(rule.filterCount()).isEqualTo(1);

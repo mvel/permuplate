@@ -26,8 +26,8 @@ public class RuleBuilderExamples {
     public static RuleResult<Ctx> adultHighBalanceCompact(RuleBuilder<Ctx> builder) {
         return builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, p, a) -> p.age() >= 18 && a.balance() > 500.0)
-                .fn((ctx, p, a) -> {
+                .filter((Person p, Account a) -> p.age() >= 18 && a.balance() > 500.0)
+                .fn((Person p, Account a) -> {
                 });
     }
 
@@ -45,8 +45,8 @@ public class RuleBuilderExamples {
 
         return builder.from(ctx -> ctx.persons()).var($person)
                 .join(ctx -> ctx.accounts()).var($account)
-                .filter($person, $account, (ctx, p, a) -> p.age() >= 18 && a.balance() > 500.0)
-                .fn((ctx, p, a) -> {
+                .filter($person, $account, (Person p, Account a) -> p.age() >= 18 && a.balance() > 500.0)
+                .fn((Person p, Account a) -> {
                 });
     }
 
@@ -56,8 +56,8 @@ public class RuleBuilderExamples {
     public static RuleResult<Ctx> adultHighBalanceShorthand(RuleBuilder<Ctx> builder) {
         return builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, p, a) -> p.age() >= 18 && a.balance() > 500.0)
-                .fn((ctx, p, a) -> {
+                .filter((Person p, Account a) -> p.age() >= 18 && a.balance() > 500.0)
+                .fn((Person p, Account a) -> {
                 });
     }
 
@@ -69,21 +69,21 @@ public class RuleBuilderExamples {
      */
     public static void extendsExample(RuleBuilder<Ctx> builder) {
         var ep = builder.from(ctx -> ctx.persons())
-                .filter((ctx, p) -> p.age() >= 18)
+                .filter((Person p) -> p.age() >= 18)
                 .extensionPoint();
 
         // Child 1: high-balance accounts for adult persons
         var highBalance = builder.extendsRule(ep)
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, p, a) -> a.balance() > 500.0)
-                .fn((ctx, p, a) -> {
+                .filter((Person p, Account a) -> a.balance() > 500.0)
+                .fn((Person p, Account a) -> {
                 });
 
         // Child 2: large orders for adult persons
         var largeOrders = builder.extendsRule(ep)
                 .join(ctx -> ctx.orders())
-                .filter((ctx, p, o) -> o.amount() > 100.0)
-                .fn((ctx, p, o) -> {
+                .filter((Person p, Order o) -> o.amount() > 100.0)
+                .fn((Person p, Order o) -> {
                 });
     }
 
@@ -99,8 +99,8 @@ public class RuleBuilderExamples {
         return builder.rule("findMatchingAdults")
                 .<Params3> params()
                 .join(ctx -> ctx.persons())
-                .filter((ctx, p, person) -> person.name().equals(p.p1()))
-                .fn((ctx, p, person) -> System.out.println(person.name()));
+                .filter((Params3 p, Person person) -> person.name().equals(p.p1()))
+                .fn((Params3 p, Person person) -> System.out.println(person.name()));
     }
 
     /**
@@ -112,8 +112,8 @@ public class RuleBuilderExamples {
                 .map()
                 .param("name", String.class)
                 .from(ctx -> ctx.persons())
-                .filter((ctx, a, p) -> p.name().equals((String) a.get("name")))
-                .fn((ctx, a, p) -> System.out.println(p.name()));
+                .filter((ArgMap a, Person p) -> p.name().equals((String) a.get("name")))
+                .fn((ArgMap a, Person p) -> System.out.println(p.name()));
     }
 
     /**
@@ -128,8 +128,8 @@ public class RuleBuilderExamples {
 
         return builder.from(ctx -> untypedPersons)
                 .<Person> type()
-                .filter((ctx, p) -> p.age() >= 18)
-                .fn((ctx, p) -> {
+                .filter((Person p) -> p.age() >= 18)
+                .fn((Person p) -> {
                 });
     }
 
@@ -140,8 +140,8 @@ public class RuleBuilderExamples {
     public static RuleResult<Ctx> indexHintExample(RuleBuilder<Ctx> builder) {
         return builder.from(ctx -> ctx.persons())
                 .index()
-                .filter((ctx, p) -> p.age() >= 18)
-                .fn((ctx, p) -> {
+                .filter((Person p) -> p.age() >= 18)
+                .fn((Person p) -> {
                 });
     }
 
@@ -166,7 +166,7 @@ public class RuleBuilderExamples {
         path2.path(
                 (pathCtx, lib) -> lib.rooms(),
                 (pathCtx, room) -> room.name() != null)
-                .fn((ctx, lib, t) -> {
+                .fn((lib, t) -> {
                     LibRoom lr = t.as(); // named access: lr.library(), lr.room()
                     System.out.println(lr.library().name() + " / " + lr.room().name());
                 });

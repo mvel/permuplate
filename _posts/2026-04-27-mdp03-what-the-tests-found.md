@@ -46,37 +46,52 @@ if (filter1 != null && isMultiFactFilter(filter1)) {
 The chained case — single-fact filter before the join and all-facts after — worked
 correctly after the fix. Two more tests to confirm the edge cases.
 
-## Erasure Blocks the Obvious Sandbox Approach
+## Fixing the Sandbox API — and the Erasure Puzzle It Revealed
 
-The sandbox still uses ctx-first consumers and predicates everywhere. The plan was
-to add no-ctx overloads alongside the existing ones — `fn(a -> ...)` next to
-`fn((ctx, a) -> ...)`.
+The sandbox still had ctx as the first lambda parameter everywhere —
+`filter((ctx, p) -> ...)`, `fn((ctx, p, a) -> ...)`. Vol2 had already dropped it.
+The sandbox needed the same treatment: ctx removed from the front, available at the
+end when genuinely needed.
 
-The problem is Java erasure. `Consumer2<DS, A>` and `Consumer2<A, DS>` both erase
-to `Consumer2`. You cannot overload them in the same class. Every attempt to add
-`fn(Consumer2<A, DS>)` alongside `fn(Consumer2<DS, A>)` fails at compile time.
+The obvious approach fails immediately. `Consumer2<DS, A>` (ctx first) and
+`Consumer2<A, DS>` (ctx last) both erase to `Consumer2`. Java won't let you overload
+them in the same class. The same collision appears for predicates at every arity.
 
-The solution was to step sideways: generate an entirely new family of interfaces
-with distinct class names. `NCtxConsumer1<A>`, `NCtxConsumer2<A, B>`,
-`NCtxPredicate1<A>`, and so on — no context parameter, different class, different
-erasure. Both overloads coexist without conflict because Java's overload resolution
-is based on class identity after erasure, not type argument layout.
+The fix is to step sideways: generate two entirely new interface families with
+distinct class names. `NCtxConsumer1<A>`, `NCtxConsumer2<A, B>` — no context,
+different class, different erasure. `CtxLastConsumer1<A, DS>`,
+`CtxLastConsumer2<A, B, DS>` — ctx at the end, again a different class.
 
 ```java
-// Both live on the same class without conflict:
-public RuleResult<DS> fn(Consumer2<DS, A> action) { ... }    // ctx-first
-public RuleResult<DS> fn(NCtxConsumer1<A> action) { ... }    // no-ctx
+// All three live on the same class without conflict:
+public RuleResult<DS> fn(NCtxConsumer1<A> fn) { ... }         // fn(a -> ...)
+public RuleResult<DS> fn(CtxLastConsumer1<A, DS> fn) { ... }  // fn((a, ctx) -> ...)
 ```
 
-A second Permuplate template, `FunctionalTemplate2`, generates the new family the
-same way `FunctionalTemplate1` generates `Consumer2..7` and `Predicate2..7`. One
-template, twelve interfaces, zero runtime overhead.
+Two Permuplate templates generate both families — about 25 lines each, producing
+12 interfaces apiece. Zero runtime overhead; the wrappers normalise everything to
+ctx-first before it reaches the evaluation engine.
 
-There's one wrinkle. At arity 2, the no-ctx all-facts overload (`NCtxPredicate2<A, B>`)
-and the ctx-first single-fact overload (`Predicate2<DS, B>`) both expose a 2-param
-functional interface. Java can't distinguish a 2-param lambda targeting `(A a, B b)`
-from one targeting `(DS ctx, B b)` — the lambda is ambiguous. The no-ctx all-facts
-overload is suppressed at arity 2; users who need no-ctx at that arity use the
-single-fact form instead.
+There's one real constraint. For any given arity, you can have two overloads — but
+not three. No-ctx and ctx-at-end have different param counts, so they coexist. But
+adding ctx-first alongside either one produces a count collision: `Predicate2<DS, B>`
+(ctx-first single-fact) and `NCtxPredicate2<A, B>` (no-ctx all-facts) both have
+2-param methods, and Java can't resolve which one a 2-param lambda targets. The
+moment you keep ctx-first, the no-ctx all-facts overload needs suppression at arity 2.
+Remove ctx-first entirely and the problem disappears — all param counts are distinct
+at every arity.
+
+The full picture at arity 2 with ctx-first gone:
+
+| Form | Interface | Params |
+|---|---|---|
+| no-ctx single-fact | `NCtxPredicate1<B>` | 1 |
+| ctx-at-end single-fact | `CtxLastPredicate1<B, DS>` | 2 |
+| no-ctx all-facts | `NCtxPredicate2<A, B>` | 2 |
+| ctx-at-end all-facts | `CtxLastPredicate2<A, B, DS>` | 3 |
+
+`CtxLastPredicate1` and `NCtxPredicate2` share a param count but are different
+classes — different erasure, no conflict. All four forms are available at every
+arity with no workarounds and no suppressions.
 
 Nine new tests in vol2, five in the sandbox.

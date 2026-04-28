@@ -49,8 +49,9 @@ public class VariableFilterExtTest {
                 .join(ctx -> ctx.products())
                 .var(vPr)
                 .filter(vP, vA, vO, vPr,
-                        (c, p, a, o, pr) -> p.age() >= 18 && a.balance() > 500 && o.amount() > 100 && pr.price() > 50)
-                .fn((c, p, a, o, pr) -> {
+                        (Person p, Account a, Order o, Product pr) -> p.age() >= 18 && a.balance() > 500 && o.amount() > 100
+                                && pr.price() > 50)
+                .fn((Person p, Account a, Order o, Product pr) -> {
                 });
 
         rule.run(ctx);
@@ -83,9 +84,9 @@ public class VariableFilterExtTest {
                 .join(ctx -> ctx.transactions())
                 .var(vT)
                 .filter(vP, vA, vO, vPr, vT,
-                        (c, p, a, o, pr, t) -> p.age() >= 18 && a.balance() > 500
+                        (Person p, Account a, Order o, Product pr, Transaction t) -> p.age() >= 18 && a.balance() > 500
                                 && o.amount() > 100 && pr.price() > 50 && t.amount() > 100)
-                .fn((c, p, a, o, pr, t) -> {
+                .fn((Person p, Account a, Order o, Product pr, Transaction t) -> {
                 });
 
         rule.run(ctx);
@@ -122,10 +123,11 @@ public class VariableFilterExtTest {
                 .join(ctx -> ctx.accounts())
                 .var(vA3)
                 .filter(vP1, vP2, vP3, vA1, vA2, vA3,
-                        (c, p1, p2, p3, a1, a2, a3) -> p1.age() >= 18 && p2.age() >= 18
+                        (Person p1, Person p2, Person p3, Account a1, Account a2, Account a3) -> p1.age() >= 18
+                                && p2.age() >= 18
                                 && p3.age() >= 18 && a1.balance() > 500 && a2.balance() > 500
                                 && a3.balance() > 500)
-                .fn((c, p1, p2, p3, a1, a2, a3) -> {
+                .fn((Person p1, Person p2, Person p3, Account a1, Account a2, Account a3) -> {
                 });
 
         rule.run(ctx);
@@ -156,7 +158,7 @@ public class VariableFilterExtTest {
         long count = Arrays.stream(JoinBuilder.Join4First.class.getMethods())
                 .filter(m -> m.getName().equals("filter"))
                 .count();
-        // ctx-first all-facts + ctx-first single-fact + no-ctx all-facts + no-ctx single-fact
+        // no-ctx all-facts + ctx-at-end all-facts + no-ctx single-fact + ctx-at-end single-fact
         // + 5 variable overloads (m=2..6) = 9
         assertThat(count).isEqualTo(9);
     }
@@ -181,7 +183,7 @@ public class VariableFilterExtTest {
                     .join(ctx -> ctx.products())
                     // vPr NOT bound via .var() — should throw
                     .filter(vP, vA, vO, vPr,
-                            (c, p, a, o, pr) -> true);
+                            (Person p, Account a, Order o, Product pr) -> true);
             org.junit.Assert.fail("Expected IllegalStateException");
         } catch (IllegalStateException e) {
             assertThat(e.getMessage()).contains("$unbound");

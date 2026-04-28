@@ -36,7 +36,7 @@ public class OOPathReflectionTest {
         var result = path2Builder.path(
                 (pc, lib) -> lib.rooms(),
                 (pc, room) -> true)
-                .fn((c, lib, t) -> {
+                .fn((lib, t) -> {
                 });
 
         result.run(ctx);

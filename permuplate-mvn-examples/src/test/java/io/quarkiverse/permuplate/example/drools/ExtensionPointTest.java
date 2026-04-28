@@ -13,8 +13,8 @@ public class ExtensionPointTest extends DroolsDslTestBase {
                 .extensionPoint();
 
         var rule = builder.extendsRule(ep)
-                .filter((ctx, p) -> p.age() >= 18)
-                .fn((ctx, p) -> {
+                .filter((Person p) -> p.age() >= 18)
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -26,13 +26,13 @@ public class ExtensionPointTest extends DroolsDslTestBase {
     public void testExtends2AddsJoin() {
         // Base: 1 join + filter. Child: adds a second join.
         var ep = builder.from(ctx -> ctx.persons())
-                .filter((ctx, p) -> p.age() >= 18)
+                .filter((Person p) -> p.age() >= 18)
                 .extensionPoint();
 
         var rule = builder.extendsRule(ep)
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, p, a) -> a.balance() > 500.0)
-                .fn((ctx, p, a) -> {
+                .filter((Person p, Account a) -> a.balance() > 500.0)
+                .fn((Person p, Account a) -> {
                 });
 
         rule.run(ctx);
@@ -47,13 +47,13 @@ public class ExtensionPointTest extends DroolsDslTestBase {
         // Base: 2 joins + filter. Child: adds a third join.
         var ep = builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, p, a) -> p.age() >= 18 && a.balance() > 500.0)
+                .filter((Person p, Account a) -> p.age() >= 18 && a.balance() > 500.0)
                 .extensionPoint();
 
         var rule = builder.extendsRule(ep)
                 .join(ctx -> ctx.orders())
-                .filter((ctx, p, a, o) -> o.amount() > 100.0)
-                .fn((ctx, p, a, o) -> {
+                .filter((Person p, Account a, Order o) -> o.amount() > 100.0)
+                .fn((Person p, Account a, Order o) -> {
                 });
 
         rule.run(ctx);
@@ -66,19 +66,19 @@ public class ExtensionPointTest extends DroolsDslTestBase {
     public void testExtends4FanOut() {
         // Two child rules from the same extension point — each gets an independent copy.
         var ep = builder.from(ctx -> ctx.persons())
-                .filter((ctx, p) -> p.age() >= 18)
+                .filter((Person p) -> p.age() >= 18)
                 .extensionPoint();
 
         var rule1 = builder.extendsRule(ep)
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, p, a) -> a.balance() > 500.0)
-                .fn((ctx, p, a) -> {
+                .filter((Person p, Account a) -> a.balance() > 500.0)
+                .fn((Person p, Account a) -> {
                 });
 
         var rule2 = builder.extendsRule(ep)
                 .join(ctx -> ctx.orders())
-                .filter((ctx, p, o) -> o.amount() > 100.0)
-                .fn((ctx, p, o) -> {
+                .filter((Person p, Order o) -> o.amount() > 100.0)
+                .fn((Person p, Order o) -> {
                 });
 
         rule1.run(ctx);
@@ -99,18 +99,18 @@ public class ExtensionPointTest extends DroolsDslTestBase {
         // rule extends ep2 and adds a third join.
         // extensionPoint() is available on JoinNFirst because JoinNFirst extends JoinNGate.
         var ep1 = builder.from(ctx -> ctx.persons())
-                .filter((ctx, p) -> p.age() >= 18)
+                .filter((Person p) -> p.age() >= 18)
                 .extensionPoint();
 
         var ep2 = builder.extendsRule(ep1)
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, p, a) -> a.balance() > 500.0)
+                .filter((Person p, Account a) -> a.balance() > 500.0)
                 .extensionPoint();
 
         var rule = builder.extendsRule(ep2)
                 .join(ctx -> ctx.orders())
-                .filter((ctx, p, a, o) -> o.amount() > 100.0)
-                .fn((ctx, p, a, o) -> {
+                .filter((Person p, Account a, Order o) -> o.amount() > 100.0)
+                .fn((Person p, Account a, Order o) -> {
                 });
 
         rule.run(ctx);
@@ -134,7 +134,7 @@ public class ExtensionPointTest extends DroolsDslTestBase {
                 .extensionPoint();
 
         var rule = builder.extendsRule(ep)
-                .fn((ctx, p) -> {
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -155,8 +155,8 @@ public class ExtensionPointTest extends DroolsDslTestBase {
                 .extensionPoint();
 
         var rule = builder.extendsRule(ep)
-                .filter((ctx, p) -> p.age() >= 18)
-                .fn((ctx, p) -> {
+                .filter((Person p) -> p.age() >= 18)
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);

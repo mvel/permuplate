@@ -236,10 +236,17 @@ public class RuleDefinition<DS> {
         Method m = findMethod(predicate, "test");
         // Intentionally bypasses wrapPredicate — variable indices are explicit snapshots;
         // wrapPredicate's positional-trim logic would be wrong here.
+        // Detect no-ctx (m params) vs ctx-first (m+1 params) by reflection.
         filters.add((ctx, facts) -> {
-            Object[] args = new Object[indices.length + 1];
-            args[0] = ctx;
-            for (int k = 0; k < indices.length; k++) args[k + 1] = facts[indices[k]];
+            Object[] args;
+            if (m.getParameterCount() == indices.length + 1) {
+                args = new Object[indices.length + 1];
+                args[0] = ctx;
+                for (int k = 0; k < indices.length; k++) args[k + 1] = facts[indices[k]];
+            } else {
+                args = new Object[indices.length];
+                for (int k = 0; k < indices.length; k++) args[k] = facts[indices[k]];
+            }
             try {
                 return (Boolean) m.invoke(predicate, args);
             } catch (ReflectiveOperationException e) {

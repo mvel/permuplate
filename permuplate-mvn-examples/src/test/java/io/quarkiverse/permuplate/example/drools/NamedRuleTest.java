@@ -14,8 +14,8 @@ public class NamedRuleTest extends DroolsDslTestBase {
         // builder.rule("name").from() works identically to builder.from("name", source)
         var rule = builder.rule("findAdults")
                 .from(ctx -> ctx.persons())
-                .filter((ctx, p) -> p.age() >= 18)
-                .fn((ctx, p) -> {
+                .filter((Person p) -> p.age() >= 18)
+                .fn((Person p) -> {
                 });
 
         rule.run(ctx);
@@ -28,8 +28,8 @@ public class NamedRuleTest extends DroolsDslTestBase {
         // .fn(...).end() compiles — end() is a no-op returning null (Void)
         builder.rule("r1")
                 .from(ctx -> ctx.persons())
-                .filter((ctx, p) -> p.age() >= 18)
-                .fn((ctx, p) -> {
+                .filter((Person p) -> p.age() >= 18)
+                .fn((Person p) -> {
                 })
                 .end(); // compiles; returns null — no assertion needed
     }
@@ -42,8 +42,8 @@ public class NamedRuleTest extends DroolsDslTestBase {
         var rule = builder.rule("withTypedParams")
                 .<Params3> params()
                 .join(ctx -> ctx.persons())
-                .filter((ctx, p, person) -> person.name().equals(p.p1()))
-                .fn((ctx, p, person) -> {
+                .filter((Params3 p, Person person) -> person.name().equals(p.p1()))
+                .fn((Params3 p, Person person) -> {
                 });
 
         rule.run(ctx, params);
@@ -62,9 +62,9 @@ public class NamedRuleTest extends DroolsDslTestBase {
                 .param("name", String.class)
                 .param("minAge", int.class)
                 .from(ctx -> ctx.persons())
-                .filter((ctx, a, p) -> p.name().equals((String) a.get(0))
+                .filter((ArgList a, Person p) -> p.name().equals((String) a.get(0))
                         && p.age() >= (int) a.get(1))
-                .fn((ctx, a, p) -> {
+                .fn((ArgList a, Person p) -> {
                 });
 
         rule.run(ctx, argList);
@@ -82,9 +82,9 @@ public class NamedRuleTest extends DroolsDslTestBase {
                 .param("name", String.class)
                 .param("minAge", int.class)
                 .from(ctx -> ctx.persons())
-                .filter((ctx, a, p) -> p.name().equals((String) a.get("name"))
+                .filter((ArgMap a, Person p) -> p.name().equals((String) a.get("name"))
                         && p.age() >= (int) a.get("minAge"))
-                .fn((ctx, a, p) -> {
+                .fn((ArgMap a, Person p) -> {
                 });
 
         rule.run(ctx, argMap);
@@ -101,8 +101,8 @@ public class NamedRuleTest extends DroolsDslTestBase {
                 .<String> param("name")
                 .<Integer> param("minAge")
                 .from(ctx -> ctx.persons())
-                .filter((ctx, a, p) -> p.name().equals((String) a.get(0)))
-                .fn((ctx, a, p) -> {
+                .filter((ArgList a, Person p) -> p.name().equals((String) a.get(0)))
+                .fn((ArgList a, Person p) -> {
                 });
 
         rule.run(ctx, args);
@@ -115,14 +115,14 @@ public class NamedRuleTest extends DroolsDslTestBase {
         // rule("name") integrates with extensionPoint()/extendsRule()
         var ep = builder.rule("base")
                 .from(ctx -> ctx.persons())
-                .filter((ctx, p) -> p.age() >= 18)
+                .filter((Person p) -> p.age() >= 18)
                 .extensionPoint();
 
         var rule = builder.rule("child")
                 .extendsRule(ep)
                 .join(ctx -> ctx.accounts())
-                .filter((ctx, p, a) -> a.balance() > 500.0)
-                .fn((ctx, p, a) -> {
+                .filter((Person p, Account a) -> a.balance() > 500.0)
+                .fn((Person p, Account a) -> {
                 });
 
         rule.run(ctx);

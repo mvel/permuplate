@@ -49,7 +49,7 @@ public class PermuteBodyFragmentTest {
                 .path(
                         (pc, room) -> room.books(),
                         (pc, book) -> book.published())
-                .fn((c, lib, tuple) -> fired[0]++);
+                .fn((lib, tuple) -> fired[0]++);
         rule.run(ctx);
         assertThat(fired[0]).isGreaterThan(0);
     }

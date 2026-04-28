@@ -10,7 +10,7 @@ public class ConstructorCoherenceTest extends DroolsDslTestBase {
     public void join_chains_correctly_across_arities() {
         var rule = builder.from(ctx -> ctx.persons())
                 .join(ctx -> ctx.persons())
-                .fn((ctx, a, b) -> {
+                .fn((Person a, Person b) -> {
                 });
         rule.run(ctx);
         assertThat(rule.executionCount()).isEqualTo(4); // 2 persons × 2 persons
@@ -19,7 +19,7 @@ public class ConstructorCoherenceTest extends DroolsDslTestBase {
     @Test
     public void extensionPoint_chains_correctly() {
         var ep = builder.from(ctx -> ctx.persons()).extensionPoint();
-        var child = builder.extendsRule(ep).fn((ctx, a) -> {
+        var child = builder.extendsRule(ep).fn((Person a) -> {
         });
         child.run(ctx);
         assertThat(child.executionCount()).isEqualTo(2); // 2 persons

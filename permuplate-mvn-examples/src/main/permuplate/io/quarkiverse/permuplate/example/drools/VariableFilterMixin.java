@@ -21,6 +21,6 @@ class VariableFilterMixin<DS> {
             void addVariableFilter(
             @PermuteParam(varName = "k", from = "1", to = "${m}",
                           type = "Variable<V${k}>", name = "v${k}") Variable<V1> v1,
-            @PermuteDeclr(type = "Predicate${m+1}<DS, ${vArgs}>") Object predicate) {
+            @PermuteDeclr(type = "NCtxPredicate${m}<${vArgs}>") Object predicate) {
     }
 }
