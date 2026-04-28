@@ -1634,4 +1634,164 @@ public class RuleBuilderTest {
         rule.run(ctx);
         assertThat(rule.executionCount()).isEqualTo(2); // Alice×{ACC1,ACC2}×ORD1
     }
+
+    // =========================================================================
+    // OOPath — pathArray() and pathSingle() variants
+    // =========================================================================
+
+    @Test
+    public void testPathArrayNoCtxNoPredicate() {
+        // pathArray(Function1<A, B[]>): array traversal, no predicate — same result as path(Iterable).
+        // 2 libs × 2 rooms = 4 combinations.
+        RuleOOPathBuilder.Path2<JoinBuilder.Join2First<Void, Ctx, Library, BaseTuple.Tuple2<Library, Room>>, BaseTuple.Tuple1<Library>, Library, Room> path2Builder = builder
+                .from(ctx -> ctx.libraries()).path2();
+        var rule = path2Builder.pathArray(lib -> lib.rooms().toArray(Room[]::new))
+                .fn((lib, t) -> {
+                });
+
+        rule.run(ctx);
+
+        assertThat(rule.executionCount()).isEqualTo(4); // 2 libs × 2 rooms
+        assertThat(rule.capturedFact(0, 1)).isInstanceOf(BaseTuple.Tuple2.class);
+    }
+
+    @Test
+    public void testPathArrayNoCtxWithPredicate() {
+        // pathArray(fn, predicate): array traversal with no-ctx filter.
+        // Only rooms whose name does not start with "H" pass: Physics ✓, Biology ✓, History ✗, Literature ✓.
+        // ScienceLib: 2 pass; ArtsLib: History blocked, Literature passes → 1.
+        // Total: 2 + 1 = 3.
+        RuleOOPathBuilder.Path2<JoinBuilder.Join2First<Void, Ctx, Library, BaseTuple.Tuple2<Library, Room>>, BaseTuple.Tuple1<Library>, Library, Room> path2Builder = builder
+                .from(ctx -> ctx.libraries()).path2();
+        var rule = path2Builder.pathArray(
+                lib -> lib.rooms().toArray(Room[]::new),
+                room -> !room.name().startsWith("H"))
+                .fn((lib, t) -> {
+                });
+
+        rule.run(ctx);
+
+        assertThat(rule.executionCount()).isEqualTo(3);
+    }
+
+    @Test
+    public void testPathArrayCtxAtEndNoPredicate() {
+        // pathArray(Function2<A, PathContext<T>, B[]>): ctx-at-end array traversal, no predicate.
+        // Traversal ignores ctx. 2 libs × 2 rooms = 4 combinations.
+        RuleOOPathBuilder.Path2<JoinBuilder.Join2First<Void, Ctx, Library, BaseTuple.Tuple2<Library, Room>>, BaseTuple.Tuple1<Library>, Library, Room> path2Builder = builder
+                .from(ctx -> ctx.libraries()).path2();
+        var rule = path2Builder.pathArray((lib, pathCtx) -> lib.rooms().toArray(Room[]::new))
+                .fn((lib, t) -> {
+                });
+
+        rule.run(ctx);
+
+        assertThat(rule.executionCount()).isEqualTo(4);
+    }
+
+    @Test
+    public void testPathSingleNoCtxNoPredicate() {
+        // pathSingle(Function1<A, B>): single-value traversal — at most one child per parent.
+        // Returns first room of each library. 2 libs × 1 room = 2 combinations.
+        RuleOOPathBuilder.Path2<JoinBuilder.Join2First<Void, Ctx, Library, BaseTuple.Tuple2<Library, Room>>, BaseTuple.Tuple1<Library>, Library, Room> path2Builder = builder
+                .from(ctx -> ctx.libraries()).path2();
+        var rule = path2Builder.pathSingle(lib -> lib.rooms().get(0))
+                .fn((lib, t) -> {
+                });
+
+        rule.run(ctx);
+
+        assertThat(rule.executionCount()).isEqualTo(2); // 2 libs × 1 first room each
+    }
+
+    @Test
+    public void testPathSingleNullSkipsParent() {
+        // pathSingle() returning null skips that parent — contributes no results.
+        // ScienceLib → first room (Physics); ArtsLib → null.
+        // Result: 1 combination (ScienceLib only).
+        RuleOOPathBuilder.Path2<JoinBuilder.Join2First<Void, Ctx, Library, BaseTuple.Tuple2<Library, Room>>, BaseTuple.Tuple1<Library>, Library, Room> path2Builder = builder
+                .from(ctx -> ctx.libraries()).path2();
+        var rule = path2Builder.pathSingle(
+                lib -> lib.name().equals("ScienceLib") ? lib.rooms().get(0) : null)
+                .fn((lib, t) -> {
+                });
+
+        rule.run(ctx);
+
+        assertThat(rule.executionCount()).isEqualTo(1); // only ScienceLib contributes
+    }
+
+    @Test
+    public void testPathSingleNoCtxWithPredicate() {
+        // pathSingle(fn, predicate): single-value traversal with no-ctx filter.
+        // Returns first room; predicate keeps only rooms starting with "P" (Physics).
+        // ScienceLib → Physics ✓; ArtsLib → History ✗.
+        // Result: 1 combination.
+        RuleOOPathBuilder.Path2<JoinBuilder.Join2First<Void, Ctx, Library, BaseTuple.Tuple2<Library, Room>>, BaseTuple.Tuple1<Library>, Library, Room> path2Builder = builder
+                .from(ctx -> ctx.libraries()).path2();
+        var rule = path2Builder.pathSingle(
+                lib -> lib.rooms().get(0),
+                room -> room.name().startsWith("P"))
+                .fn((lib, t) -> {
+                });
+
+        rule.run(ctx);
+
+        assertThat(rule.executionCount()).isEqualTo(1); // ScienceLib → Physics passes
+    }
+
+    // =========================================================================
+    // Lambda not()/exists() scopes — three outer facts (Join3Gate)
+    // =========================================================================
+
+    @Test
+    public void testLambdaNotScopeThreeOuterFacts() {
+        // 3-outer-fact rule: persons × accounts × orders.
+        // not(scope): blocks each triple when there is a product with price > order.amount.
+        // PRD1(99.0): 99 > ORD1(150) → false; 99 > ORD2(25) → true.
+        // PRD2(9.0):  9  > ORD1(150) → false; 9  > ORD2(25) → false.
+        // Outer triples with ORD1: no product > 150 → scope empty → not() PASSES → fires.
+        // Outer triples with ORD2: PRD1(99) > 25  → scope matches → not() BLOCKS.
+        // Result: 2 persons × 2 accounts × 1 qualifying order (ORD1) = 4.
+        var rule = builder.from(ctx -> ctx.persons())
+                .join(ctx -> ctx.accounts())
+                .join(ctx -> ctx.orders())
+                .not(scope -> scope
+                        .join(ctx -> ctx.products())
+                        .filter((Person p, Account a, Order o, Product prod) -> prod.price() > o.amount()))
+                .fn((Person p, Account a, Order o) -> {
+                });
+
+        rule.run(ctx);
+
+        assertThat(rule.executionCount()).isEqualTo(4); // 2×2×ORD1 only
+        for (int i = 0; i < rule.executionCount(); i++) {
+            assertThat(((Order) rule.capturedFact(i, 2)).id()).isEqualTo("ORD1");
+        }
+    }
+
+    @Test
+    public void testLambdaExistsScopeThreeOuterFacts() {
+        // 3-outer-fact rule: persons × accounts × orders.
+        // exists(scope): fires each triple when there is a product with price > order.amount.
+        // PRD1(99.0): 99 > ORD1(150) → false; 99 > ORD2(25) → true.
+        // Outer triples with ORD1: no product > 150 → scope empty → exists() BLOCKS.
+        // Outer triples with ORD2: PRD1(99) > 25  → scope matches → exists() PASSES → fires.
+        // Result: 2 persons × 2 accounts × 1 qualifying order (ORD2) = 4.
+        var rule = builder.from(ctx -> ctx.persons())
+                .join(ctx -> ctx.accounts())
+                .join(ctx -> ctx.orders())
+                .exists(scope -> scope
+                        .join(ctx -> ctx.products())
+                        .filter((Person p, Account a, Order o, Product prod) -> prod.price() > o.amount()))
+                .fn((Person p, Account a, Order o) -> {
+                });
+
+        rule.run(ctx);
+
+        assertThat(rule.executionCount()).isEqualTo(4); // 2×2×ORD2 only
+        for (int i = 0; i < rule.executionCount(); i++) {
+            assertThat(((Order) rule.capturedFact(i, 2)).id()).isEqualTo("ORD2");
+        }
+    }
 }

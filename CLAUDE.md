@@ -115,9 +115,6 @@ Key files: `ExtensionPointTest`, `OOPathTest`, `Filter1Test`,
 `BiLinearTuplePredicateCacheTest`, `RuleBuilderTest`, `RuleBaseTest`,
 `RuleProapgationAndExecutionTest`, `DataBuilderTest`, `ExecutorTest`.
 
-After completing the extends feature, do a systematic review of all sandbox
-work to date against the full vol2 test suite to identify gaps.
-
 ---
 
 ## What to read next
