@@ -51,9 +51,53 @@ public class RuleOOPathBuilder {
                      body = "{ ${addStep} rd.addOOPathPipeline(rootIndex, steps); return end; }")
         @PermuteBody(when = "i > 2",
                      body = "{ ${addStep} return new RuleOOPathBuilder.Path${i-1}<>(end, rd, steps, rootIndex); }")
-        public Object path(Function2<PathContext<T>, A, Iterable<B>> fn2,
+        private Object path(Function2<PathContext<T>, A, Iterable<B>> fn2,
                 Predicate2<PathContext<T>, B> flt2) {
             return null; // replaced by @PermuteBody
+        }
+
+        /** No-ctx traversal, no predicate. Method references supported: e.g. {@code Library::rooms}. */
+        @SuppressWarnings("unchecked")
+        @PermuteReturn(when = "i == 2", typeParam = "END")
+        @PermuteReturn(when = "i > 2", className = "RuleOOPathBuilder.Path${i-1}",
+                       typeArgs = "'END, T, ' + typeArgList(2, i, 'alpha')",
+                       alwaysEmit = true)
+        @PermuteBody(body = "{ return path((Function2<PathContext<T>, A, Iterable<B>>) (ctx, a) -> (Iterable<B>) fn.apply((A) a), (Predicate2<PathContext<T>, B>) (ctx, b) -> true); }")
+        public Object path(Function1<A, Iterable<B>> fn) {
+            return null;
+        }
+
+        /** No-ctx traversal with no-ctx predicate. Method references supported for traversal. */
+        @SuppressWarnings("unchecked")
+        @PermuteReturn(when = "i == 2", typeParam = "END")
+        @PermuteReturn(when = "i > 2", className = "RuleOOPathBuilder.Path${i-1}",
+                       typeArgs = "'END, T, ' + typeArgList(2, i, 'alpha')",
+                       alwaysEmit = true)
+        @PermuteBody(body = "{ return path((Function2<PathContext<T>, A, Iterable<B>>) (ctx, a) -> (Iterable<B>) fn.apply((A) a), (Predicate2<PathContext<T>, B>) (ctx, b) -> flt.test((B) b)); }")
+        public Object path(Function1<A, Iterable<B>> fn, NCtxPredicate1<B> flt) {
+            return null;
+        }
+
+        /** Ctx-at-end traversal, no predicate — accepts all children. */
+        @SuppressWarnings("unchecked")
+        @PermuteReturn(when = "i == 2", typeParam = "END")
+        @PermuteReturn(when = "i > 2", className = "RuleOOPathBuilder.Path${i-1}",
+                       typeArgs = "'END, T, ' + typeArgList(2, i, 'alpha')",
+                       alwaysEmit = true)
+        @PermuteBody(body = "{ return path((Function2<PathContext<T>, A, Iterable<B>>) (ctx, a) -> (Iterable<B>) fn.apply((A) a, (PathContext<T>) ctx), (Predicate2<PathContext<T>, B>) (ctx, b) -> true); }")
+        public Object path(Function2<A, PathContext<T>, Iterable<B>> fn) {
+            return null;
+        }
+
+        /** Ctx-at-end traversal with ctx-at-end predicate. If traversal needs ctx, predicate must too. */
+        @SuppressWarnings("unchecked")
+        @PermuteReturn(when = "i == 2", typeParam = "END")
+        @PermuteReturn(when = "i > 2", className = "RuleOOPathBuilder.Path${i-1}",
+                       typeArgs = "'END, T, ' + typeArgList(2, i, 'alpha')",
+                       alwaysEmit = true)
+        @PermuteBody(body = "{ return path((Function2<PathContext<T>, A, Iterable<B>>) (ctx, a) -> (Iterable<B>) fn.apply((A) a, (PathContext<T>) ctx), (Predicate2<PathContext<T>, B>) (ctx, b) -> flt.test((B) b, (PathContext<T>) ctx)); }")
+        public Object path(Function2<A, PathContext<T>, Iterable<B>> fn, CtxLastPredicate1<B, PathContext<T>> flt) {
+            return null;
         }
     }
 }

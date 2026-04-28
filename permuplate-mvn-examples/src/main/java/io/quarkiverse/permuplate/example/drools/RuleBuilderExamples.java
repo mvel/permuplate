@@ -164,8 +164,8 @@ public class RuleBuilderExamples {
 
         // path2() produces Tuple2<Library, Room> — project it into LibRoom for named access
         path2.path(
-                (pathCtx, lib) -> lib.rooms(),
-                (pathCtx, room) -> room.name() != null)
+                lib -> lib.rooms(),
+                room -> room.name() != null)
                 .fn((lib, t) -> {
                     LibRoom lr = t.as(); // named access: lr.library(), lr.room()
                     System.out.println(lr.library().name() + " / " + lr.room().name());

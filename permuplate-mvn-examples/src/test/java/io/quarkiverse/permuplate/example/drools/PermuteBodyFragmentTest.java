@@ -44,11 +44,10 @@ public class PermuteBodyFragmentTest {
                 .from(c -> c.libraries()).path3();
         var rule = path3Builder
                 .path(
-                        (pc, lib) -> lib.rooms(),
-                        (pc, room) -> true)
+                        lib -> lib.rooms())
                 .path(
-                        (pc, room) -> room.books(),
-                        (pc, book) -> book.published())
+                        room -> room.books(),
+                        book -> book.published())
                 .fn((lib, tuple) -> fired[0]++);
         rule.run(ctx);
         assertThat(fired[0]).isGreaterThan(0);

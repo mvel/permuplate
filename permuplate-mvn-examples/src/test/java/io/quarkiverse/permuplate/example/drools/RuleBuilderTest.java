@@ -689,8 +689,8 @@ public class RuleBuilderTest {
         RuleOOPathBuilder.Path2<JoinBuilder.Join2First<Void, Ctx, Library, BaseTuple.Tuple2<Library, Room>>, BaseTuple.Tuple1<Library>, Library, Room> path2Builder = builder
                 .from(ctx -> ctx.libraries()).path2();
         var rule = path2Builder.path(
-                (pathCtx, lib) -> lib.rooms(),
-                (pathCtx, room) -> room.name() != null)
+                lib -> lib.rooms(),
+                room -> room.name() != null)
                 .fn((lib, t) -> {
                 });
 
@@ -714,11 +714,9 @@ public class RuleBuilderTest {
         RuleOOPathBuilder.Path3<JoinBuilder.Join2First<Void, Ctx, Library, BaseTuple.Tuple3<Library, Room, Book>>, BaseTuple.Tuple2<Library, Room>, Library, Room, Book> path3Builder = builder
                 .from(ctx -> ctx.libraries()).path3();
         var rule = path3Builder.path(
-                (pathCtx, lib) -> lib.rooms(),
-                (pathCtx, room) -> true)
+                lib -> lib.rooms())
                 .path(
-                        (pathCtx, room) -> room.books(),
-                        (pathCtx, book) -> true)
+                        room -> room.books())
                 .fn((lib, t) -> {
                 });
 
@@ -735,11 +733,10 @@ public class RuleBuilderTest {
         RuleOOPathBuilder.Path3<JoinBuilder.Join2First<Void, Ctx, Library, BaseTuple.Tuple3<Library, Room, Book>>, BaseTuple.Tuple2<Library, Room>, Library, Room, Book> path3Builder = builder
                 .from(ctx -> ctx.libraries()).path3();
         var rule = path3Builder.path(
-                (pathCtx, lib) -> lib.rooms(),
-                (pathCtx, room) -> true)
+                lib -> lib.rooms())
                 .path(
-                        (pathCtx, room) -> room.books(),
-                        (pathCtx, book) -> book.published())
+                        room -> room.books(),
+                        book -> book.published())
                 .fn((lib, t) -> {
                 });
 
@@ -760,11 +757,10 @@ public class RuleBuilderTest {
         RuleOOPathBuilder.Path3<JoinBuilder.Join2First<Void, Ctx, Library, BaseTuple.Tuple3<Library, Room, Book>>, BaseTuple.Tuple2<Library, Room>, Library, Room, Book> path3Builder = builder
                 .from(ctx -> ctx.libraries()).path3();
         var rule = path3Builder.path(
-                (pathCtx, lib) -> lib.rooms(),
-                (pathCtx, room) -> true)
+                lib -> lib.rooms())
                 .path(
-                        (pathCtx, room) -> room.books(),
-                        (pathCtx, book) -> pathCtx.getTuple().getA().name().startsWith("Science"))
+                        (room, pathCtx) -> room.books(),
+                        (book, pathCtx) -> pathCtx.getTuple().getA().name().startsWith("Science"))
                 .fn((lib, t) -> {
                 });
 
@@ -789,8 +785,8 @@ public class RuleBuilderTest {
                 .join(ctx -> ctx.libraries())
                 .path2();
         var rule = path2Builder.path(
-                (pathCtx, lib) -> lib.rooms(),
-                (pathCtx, room) -> room.name() != null)
+                lib -> lib.rooms(),
+                room -> room.name() != null)
                 .fn((p, lib, t) -> {
                 });
 
@@ -983,11 +979,10 @@ public class RuleBuilderTest {
                 .join(ctx -> ctx.libraries())
                 .path3();
         var rule = path3Builder.path(
-                (pathCtx, lib) -> lib.rooms(),
-                (pathCtx, room) -> true)
+                lib -> lib.rooms())
                 .path(
-                        (pathCtx, room) -> room.books(),
-                        (pathCtx, book) -> book.published())
+                        room -> room.books(),
+                        book -> book.published())
                 .fn((person, lib, t) -> {
                 });
 
@@ -1015,9 +1010,9 @@ public class RuleBuilderTest {
         // 2 libs x 2 rooms x 2 books x 1 page each = 8 combinations (no filters).
         var rule = builder.from(ctx -> ctx.libraries())
                 .<Room, Book, Page> path4()
-                .path((pathCtx, lib) -> lib.rooms(), (pathCtx, room) -> true)
-                .path((pathCtx, room) -> room.books(), (pathCtx, book) -> true)
-                .path((pathCtx, book) -> book.pages(), (pathCtx, page) -> true)
+                .path(lib -> lib.rooms())
+                .path(room -> room.books())
+                .path(book -> book.pages())
                 .fn((lib, t) -> {
                 });
 
@@ -1056,10 +1051,10 @@ public class RuleBuilderTest {
 
         var rule = builder.from(c -> c.libraries())
                 .<Room, Shelf, Book, Page> path5()
-                .path((pathCtx, lib) -> lib.rooms(), (pathCtx, room) -> true)
-                .path((pathCtx, room) -> room.shelves(), (pathCtx, shelf) -> true)
-                .path((pathCtx, shelf) -> shelf.books(), (pathCtx, book) -> true)
-                .path((pathCtx, book) -> book.pages(), (pathCtx, page) -> true)
+                .path(lib -> lib.rooms())
+                .path(room -> room.shelves())
+                .path(shelf -> shelf.books())
+                .path(book -> book.pages())
                 .fn((lib, t) -> {
                 });
 
@@ -1084,9 +1079,9 @@ public class RuleBuilderTest {
         // 2 libs x 2 rooms x 1 published book x 1 page = 4 combinations.
         var rule = builder.from(ctx -> ctx.libraries())
                 .<Room, Book, Page> path4()
-                .path((pathCtx, lib) -> lib.rooms(), (pathCtx, room) -> true)
-                .path((pathCtx, room) -> room.books(), (pathCtx, book) -> book.published())
-                .path((pathCtx, book) -> book.pages(), (pathCtx, page) -> true)
+                .path(lib -> lib.rooms())
+                .path(room -> room.books(), book -> book.published())
+                .path(book -> book.pages())
                 .fn((lib, t) -> {
                 });
 
@@ -1108,10 +1103,10 @@ public class RuleBuilderTest {
         // Filter: only pages from ScienceLib pass. ScienceLib has 2 rooms x 2 books x 1 page = 4.
         var rule = builder.from(ctx -> ctx.libraries())
                 .<Room, Book, Page> path4()
-                .path((pathCtx, lib) -> lib.rooms(), (pathCtx, room) -> true)
-                .path((pathCtx, room) -> room.books(), (pathCtx, book) -> true)
-                .path((pathCtx, book) -> book.pages(),
-                        (pathCtx, page) -> pathCtx.getTuple().getA().name().equals("ScienceLib"))
+                .path(lib -> lib.rooms())
+                .path(room -> room.books())
+                .path((book, pathCtx) -> book.pages(),
+                        (page, pathCtx) -> pathCtx.getTuple().getA().name().equals("ScienceLib"))
                 .fn((lib, t) -> {
                 });
 
@@ -1149,10 +1144,10 @@ public class RuleBuilderTest {
 
         var rule = builder.from(c -> c.libraries())
                 .<Room, Shelf, Book, Page> path5()
-                .path((pathCtx, lib) -> lib.rooms(), (pathCtx, room) -> true)
-                .path((pathCtx, room) -> room.shelves(), (pathCtx, shelf) -> shelf.name().equals("ShelfA"))
-                .path((pathCtx, shelf) -> shelf.books(), (pathCtx, book) -> true)
-                .path((pathCtx, book) -> book.pages(), (pathCtx, page) -> true)
+                .path(lib -> lib.rooms())
+                .path(room -> room.shelves(), shelf -> shelf.name().equals("ShelfA"))
+                .path(shelf -> shelf.books())
+                .path(book -> book.pages())
                 .fn((lib, t) -> {
                 });
 
@@ -1192,11 +1187,11 @@ public class RuleBuilderTest {
 
         var rule = builder.from(c -> c.libraries())
                 .<Room, Shelf, Book, Page> path5()
-                .path((pathCtx, lib) -> lib.rooms(), (pathCtx, room) -> true)
-                .path((pathCtx, room) -> room.shelves(), (pathCtx, shelf) -> true)
-                .path((pathCtx, shelf) -> shelf.books(),
-                        (pathCtx, book) -> pathCtx.getTuple().getB().name().equals("Physics"))
-                .path((pathCtx, book) -> book.pages(), (pathCtx, page) -> true)
+                .path(lib -> lib.rooms())
+                .path(room -> room.shelves())
+                .path((shelf, pathCtx) -> shelf.books(),
+                        (book, pathCtx) -> pathCtx.getTuple().getB().name().equals("Physics"))
+                .path(book -> book.pages())
                 .fn((lib, t) -> {
                 });
 
@@ -1208,6 +1203,107 @@ public class RuleBuilderTest {
             BaseTuple.Tuple5<Library, Room, Shelf, Book, Page> t = (BaseTuple.Tuple5<Library, Room, Shelf, Book, Page>) rule
                     .capturedFact(i, 1);
             assertThat(t.getB().name()).isEqualTo("Physics");
+        }
+    }
+
+    // =========================================================================
+    // OOPath — path API overload coverage
+    // =========================================================================
+
+    @Test
+    public void testPathMethodReference() {
+        // Overload 1: Function1 — method reference Library::rooms as traversal.
+        // 2 libs x 2 rooms = 4 combinations.
+        RuleOOPathBuilder.Path2<JoinBuilder.Join2First<Void, Ctx, Library, BaseTuple.Tuple2<Library, Room>>, BaseTuple.Tuple1<Library>, Library, Room> path2Builder = builder
+                .from(ctx -> ctx.libraries()).path2();
+        var rule = path2Builder.path(Library::rooms)
+                .fn((lib, t) -> {
+                });
+
+        rule.run(ctx);
+
+        assertThat(rule.executionCount()).isEqualTo(4); // 2 libs x 2 rooms
+    }
+
+    @Test
+    public void testPathNoCtxTraversalNoPredicate() {
+        // Overload 1: Function1 lambda — no ctx, no predicate, accepts all children.
+        // 2 libs x 2 rooms x 2 books = 8 combinations.
+        RuleOOPathBuilder.Path3<JoinBuilder.Join2First<Void, Ctx, Library, BaseTuple.Tuple3<Library, Room, Book>>, BaseTuple.Tuple2<Library, Room>, Library, Room, Book> path3Builder = builder
+                .from(ctx -> ctx.libraries()).path3();
+        var rule = path3Builder.path(lib -> lib.rooms())
+                .path(room -> room.books())
+                .fn((lib, t) -> {
+                });
+
+        rule.run(ctx);
+
+        assertThat(rule.executionCount()).isEqualTo(8); // 2 libs x 2 rooms x 2 books
+    }
+
+    @Test
+    public void testPathNoCtxTraversalNoCtxPredicate() {
+        // Overload 2: Function1 + NCtxPredicate1 — no ctx in either.
+        // 2 libs x 2 rooms x 1 published book = 4 combinations.
+        RuleOOPathBuilder.Path3<JoinBuilder.Join2First<Void, Ctx, Library, BaseTuple.Tuple3<Library, Room, Book>>, BaseTuple.Tuple2<Library, Room>, Library, Room, Book> path3Builder = builder
+                .from(ctx -> ctx.libraries()).path3();
+        var rule = path3Builder.path(lib -> lib.rooms())
+                .path(room -> room.books(), Book::published)
+                .fn((lib, t) -> {
+                });
+
+        rule.run(ctx);
+
+        assertThat(rule.executionCount()).isEqualTo(4); // 2 libs x 2 rooms x 1 published
+        for (int i = 0; i < rule.executionCount(); i++) {
+            @SuppressWarnings("unchecked")
+            BaseTuple.Tuple3<Library, Room, Book> t = (BaseTuple.Tuple3<Library, Room, Book>) rule.capturedFact(i, 1);
+            assertThat(t.getC().published()).isTrue();
+        }
+    }
+
+    @Test
+    public void testPathCtxAtEndTraversalNoPredicate() {
+        // Overload 3: Function2 ctx-at-end traversal, no predicate.
+        // Demonstrates the overload where traversal receives pathCtx but ignores it.
+        // 2 libs x 2 rooms x 2 books = 8 combinations.
+        RuleOOPathBuilder.Path3<JoinBuilder.Join2First<Void, Ctx, Library, BaseTuple.Tuple3<Library, Room, Book>>, BaseTuple.Tuple2<Library, Room>, Library, Room, Book> path3Builder = builder
+                .from(ctx -> ctx.libraries()).path3();
+        var rule = path3Builder.path((lib, pathCtx) -> lib.rooms())
+                .path((room, pathCtx) -> room.books())
+                .fn((lib, t) -> {
+                });
+
+        rule.run(ctx);
+
+        assertThat(rule.executionCount()).isEqualTo(8); // 2 libs x 2 rooms x 2 books
+    }
+
+    @Test
+    public void testPathCtxAtEndTraversalUsesCtx() {
+        // Overload 4: Function2 ctx-at-end traversal + CtxLastPredicate1.
+        // Traversal actively uses pathCtx: ScienceLib rooms navigate to books,
+        // ArtsLib rooms return empty (traversal skips them entirely).
+        // ScienceLib: 2 rooms x 1 published book = 2. ArtsLib: 0.
+        RuleOOPathBuilder.Path3<JoinBuilder.Join2First<Void, Ctx, Library, BaseTuple.Tuple3<Library, Room, Book>>, BaseTuple.Tuple2<Library, Room>, Library, Room, Book> path3Builder = builder
+                .from(ctx -> ctx.libraries()).path3();
+        var rule = path3Builder.path(lib -> lib.rooms())
+                .path((room, pathCtx) -> pathCtx.getTuple().getA().name().startsWith("Science")
+                        ? room.books()
+                        : java.util.List.of(),
+                        (book, pathCtx) -> book.published())
+                .fn((lib, t) -> {
+                });
+
+        rule.run(ctx);
+
+        // Only ScienceLib rooms navigate to books; ArtsLib rooms short-circuit to empty.
+        assertThat(rule.executionCount()).isEqualTo(2); // ScienceLib: 2 rooms x 1 published
+        for (int i = 0; i < rule.executionCount(); i++) {
+            @SuppressWarnings("unchecked")
+            BaseTuple.Tuple3<Library, Room, Book> t = (BaseTuple.Tuple3<Library, Room, Book>) rule.capturedFact(i, 1);
+            assertThat(t.getA().name()).startsWith("Science");
+            assertThat(t.getC().published()).isTrue();
         }
     }
 

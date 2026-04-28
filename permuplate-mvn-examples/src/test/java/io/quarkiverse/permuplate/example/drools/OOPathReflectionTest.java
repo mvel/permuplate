@@ -34,8 +34,7 @@ public class OOPathReflectionTest {
         RuleOOPathBuilder.Path2<JoinBuilder.Join2First<Void, Ctx, Library, BaseTuple.Tuple2<Library, Room>>, BaseTuple.Tuple1<Library>, Library, Room> path2Builder = new RuleBuilder<Ctx>()
                 .from(c -> c.libraries()).path2();
         var result = path2Builder.path(
-                (pc, lib) -> lib.rooms(),
-                (pc, room) -> true)
+                lib -> lib.rooms())
                 .fn((lib, t) -> {
                 });
 
