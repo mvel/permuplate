@@ -1,52 +1,62 @@
-# Handover — 2026-04-28 (Ctx-Optional Complete)
+# Handover — 2026-04-28 (Path API Ctx-Optional + Vol2 Consistency)
 
-**Head commit:** `e4a0343`
+**Head commit:** `9086df4`
 
 ---
 
 ## What Changed This Session
 
-1. **Sandbox ctx-optional — complete redesign** — replaced ctx-first with
-   no-ctx + ctx-at-end across the entire sandbox DSL. Three generated interface
-   families now coexist without erasure conflicts:
-   - `FunctionalTemplate1` — ctx-first `Consumer/Predicate` (existing, now internal-only)
-   - `FunctionalTemplate2` — no-ctx `NCtxConsumer/NCtxPredicate`
-   - `FunctionalTemplate3` — ctx-at-end `CtxLastConsumer/CtxLastPredicate`
+1. **Path API ctx-optional redesign** (`#130`, commits `ac84bdc`, `95e014b`) —
+   replaced ctx-first `path(Function2<PathContext<T>, A, ...>, Predicate2<...>)`
+   with four clean public overloads in sandbox (`RuleOOPathBuilder`):
+   - `path(Function1<A, Iterable<B>>)` — no-ctx, no predicate; method refs work
+   - `path(Function1<A, Iterable<B>>, NCtxPredicate1<B>)` — no-ctx both
+   - `path(Function2<A, PathContext<T>, Iterable<B>>)` — ctx-at-end, no pred
+   - `path(Function2<A, PathContext<T>, Iterable<B>>, CtxLastPredicate1<B, PathContext<T>>)` — ctx-at-end both
+   - Rule 3 enforced structurally: ctx in traversal → ctx in predicate
+   - `Function1<A, R>` added to sandbox (mirrors vol2)
+   - All call sites migrated; 5 new tests covering each overload + method refs
 
-   All four filter/fn forms available at every arity with no suppressions:
-   `filter(a -> ...)`, `filter((a, ctx) -> ...)`, `filter((a, b) -> ...)`,
-   `filter((a, b, ctx) -> ...)`. Also fixed `addVariableFilterGeneric` in
-   `RuleDefinition` to detect no-ctx predicates by param count. All tests
-   and examples migrated. Closes #129.
+2. **Vol2 consistency** (`#136`, vol2 commit `1ec29cb9`) — same four overloads
+   applied to vol2's `Path2` (hardcoded) and `Path3` (template, `keepTemplate=true`).
+   `CtxLastPredicate1<A, DS>` added to vol2's function package — needed because
+   `Predicate2<B, PathContext<T>>` and `Predicate2<PathContext<T>, B>` have
+   the same erasure. `keepTemplate=true` trap: `@PermuteBody` replaces generated
+   classes (Path4..6) but not the template class (Path3) — must write real bodies
+   in the template class too. `RuleBuilder.path5()` migrated to `Function1`/`Predicate1`.
 
-2. **Vol2 2-source filter design discussions** — confirmed vol2 is correct as-is
-   (no-ctx + ctx-at-end, no ctx-first). The ctx-at-end single-fact conflict
-   at i=2 is resolved by using `CtxLastPredicate1` (distinct class from
-   `NCtxPredicate2`). Vol2 doesn't need changes — it already follows the right model.
+3. **`pathArray()` and `pathSingle()`** (`#137`, commits `95e014b`, vol2 `dd3a5d21`) —
+   additive traversal variants in both sandbox and vol2. Named differently because
+   `Function1<A, B[]>` and `Function1<A, Iterable<B>>` have the same erasure.
+   Both wrap at DSL layer; zero runtime changes. Applied to both `Path2` and `Path3` template.
 
-3. **Blog revised** — `_posts/2026-04-27-mdp03-what-the-tests-found.md` rewritten
-   to replace the wrong i=2 suppression story with the correct erasure explanation.
+4. **Retrospective issues** — created and closed #131–#134 for commits missing issue refs
+   (PermuteConst, JoinNGate rename, Jekyll site, ARCHITECTURE accuracy pass);
+   noted #123, #114 for remaining lambda-scope commits.
+
+5. **DECISIONS.md** — two new entries: `@PermuteFilter` single-clone `@PermuteMethod`
+   idiom; `NCtxConsumer`/`CtxLastConsumer` naming convention.
 
 ---
 
-## Open Design Decisions (queued)
+## Open Design Decisions
 
+- **Issue #135** — arity-free `path()` chain with `end()` terminator (ascending
+  `PathChainN` classes — no upfront arity declaration, type builds naturally).
+  Parked for now; both styles (`pathN()` fixed-arity and `path()` + `end()`) would coexist.
 - **Maven Central** — parked until asked. See memory.
-- **DECISIONS.md gaps** — two patterns not yet documented: `@PermuteFilter`
-  single-clone `@PermuteMethod` idiom; `NCtxConsumer`/`CtxLast` naming convention.
-  Create an issue before adding.
 
 ---
 
 ## Immediate Next Steps
 
-1. **DECISIONS.md** — create issue, add two entries: `@PermuteFilter` single-clone
-   pattern and `NCtxConsumer`/`CtxLastConsumer` naming for no-ctx/ctx-at-end families.
-2. **Next DSL feature or vol2 chapter wrap** — 103 vol2 tests, 305 total, both
-   DSLs now clean. Decide whether to continue vol2 or pivot to publish/ship prep.
+1. Decide next direction: more DSL features, vol2 chapter wrap, or publish/ship prep.
+   103 vol2 tests and 305+ sandbox tests all pass; both DSLs consistent.
+2. `#135` (arity-free path) when ready — implementable with Permuplate `@PermuteTypeParam`
+   generating ascending `PathChainN` classes.
 
 ---
 
 ## Notes
 
-*Unchanged — `git show HEAD~1:HANDOFF.md`*
+*Unchanged — `git show HEAD~3:HANDOFF.md` (Notes section)*
