@@ -1,59 +1,52 @@
-# Handover — 2026-04-27 (Filter Bug and Sandbox Ctx-Optional)
+# Handover — 2026-04-28 (Ctx-Optional Complete)
 
-**Head commit:** `03fd8f5`
+**Head commit:** `e4a0343`
 
 ---
 
 ## What Changed This Session
 
-1. **Vol2 test coverage — 94→103 tests** — 9 new tests across: ctx-at-end filter/ifn
-   forms, lambda exists/not with 2 and 3 outer facts (new CTX6 record), remove from
-   3-source rule, 2-source all-facts post-join filter, and chained per-inlet + post-join
-   filters + ctx-at-end all-facts.
+1. **Sandbox ctx-optional — complete redesign** — replaced ctx-first with
+   no-ctx + ctx-at-end across the entire sandbox DSL. Three generated interface
+   families now coexist without erasure conflicts:
+   - `FunctionalTemplate1` — ctx-first `Consumer/Predicate` (existing, now internal-only)
+   - `FunctionalTemplate2` — no-ctx `NCtxConsumer/NCtxPredicate`
+   - `FunctionalTemplate3` — ctx-at-end `CtxLastConsumer/CtxLastPredicate`
 
-2. **Fixed vol2 2-source all-facts post-join filter** — `wireHead()` 2-source path
-   called `subscribeWithFilter()` which blindly cast all filters to `Predicate2`,
-   ClassCasting any multi-fact predicate. Fix: `isMultiFactFilter()` detects
-   `paramCount > 2` and wraps the filter into the join consumer instead. Single-fact
-   filters (`Predicate2`) continue via the per-inlet path unchanged.
-   Files: `UnitInstance.java` — closes #126.
+   All four filter/fn forms available at every arity with no suppressions:
+   `filter(a -> ...)`, `filter((a, ctx) -> ...)`, `filter((a, b) -> ...)`,
+   `filter((a, b, ctx) -> ...)`. Also fixed `addVariableFilterGeneric` in
+   `RuleDefinition` to detect no-ctx predicates by param count. All tests
+   and examples migrated. Closes #129.
 
-3. **Sandbox ctx-optional — additive NCtxConsumer/NCtxPredicate families** —
-   `FunctionalTemplate2.java` generates `NCtxConsumer1..6` and `NCtxPredicate1..6`
-   (no-ctx, different class = different erasure). Added alongside existing ctx-first
-   `fn()`/`filter()` overloads — fully additive, no breaking changes.
-   No-ctx all-facts filter suppressed at i=2 (2-param lambda ambiguity with
-   `filterLatest`). 5 new sandbox tests. Closes #127.
+2. **Vol2 2-source filter design discussions** — confirmed vol2 is correct as-is
+   (no-ctx + ctx-at-end, no ctx-first). The ctx-at-end single-fact conflict
+   at i=2 is resolved by using `CtxLastPredicate1` (distinct class from
+   `NCtxPredicate2`). Vol2 doesn't need changes — it already follows the right model.
 
-4. **Issues workflow** — CLAUDE.md updated: every commit must reference a GitHub issue.
-   Issues #125–#128 created and closed this session.
-
-5. **Garden** — 2 new entries: GE-20260427-5c5bab (`@PermuteFilter` silently ignored
-   on plain methods + single-clone fix), GE-20260427-68030c (new interface families
-   to bypass erasure conflicts).
+3. **Blog revised** — `_posts/2026-04-27-mdp03-what-the-tests-found.md` rewritten
+   to replace the wrong i=2 suppression story with the correct erasure explanation.
 
 ---
 
 ## Open Design Decisions (queued)
 
 - **Maven Central** — parked until asked. See memory.
-- **DECISIONS.md gaps** — two new patterns not yet in DECISIONS.md: `@PermuteFilter`
-  single-clone `@PermuteMethod` idiom; `NCtxConsumer`/`NCtxPredicate` naming convention
-  for no-ctx sandbox interfaces.
+- **DECISIONS.md gaps** — two patterns not yet documented: `@PermuteFilter`
+  single-clone `@PermuteMethod` idiom; `NCtxConsumer`/`CtxLast` naming convention.
+  Create an issue before adding.
 
 ---
 
 ## Immediate Next Steps
 
-1. **Add to DECISIONS.md** — two entries: the `@PermuteFilter`+single-clone idiom and
-   the `NCtxConsumer`/`NCtxPredicate` naming. Create an issue first.
-2. **Vol2 next feature** — test coverage is solid at 103. Decide what DSL feature comes
-   next or whether to wrap the vol2 chapter and publish the blog series.
+1. **DECISIONS.md** — create issue, add two entries: `@PermuteFilter` single-clone
+   pattern and `NCtxConsumer`/`CtxLastConsumer` naming for no-ctx/ctx-at-end families.
+2. **Next DSL feature or vol2 chapter wrap** — 103 vol2 tests, 305 total, both
+   DSLs now clean. Decide whether to continue vol2 or pivot to publish/ship prep.
 
 ---
 
 ## Notes
 
-- Vol2 location: `/Users/mdproctor/dev/droolsoct2025/droolsvol2/`, branch `droolsvol2`
-- IntelliJ Permuplate plugin: **uninstalled** — leave out while working on vol2
-- Sandbox: `permuplate-mvn-examples`, 131 tests passing, 305 total across full build
+*Unchanged — `git show HEAD~1:HANDOFF.md`*

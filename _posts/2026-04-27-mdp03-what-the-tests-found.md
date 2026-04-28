@@ -63,7 +63,7 @@ different class, different erasure. `CtxLastConsumer1<A, DS>`,
 `CtxLastConsumer2<A, B, DS>` — ctx at the end, again a different class.
 
 ```java
-// All three live on the same class without conflict:
+// Both live on the same class without conflict:
 public RuleResult<DS> fn(NCtxConsumer1<A> fn) { ... }         // fn(a -> ...)
 public RuleResult<DS> fn(CtxLastConsumer1<A, DS> fn) { ... }  // fn((a, ctx) -> ...)
 ```
