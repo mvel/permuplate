@@ -80,15 +80,22 @@ public class PermuteGeneratedIndex extends FileBasedIndexExtension<String, Strin
      */
     @org.jetbrains.annotations.Nullable
     private static PsiAnnotation findPermuteAnnotation(PsiClass cls) {
-        for (PsiAnnotation ann : cls.getAnnotations()) {
+        PsiModifierList modifierList = cls.getModifierList();
+        if (modifierList == null) return null;
+        for (PsiElement child : modifierList.getChildren()) {
+            if (!(child instanceof PsiAnnotation ann)) continue;
             PsiJavaCodeReferenceElement ref = ann.getNameReferenceElement();
             if (ref != null && "Permute".equals(ref.getReferenceName())) return ann;
         }
         return null;
     }
 
+    // NOTE: must use findDeclaredAttributeValue, NOT findAttributeValue, throughout this indexer.
+    // findAttributeValue resolves the annotation's default value, which triggers PSI reference
+    // resolution — forbidden during indexing. Unit tests bypass the indexing-mode constraint
+    // and won't catch this; it only fails at runtime inside IntelliJ's indexing pipeline.
     private static String getStringAttr(PsiAnnotation ann, String attr) {
-        PsiAnnotationMemberValue v = ann.findAttributeValue(attr);
+        PsiAnnotationMemberValue v = ann.findDeclaredAttributeValue(attr);
         if (v instanceof PsiLiteralExpression lit && lit.getValue() instanceof String s) return s;
         return null;
     }
@@ -99,7 +106,7 @@ public class PermuteGeneratedIndex extends FileBasedIndexExtension<String, Strin
      * Returns an empty array if the attribute is absent or not a string literal.
      */
     private static String[] getStringArrayAttr(PsiAnnotation ann, String attr) {
-        PsiAnnotationMemberValue v = ann.findAttributeValue(attr);
+        PsiAnnotationMemberValue v = ann.findDeclaredAttributeValue(attr);
         if (v == null) return new String[0];
         if (v instanceof PsiArrayInitializerMemberValue arr) {
             java.util.List<String> vals = new java.util.ArrayList<>();
@@ -119,7 +126,7 @@ public class PermuteGeneratedIndex extends FileBasedIndexExtension<String, Strin
     /** Handles both legacy int literals and current String JEXL literals (plain integers only).
      *  @Permute.from and @Permute.to changed from int to String in issue #16. */
     private static int getIntAttr(PsiAnnotation ann, String attr, int defaultVal) {
-        PsiAnnotationMemberValue v = ann.findAttributeValue(attr);
+        PsiAnnotationMemberValue v = ann.findDeclaredAttributeValue(attr);
         if (v instanceof PsiLiteralExpression lit) {
             Object value = lit.getValue();
             if (value instanceof Integer i) return i;
@@ -138,7 +145,7 @@ public class PermuteGeneratedIndex extends FileBasedIndexExtension<String, Strin
         return EnumeratorStringDescriptor.INSTANCE;
     }
 
-    @Override public int getVersion() { return 5; } // bumped: string-set values[] support
+    @Override public int getVersion() { return 6; } // bumped: findDeclaredAttributeValue (no resolution during indexing)
 
     @Override public @NotNull FileBasedIndex.InputFilter getInputFilter() {
         return (VirtualFile file) -> "java".equals(file.getExtension());

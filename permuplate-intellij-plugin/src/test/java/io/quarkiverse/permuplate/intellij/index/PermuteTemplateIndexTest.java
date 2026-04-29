@@ -1,7 +1,9 @@
 package io.quarkiverse.permuplate.intellij.index;
 
 import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.psi.search.GlobalSearchScope;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
+import com.intellij.util.indexing.FileBasedIndex;
 import com.intellij.util.indexing.FileContent;
 import com.intellij.util.indexing.FileContentImpl;
 
@@ -22,6 +24,10 @@ public class PermuteTemplateIndexTest extends BasePlatformTestCase {
      * The indexers use a simple-name fallback for annotation lookup, so they
      * work even when the permuplate-annotations JAR is not on the test
      * project's module classpath and PSI cannot resolve imports to FQNs.
+     *
+     * LIMITATION: this direct-invocation approach does NOT set IndexingStamp,
+     * so it cannot detect resolution-during-indexing bugs (findAttributeValue vs
+     * findDeclaredAttributeValue). Use testIndexerBuildsCleanlyViaPipeline() for that.
      */
     private Map<String, PermuteTemplateData> invokeForwardIndexer() {
         VirtualFile vf = myFixture.getFile().getVirtualFile();
@@ -104,6 +110,44 @@ public class PermuteTemplateIndexTest extends BasePlatformTestCase {
         assertEquals("To${T}Function", data.classNameTemplate);
         assertEquals(List.of("ToByteFunction", "ToShortFunction", "ToIntFunction"),
                 data.generatedNames);
+    }
+
+    /**
+     * Verifies the indexer builds cleanly through the real FileBasedIndex pipeline.
+     *
+     * The direct-invocation helpers (invokeForwardIndexer/invokeReverseIndexer) bypass
+     * IndexingStamp, so they cannot catch resolution-during-indexing bugs. This test
+     * goes through FileBasedIndex.getInstance().getValues() which exercises the real
+     * indexing pipeline with the stamp set.
+     *
+     * When findAttributeValue illegally resolves during indexing, IntelliJ swallows the
+     * exception and returns an empty result for that file. The assertion detects this:
+     * empty = indexer threw; non-empty = indexer succeeded cleanly.
+     */
+    public void testIndexerBuildsCleanlyViaPipeline() {
+        myFixture.configureByText("Join2.java",
+                "package io.example;\n" +
+                "import io.quarkiverse.permuplate.Permute;\n" +
+                "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
+                "public class Join2 {}");
+
+        List<PermuteTemplateData> values = FileBasedIndex.getInstance()
+                .getValues(PermuteTemplateIndex.NAME, "Join2",
+                           GlobalSearchScope.allScope(getProject()));
+
+        assertFalse(
+            "Forward index must contain Join2 — empty means the indexer threw during build " +
+            "(likely a resolution-during-indexing bug: use findDeclaredAttributeValue, not findAttributeValue)",
+            values.isEmpty());
+
+        List<String> reverseValues = FileBasedIndex.getInstance()
+                .getValues(PermuteGeneratedIndex.NAME, "Join3",
+                           GlobalSearchScope.allScope(getProject()));
+
+        assertFalse(
+            "Reverse index must map Join3 → Join2 — empty means the indexer threw during build",
+            reverseValues.isEmpty());
+        assertEquals("Join2", reverseValues.get(0));
     }
 
     // Test: member annotation strings are collected
