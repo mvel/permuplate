@@ -98,6 +98,52 @@ public class AnnotationStringInspectionTest extends BasePlatformTestCase {
                         h.getDescription().contains("omitted")));
     }
 
+    // --- Regression: no false positives on inner annotation pure-expression names (Bug #140) ---
+
+    /**
+     * Bug: AnnotationStringInspection validates @PermuteParam(name=...) against the
+     * sentinel parameter name. For pure-expression names like "${lower(j)}", R4 fires
+     * falsely — the sentinel name has no relation to the generated name.
+     */
+    public void testNoFalsePositiveForPermuteParamPureExpressionName() {
+        myFixture.enableInspections(new AnnotationStringInspection());
+        myFixture.configureByText("Join2.java",
+                "package io.example;\n" +
+                "import io.quarkiverse.permuplate.*;\n" +
+                "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
+                "public class Join2 {\n" +
+                "    public void method(\n" +
+                "        @PermuteParam(varName=\"j\", from=\"1\", to=\"${i}\",\n" +
+                "                      type=\"${alpha(j)}\", name=\"${lower(j)}\") Object o) {}\n" +
+                "}");
+        List<HighlightInfo> warnings = warningsOnly(myFixture.doHighlighting());
+        assertTrue("@PermuteParam(name=pure-expression) must not produce a Permuplate inspection warning",
+                warnings.isEmpty());
+    }
+
+    /**
+     * Bug: AnnotationStringInspection validates @PermuteDeclr(name=...) on for-each
+     * variables against the sentinel loop variable name. Pure expressions like "${lower(i)}"
+     * fire R4 falsely — the sentinel loop variable name has no relation to the generated name.
+     */
+    public void testNoFalsePositiveForPermuteDeclrForEachPureExpressionName() {
+        myFixture.enableInspections(new AnnotationStringInspection());
+        myFixture.configureByText("Join2.java",
+                "package io.example;\n" +
+                "import java.util.*;\n" +
+                "import io.quarkiverse.permuplate.*;\n" +
+                "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
+                "public class Join2 {\n" +
+                "    private List<Object> items;\n" +
+                "    public void method() {\n" +
+                "        for (@PermuteDeclr(type=\"${alpha(i)}\", name=\"${lower(i)}\") Object b : items) {}\n" +
+                "    }\n" +
+                "}");
+        List<HighlightInfo> warnings = warningsOnly(myFixture.doHighlighting());
+        assertTrue("@PermuteDeclr(name=pure-expression) on for-each var must not produce a Permuplate warning",
+                warnings.isEmpty());
+    }
+
     /** Filters highlights to only Permuplate WARNING-level entries. */
     private static List<HighlightInfo> warningsOnly(List<HighlightInfo> all) {
         return all.stream()

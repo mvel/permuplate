@@ -72,8 +72,10 @@ public class AnnotationStringInspection extends LocalInspectionTool {
         if ("className".equals(attrName) && owner instanceof PsiClass cls) return cls.getName();
         if ("name".equals(attrName)) {
             if (owner instanceof PsiField f) return f.getName();
-            if (owner instanceof PsiParameter p) return p.getName();
             if (owner instanceof PsiMethod m) return m.getName();
+            // PsiParameter (method params AND for-each vars): the sentinel name has no relation
+            // to the generated name — @PermuteParam(name="${lower(j)}") is a pure expression.
+            // Per DECISIONS.md: method params are NOT validated in validatePrefixes().
         }
         return null;
     }

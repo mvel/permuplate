@@ -152,6 +152,57 @@ public class JexlContextResolverTest extends BasePlatformTestCase {
         assertNull("Expected null context for non-JEXL element", ctx);
     }
 
+    // --- Regression: inner annotation varName scoping ---
+
+    /**
+     * Bug: PsiTreeUtil.getParentOfType(host, PsiClass.class) returns PsiTypeParameter
+     * (which implements PsiClass) when the expression is inside @PermuteTypeParam on a
+     * type parameter, so it never reaches the actual class and @Permute.varName is not found.
+     */
+    public void testOuterVarNameAvailableInPermuteTypeParamExpression() {
+        JexlContext ctx = resolveAt(
+                "package io.example;\n" +
+                "import io.quarkiverse.permuplate.*;\n" +
+                "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
+                "public class Join2<A, @PermuteTypeParam(varName=\"k\", from=\"1\", to=\"${<caret>i}\") B> {}");
+        assertNotNull("Expected JEXL context inside @PermuteTypeParam", ctx);
+        assertTrue("Outer @Permute varName 'i' must be available inside @PermuteTypeParam expressions",
+                ctx.allVariables().contains("i"));
+    }
+
+    /**
+     * Bug: @PermuteTypeParam.varName is not added as an inner variable, so 'k' in
+     * name="${alpha(k)}" is reported as unknown even though k is the annotation's own varName.
+     */
+    public void testOwnVarNameAvailableInPermuteTypeParamNameExpression() {
+        JexlContext ctx = resolveAt(
+                "package io.example;\n" +
+                "import io.quarkiverse.permuplate.*;\n" +
+                "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
+                "public class Join2<A, @PermuteTypeParam(varName=\"k\", from=\"1\", to=\"${i}\", name=\"${alpha(<caret>k)}\") B> {}");
+        assertNotNull("Expected JEXL context inside @PermuteTypeParam name", ctx);
+        assertTrue("@PermuteTypeParam own varName 'k' must be in scope for its own expressions",
+                ctx.allVariables().contains("k"));
+    }
+
+    /**
+     * Bug: @PermuteParam.varName is not added as an inner variable, so 'j' in
+     * type="${alpha(j)}" is reported as unknown even though j is the annotation's own varName.
+     */
+    public void testOwnVarNameAvailableInPermuteParamExpression() {
+        JexlContext ctx = resolveAt(
+                "package io.example;\n" +
+                "import io.quarkiverse.permuplate.*;\n" +
+                "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
+                "public class Join2 {\n" +
+                "    public void method(\n" +
+                "        @PermuteParam(varName=\"j\", from=\"1\", to=\"${i}\", type=\"${alpha(<caret>j)}\") Object o) {}\n" +
+                "}");
+        assertNotNull("Expected JEXL context inside @PermuteParam type", ctx);
+        assertTrue("@PermuteParam own varName 'j' must be in scope for its own expressions",
+                ctx.allVariables().contains("j"));
+    }
+
     public void testNullReturnedForNullInput() {
         assertNull(JexlContextResolver.resolve(null));
     }

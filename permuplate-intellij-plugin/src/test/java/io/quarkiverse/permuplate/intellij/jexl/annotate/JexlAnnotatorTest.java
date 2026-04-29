@@ -161,6 +161,54 @@ public class JexlAnnotatorTest extends BasePlatformTestCase {
                 hasWarningContaining(infos, "Unknown variable 'k'"));
     }
 
+    // --- Regression: inner annotation varName scoping (Bug #140) ---
+
+    /**
+     * Bug: @PermuteTypeParam is on a PsiTypeParameter (which implements PsiClass).
+     * The resolver stops at PsiTypeParameter instead of walking up to the real class,
+     * so the outer @Permute.varName 'i' is never found and is falsely flagged.
+     */
+    public void testNoWarningForOuterVarInPermuteTypeParamExpression() {
+        List<HighlightInfo> infos = highlight(
+                "package io.example;\n" +
+                "import io.quarkiverse.permuplate.*;\n" +
+                "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
+                "public class Join2<A, @PermuteTypeParam(varName=\"k\", from=\"1\", to=\"${i}\") B> {}");
+        assertFalse("Outer @Permute varName 'i' must not be flagged inside @PermuteTypeParam",
+                hasWarningContaining(infos, "Unknown variable 'i'"));
+    }
+
+    /**
+     * Bug: @PermuteTypeParam.varName is not added as inner variable, so 'k' in
+     * name="${alpha(k)}" is falsely flagged as unknown.
+     */
+    public void testNoWarningForPermuteTypeParamOwnVarName() {
+        List<HighlightInfo> infos = highlight(
+                "package io.example;\n" +
+                "import io.quarkiverse.permuplate.*;\n" +
+                "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
+                "public class Join2<A, @PermuteTypeParam(varName=\"k\", from=\"1\", to=\"${i}\", name=\"${alpha(k)}\") B> {}");
+        assertFalse("@PermuteTypeParam own varName 'k' must not be flagged in its own expressions",
+                hasWarningContaining(infos, "Unknown variable 'k'"));
+    }
+
+    /**
+     * Bug: @PermuteParam.varName is not added as inner variable, so 'j' in
+     * type="${alpha(j)}" and name="${lower(j)}" are falsely flagged as unknown.
+     */
+    public void testNoWarningForPermuteParamOwnVarName() {
+        List<HighlightInfo> infos = highlight(
+                "package io.example;\n" +
+                "import io.quarkiverse.permuplate.*;\n" +
+                "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
+                "public class Join2 {\n" +
+                "    public void method(\n" +
+                "        @PermuteParam(varName=\"j\", from=\"1\", to=\"${i}\", type=\"${alpha(j)}\", name=\"${lower(j)}\") Object o) {}\n" +
+                "}");
+        assertFalse("@PermuteParam own varName 'j' must not be flagged in its own expressions",
+                hasWarningContaining(infos, "Unknown variable 'j'"));
+    }
+
     public void testJexlKeywordsNotFlaggedAsUndefined() {
         // 'null' and 'true' are JEXL keywords that tokenise as IDENTIFIER — must not warn
         List<HighlightInfo> infos = highlight(

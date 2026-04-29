@@ -31,7 +31,13 @@ public class JexlContextResolver {
 
         if (!(paramListEl.getParent() instanceof PsiAnnotation hostAnnotation)) return null;
 
+        // Walk up to the real enclosing class, skipping PsiTypeParameter which implements
+        // PsiClass — getParentOfType stops there when the expression is inside @PermuteTypeParam
+        // on a type parameter, and @Permute on the outer class is never found.
         PsiClass enclosingClass = PsiTreeUtil.getParentOfType(host, PsiClass.class);
+        while (enclosingClass instanceof PsiTypeParameter) {
+            enclosingClass = PsiTreeUtil.getParentOfType(enclosingClass, PsiClass.class);
+        }
         if (enclosingClass == null) return null;
 
         Set<String> variables = new LinkedHashSet<>();
@@ -51,10 +57,14 @@ public class JexlContextResolver {
             }
         }
 
-        // Inner variable from @PermuteMethod or @PermuteSwitchArm on the host annotation
+        // Inner variable from the host annotation's own varName.
+        // @PermuteMethod and @PermuteSwitchArm are the standard loop-variable annotations.
+        // @PermuteParam and @PermuteTypeParam also carry a varName that is valid within
+        // their own expressions (e.g. type="${alpha(j)}" where j is @PermuteParam.varName).
         String innerVariable = null;
         String hostFqn = hostAnnotation.getQualifiedName();
-        if (isPermuteMethod(hostFqn) || isPermuteSwitchArm(hostFqn)) {
+        if (isPermuteMethod(hostFqn) || isPermuteSwitchArm(hostFqn)
+                || isPermuteParam(hostFqn) || isPermuteTypeParam(hostFqn)) {
             innerVariable = stringAttr(hostAnnotation, "varName");
         }
 
@@ -114,6 +124,8 @@ public class JexlContextResolver {
     private static boolean isPermuteMacros(String fqn)    { return match(fqn, "PermuteMacros"); }
     private static boolean isPermuteMethod(String fqn)    { return match(fqn, "PermuteMethod"); }
     private static boolean isPermuteSwitchArm(String fqn) { return match(fqn, "PermuteSwitchArm"); }
+    private static boolean isPermuteParam(String fqn)     { return match(fqn, "PermuteParam"); }
+    private static boolean isPermuteTypeParam(String fqn)  { return match(fqn, "PermuteTypeParam"); }
 
     private static boolean match(String fqn, String simpleName) {
         if (fqn == null) return false;
