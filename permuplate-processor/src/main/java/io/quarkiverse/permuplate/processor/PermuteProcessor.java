@@ -98,10 +98,30 @@ public class PermuteProcessor extends AbstractProcessor {
                 .setLanguageLevel(com.github.javaparser.ParserConfiguration.LanguageLevel.JAVA_21);
         super.init(processingEnv);
         try {
-            trees = Trees.instance(processingEnv);
+            // IntelliJ's incremental compiler wraps ProcessingEnvironment via JPS APIWrappers.
+            // Trees.instance() requires the unwrapped javac environment — try to unwrap first.
+            // This pattern is used by Lombok, Mapstruct, and other major processors.
+            ProcessingEnvironment effective = jbUnwrap(ProcessingEnvironment.class, processingEnv);
+            trees = Trees.instance(effective != null ? effective : processingEnv);
         } catch (Exception e) {
             processingEnv.getMessager().printMessage(
                     Diagnostic.Kind.NOTE, "Trees.instance() failed: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Unwraps IntelliJ's JPS APIWrappers delegate. IntelliJ wraps the javac ProcessingEnvironment
+     * for incremental compilation — Trees.instance() fails on the wrapper but works on the delegate.
+     * Returns null if running outside IntelliJ (the loadClass will fail quietly).
+     */
+    private static <T> T jbUnwrap(Class<? extends T> iface, T wrapper) {
+        try {
+            Class<?> apiWrappers = wrapper.getClass().getClassLoader()
+                    .loadClass("org.jetbrains.jps.javac.APIWrappers");
+            java.lang.reflect.Method unwrap = apiWrappers.getDeclaredMethod("unwrap", Class.class, Object.class);
+            return iface.cast(unwrap.invoke(null, iface, wrapper));
+        } catch (Throwable ignored) {
+            return null;
         }
     }
 
@@ -984,6 +1004,14 @@ public class PermuteProcessor extends AbstractProcessor {
      * sources (the latter is used by compile-testing in unit tests).
      */
     private CompilationUnit parseSource(TypeElement typeElement) {
+        if (trees == null) {
+            processingEnv.getMessager().printMessage(
+                    Diagnostic.Kind.ERROR,
+                    "Permuplate: Trees API unavailable — cannot read source for @Permute class. "
+                            + "In IntelliJ: use Build → Rebuild Project to reinitialise the annotation processor.",
+                    typeElement);
+            return null;
+        }
         try {
             TreePath path = trees.getPath(typeElement);
             String source = path.getCompilationUnit().getSourceFile()
