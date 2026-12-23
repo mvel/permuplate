@@ -364,8 +364,8 @@ public class InlineGenerationTest {
                 .setLanguageLevel(com.github.javaparser.ParserConfiguration.LanguageLevel.JAVA_17);
         CompilationUnit cu = com.github.javaparser.StaticJavaParser.parse(
                 new java.io.File(
-                        "/Users/mdproctor/dev/permuplate/permuplate-mvn-examples" +
-                                "/src/main/permuplate/org/mvel/permuplate/example/composition/EventSystem.java"));
+                        new java.io.File(System.getProperty("user.dir")).getParent() +
+                                "/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/composition/EventSystem.java"));
 
         ClassOrInterfaceDeclaration parent = cu.getClassByName("EventSystem").orElseThrow();
 
@@ -822,7 +822,7 @@ public class InlineGenerationTest {
         java.io.File generatedFile = null;
         try {
             generatedFile = java.nio.file.Files.walk(
-                    java.nio.file.Path.of("/Users/mdproctor/dev/permuplate/permuplate-mvn-examples/target"))
+                    java.nio.file.Path.of(new java.io.File(System.getProperty("user.dir")).getParent(), "permuplate-mvn-examples/target"))
                     .map(java.nio.file.Path::toFile)
                     .filter(f -> f.getName().equals("JoinBuilder.java"))
                     .findFirst().orElse(null);
