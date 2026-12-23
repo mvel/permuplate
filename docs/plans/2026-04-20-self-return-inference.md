@@ -16,8 +16,8 @@
 
 | Action | Path | What changes |
 |---|---|---|
-| Modify | `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` | Add `isSelfReturning()` helper and `applySelfReturnInference()` post-pass |
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java` | New tests |
+| Modify | `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` | Add `isSelfReturning()` helper and `applySelfReturnInference()` post-pass |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java` | New tests |
 
 ---
 
@@ -26,7 +26,7 @@
 - [ ] **Step 1: Read `InlineGenerationTest.java` header and imports**
 
 ```bash
-head -50 /Users/mdproctor/claude/permuplate/permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java
+head -50 /Users/mdproctor/claude/permuplate/permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java
 ```
 
 Use the same imports and helper pattern in the new tests below.
@@ -46,7 +46,7 @@ public void testSelfReturnInferenceSetsReturnTypeAutomatically() throws Exceptio
             """);
     CompilationUnit templateCu = StaticJavaParser.parse("""
             package io.permuplate.test;
-            import io.quarkiverse.permuplate.Permute;
+            import org.mvel.permuplate.Permute;
             public class Host {
                 @Permute(varName="i", from="2", to="3", className="Fluent${i}", inline=true)
                 static class FluentTemplate {
@@ -79,7 +79,7 @@ public void testSelfReturnInferenceWithCastThis() throws Exception {
             "package io.p.t; public class H {}");
     CompilationUnit templateCu = StaticJavaParser.parse("""
             package io.p.t;
-            import io.quarkiverse.permuplate.Permute;
+            import org.mvel.permuplate.Permute;
             public class H {
                 @Permute(varName="i", from="2", to="2", className="R${i}", inline=true)
                 static class RTemplate {
@@ -107,7 +107,7 @@ public void testSelfReturnInferenceDoesNotOverrideExplicitPermuteReturn() throws
             "package io.p.t; public class P {}");
     CompilationUnit templateCu = StaticJavaParser.parse("""
             package io.p.t;
-            import io.quarkiverse.permuplate.*;
+            import org.mvel.permuplate.*;
             public class P {
                 @Permute(varName="i", from="2", to="2", className="Q${i}", inline=true)
                 static class QTemplate {
@@ -136,7 +136,7 @@ public void testSelfReturnInferenceIgnoresMethodWithMixedReturns() throws Except
             "package io.p.t; public class M {}");
     CompilationUnit templateCu = StaticJavaParser.parse("""
             package io.p.t;
-            import io.quarkiverse.permuplate.*;
+            import org.mvel.permuplate.*;
             public class M {
                 @Permute(varName="i", from="2", to="2", className="N${i}", inline=true)
                 static class NTemplate {
@@ -179,7 +179,7 @@ Expected: FAIL — `Fluent2 step()` not found in generated source (return type i
 Find the end of the private helper methods section:
 ```bash
 grep -n "^    private static\|^    private " \
-    /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
+    /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
     | tail -15
 ```
 
@@ -252,7 +252,7 @@ private static void applySelfReturnInference(TypeDeclaration<?> classDecl) {
         // Skip if @PermuteReturn is still present (explicit transformer not yet run — should not happen)
         boolean hasExplicitReturn = method.getAnnotations().stream()
                 .anyMatch(a -> a.getNameAsString().equals("PermuteReturn")
-                            || a.getNameAsString().equals("io.quarkiverse.permuplate.PermuteReturn"));
+                            || a.getNameAsString().equals("org.mvel.permuplate.PermuteReturn"));
         if (hasExplicitReturn) return;
         if (!isSelfReturning(method)) return;
         method.setType(StaticJavaParser.parseType(returnTypeSrc));
@@ -273,7 +273,7 @@ applySelfReturnInference(generated);
 To find the right location:
 ```bash
 grep -n "PermuteSelfTransformer\|PermuteAnnotationTransformer\|expandSealedPermits\|applySelf" \
-    /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
+    /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
     | head -15
 ```
 
@@ -325,7 +325,7 @@ Expected: BUILD SUCCESS.
 
 ```bash
 git add \
-    permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java
+    permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java
 git commit -m "feat: self-return inference in Maven plugin — auto-detect return this; body (closes #81)"
 ```

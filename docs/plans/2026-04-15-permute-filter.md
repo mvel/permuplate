@@ -16,12 +16,12 @@
 
 | File | Change |
 |---|---|
-| `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteFilter.java` | Create — new repeatable annotation |
-| `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteFilters.java` | Create — container for @Repeatable |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/EvaluationContext.java` | Add `evaluateBoolean(String)` |
-| `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | Read `@PermuteFilter` and apply per combination in type + method permutation paths |
-| `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` | Read `@PermuteFilter` from JavaParser AST and apply per combination |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteFilterTest.java` | Create — all APT tests |
+| `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteFilter.java` | Create — new repeatable annotation |
+| `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteFilters.java` | Create — container for @Repeatable |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/EvaluationContext.java` | Add `evaluateBoolean(String)` |
+| `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | Read `@PermuteFilter` and apply per combination in type + method permutation paths |
+| `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` | Read `@PermuteFilter` from JavaParser AST and apply per combination |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteFilterTest.java` | Create — all APT tests |
 
 IntelliJ plugin: no changes. The index conservatively includes all names in `from`..`to` regardless of filters — false positives (indexing a filtered-out name) are harmless; false negatives would be worse.
 
@@ -30,16 +30,16 @@ IntelliJ plugin: no changes. The index conservatively includes all names in `fro
 ## Task 1: Create @PermuteFilter and @PermuteFilters annotation files
 
 **Files:**
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteFilter.java`
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteFilters.java`
-- Test: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteFilterTest.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteFilter.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteFilters.java`
+- Test: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteFilterTest.java`
 
 - [ ] **Step 1.1: Write a failing test that requires the annotation to exist**
 
-Create `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteFilterTest.java`:
+Create `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteFilterTest.java`:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
@@ -47,7 +47,7 @@ import static com.google.testing.compile.CompilationSubject.assertThat;
 import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 import org.junit.Test;
 
 public class PermuteFilterTest {
@@ -66,8 +66,8 @@ public class PermuteFilterTest {
     public void testAnnotationExistsAndCompiles() {
         Compilation compilation = compile("io.example.Join2",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteFilter;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteFilter;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
                 "@PermuteFilter(\"${i} != 4\")\n" +
                 "public class Join2 {}");
@@ -84,13 +84,13 @@ cd /Users/mdproctor/claude/permuplate
 /opt/homebrew/bin/mvn test -pl permuplate-tests -Dtest="PermuteFilterTest#testAnnotationExistsAndCompiles" 2>&1 | tail -20
 ```
 
-Expected: FAIL — `io.quarkiverse.permuplate.PermuteFilter` not found.
+Expected: FAIL — `org.mvel.permuplate.PermuteFilter` not found.
 
 - [ ] **Step 1.3: Create PermuteFilter.java**
 
 ```java
-// permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteFilter.java
-package io.quarkiverse.permuplate;
+// permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteFilter.java
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Repeatable;
@@ -132,8 +132,8 @@ public @interface PermuteFilter {
 - [ ] **Step 1.4: Create PermuteFilters.java**
 
 ```java
-// permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteFilters.java
-package io.quarkiverse.permuplate;
+// permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteFilters.java
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -167,9 +167,9 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 1.7: Commit**
 
 ```bash
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteFilter.java \
-        permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteFilters.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteFilterTest.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteFilter.java \
+        permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteFilters.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/PermuteFilterTest.java
 git commit -m "feat(annotations): add @PermuteFilter and @PermuteFilters annotations
 
 Refs #28.
@@ -185,11 +185,11 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 2: Add EvaluationContext.evaluateBoolean()
 
 **Files:**
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/EvaluationContext.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/EvaluationContext.java`
 
 - [ ] **Step 2.1: Write the failing unit test**
 
-Add to `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteFilterTest.java` — append after `testAnnotationExistsAndCompiles`:
+Add to `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteFilterTest.java` — append after `testAnnotationExistsAndCompiles`:
 
 ```java
     // -------------------------------------------------------------------------
@@ -198,25 +198,25 @@ Add to `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteFilterTe
 
     @Test
     public void testEvaluateBooleanTrueExpression() {
-        io.quarkiverse.permuplate.core.EvaluationContext ctx =
-                new io.quarkiverse.permuplate.core.EvaluationContext(java.util.Map.of("i", 3));
+        org.mvel.permuplate.core.EvaluationContext ctx =
+                new org.mvel.permuplate.core.EvaluationContext(java.util.Map.of("i", 3));
         assertThat(ctx.evaluateBoolean("${i} != 4")).isTrue();
     }
 
     @Test
     public void testEvaluateBooleanFalseExpression() {
-        io.quarkiverse.permuplate.core.EvaluationContext ctx =
-                new io.quarkiverse.permuplate.core.EvaluationContext(java.util.Map.of("i", 4));
+        org.mvel.permuplate.core.EvaluationContext ctx =
+                new org.mvel.permuplate.core.EvaluationContext(java.util.Map.of("i", 4));
         assertThat(ctx.evaluateBoolean("${i} != 4")).isFalse();
     }
 
     @Test
     public void testEvaluateBooleanWithTwoVariables() {
-        io.quarkiverse.permuplate.core.EvaluationContext ctx =
-                new io.quarkiverse.permuplate.core.EvaluationContext(java.util.Map.of("i", 2, "j", 2));
+        org.mvel.permuplate.core.EvaluationContext ctx =
+                new org.mvel.permuplate.core.EvaluationContext(java.util.Map.of("i", 2, "j", 2));
         assertThat(ctx.evaluateBoolean("${i} != ${j}")).isFalse();
-        io.quarkiverse.permuplate.core.EvaluationContext ctx2 =
-                new io.quarkiverse.permuplate.core.EvaluationContext(java.util.Map.of("i", 2, "j", 3));
+        org.mvel.permuplate.core.EvaluationContext ctx2 =
+                new org.mvel.permuplate.core.EvaluationContext(java.util.Map.of("i", 2, "j", 3));
         assertThat(ctx2.evaluateBoolean("${i} != ${j}")).isTrue();
     }
 ```
@@ -232,7 +232,7 @@ Expected: FAIL — `evaluateBoolean` does not exist on `EvaluationContext`.
 
 - [ ] **Step 2.3: Implement evaluateBoolean() in EvaluationContext**
 
-Open `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/EvaluationContext.java`. After the `evaluateInt()` method, add:
+Open `permuplate-core/src/main/java/org/mvel/permuplate/core/EvaluationContext.java`. After the `evaluateInt()` method, add:
 
 ```java
     /**
@@ -268,8 +268,8 @@ Expected: PASS.
 - [ ] **Step 2.5: Commit**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/EvaluationContext.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteFilterTest.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/EvaluationContext.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/PermuteFilterTest.java
 git commit -m "feat(core): add EvaluationContext.evaluateBoolean() for @PermuteFilter
 
 Refs #28.
@@ -286,8 +286,8 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 3: APT processor — filter skips values (basic case)
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
-- Test: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteFilterTest.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
+- Test: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteFilterTest.java`
 
 - [ ] **Step 3.1: Write two failing tests**
 
@@ -306,8 +306,8 @@ Add to `PermuteFilterTest.java`:
     public void testFilterSkipsSpecificValue() {
         Compilation compilation = compile("io.example.Join2",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteFilter;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteFilter;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
                 "@PermuteFilter(\"${i} != 4\")\n" +
                 "public class Join2 {}");
@@ -326,8 +326,8 @@ Add to `PermuteFilterTest.java`:
     public void testMultipleFiltersAreAnded() {
         Compilation compilation = compile("io.example.Join2",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteFilter;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteFilter;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"6\", className=\"Join${i}\")\n" +
                 "@PermuteFilter(\"${i} != 4\")\n" +
                 "@PermuteFilter(\"${i} != 6\")\n" +
@@ -352,12 +352,12 @@ Expected: FAIL — `Join4` is present when it should not be.
 
 - [ ] **Step 3.3: Add filter reading and application to PermuteProcessor**
 
-Open `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`.
+Open `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`.
 
 **Step 3.3a: Add imports at the top** (add to existing import block):
 ```java
-import io.quarkiverse.permuplate.PermuteFilter;
-import io.quarkiverse.permuplate.PermuteFilters;
+import org.mvel.permuplate.PermuteFilter;
+import org.mvel.permuplate.PermuteFilters;
 ```
 
 **Step 3.3b: Add the private helper method** (add near the bottom of the class, before the last closing brace):
@@ -374,13 +374,13 @@ import io.quarkiverse.permuplate.PermuteFilters;
                 .getAllAnnotationMirrors(element)) {
             TypeElement annType = (TypeElement) mirror.getAnnotationType().asElement();
             String fqn = annType.getQualifiedName().toString();
-            if ("io.quarkiverse.permuplate.PermuteFilter".equals(fqn)) {
+            if ("org.mvel.permuplate.PermuteFilter".equals(fqn)) {
                 mirror.getElementValues().forEach((k, v) -> {
                     if ("value".equals(k.getSimpleName().toString())) {
                         result.add(v.getValue().toString());
                     }
                 });
-            } else if ("io.quarkiverse.permuplate.PermuteFilters".equals(fqn)) {
+            } else if ("org.mvel.permuplate.PermuteFilters".equals(fqn)) {
                 mirror.getElementValues().forEach((k, v) -> {
                     if ("value".equals(k.getSimpleName().toString())
                             && v.getValue() instanceof java.util.List<?> list) {
@@ -470,8 +470,8 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 3.6: Commit**
 
 ```bash
-git add permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteFilterTest.java
+git add permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/PermuteFilterTest.java
 git commit -m "feat(processor): apply @PermuteFilter in APT type permutation
 
 Refs #28.
@@ -488,8 +488,8 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 4: APT — all-filtered-out validation + method permutation
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
-- Test: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteFilterTest.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
+- Test: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteFilterTest.java`
 
 - [ ] **Step 4.1: Write three failing tests**
 
@@ -503,8 +503,8 @@ Add to `PermuteFilterTest.java`:
     public void testAllFilteredOutIsCompileError() {
         Compilation compilation = compile("io.example.Join2",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteFilter;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteFilter;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
                 "@PermuteFilter(\"${i} > 100\")\n" +  // always false for range 3..5
                 "public class Join2 {}");
@@ -520,8 +520,8 @@ Add to `PermuteFilterTest.java`:
     public void testFilterOnMethodPermutation() {
         Compilation compilation = compile("io.example.Joiner",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteFilter;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteFilter;\n" +
                 "public class Joiner {\n" +
                 "    @Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"JoinMethods\")\n" +
                 "    @PermuteFilter(\"${i} != 4\")\n" +
@@ -530,7 +530,7 @@ Add to `PermuteFilterTest.java`:
 
         assertThat(compilation).succeeded();
         // JoinMethods should contain join3() and join5() but not join4()
-        String src = io.quarkiverse.permuplate.ProcessorTestSupport
+        String src = org.mvel.permuplate.ProcessorTestSupport
                 .sourceOf(compilation.generatedSourceFile("io.example.JoinMethods").get());
         assertThat(src).contains("join3");
         assertThat(src).contains("join5");
@@ -545,9 +545,9 @@ Add to `PermuteFilterTest.java`:
     public void testFilterOnCrossProductSkipsCombination() {
         Compilation compilation = compile("io.example.BiJoin2",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteFilter;\n" +
-                "import io.quarkiverse.permuplate.PermuteVar;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteFilter;\n" +
+                "import org.mvel.permuplate.PermuteVar;\n" +
                 "@Permute(varName=\"i\", from=\"2\", to=\"3\", className=\"BiJoin${i}x${j}\",\n" +
                 "         extraVars={@PermuteVar(varName=\"j\", from=\"1\", to=\"2\")})\n" +
                 "@PermuteFilter(\"${i} != ${j}\")\n" +
@@ -581,8 +581,8 @@ if (filteredCombinations.isEmpty()) {
     AnnotationMirror filterMirror = null;
     for (AnnotationMirror m : processingEnv.getElementUtils().getAllAnnotationMirrors(typeElement)) {
         String fqn = ((TypeElement) m.getAnnotationType().asElement()).getQualifiedName().toString();
-        if ("io.quarkiverse.permuplate.PermuteFilter".equals(fqn)
-                || "io.quarkiverse.permuplate.PermuteFilters".equals(fqn)) {
+        if ("org.mvel.permuplate.PermuteFilter".equals(fqn)
+                || "org.mvel.permuplate.PermuteFilters".equals(fqn)) {
             filterMirror = m;
             break;
         }
@@ -610,8 +610,8 @@ if (filteredCombinations.isEmpty()) {
     AnnotationMirror filterMirror = null;
     for (AnnotationMirror m : processingEnv.getElementUtils().getAllAnnotationMirrors(methodElement)) {
         String fqn = ((TypeElement) m.getAnnotationType().asElement()).getQualifiedName().toString();
-        if ("io.quarkiverse.permuplate.PermuteFilter".equals(fqn)
-                || "io.quarkiverse.permuplate.PermuteFilters".equals(fqn)) {
+        if ("org.mvel.permuplate.PermuteFilter".equals(fqn)
+                || "org.mvel.permuplate.PermuteFilters".equals(fqn)) {
             filterMirror = m;
             break;
         }
@@ -652,8 +652,8 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 4.7: Commit**
 
 ```bash
-git add permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteFilterTest.java
+git add permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/PermuteFilterTest.java
 git commit -m "feat(processor): @PermuteFilter all-filtered-out error + method permutation
 
 Refs #28.
@@ -671,12 +671,12 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 5: Maven plugin — filter application in InlineGenerator
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
-- Test: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java` (existing)
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
+- Test: `permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java` (existing)
 
 - [ ] **Step 5.1: Write failing test in InlineGenerationTest**
 
-Open `permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java`. Add a new test at the end of the class:
+Open `permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java`. Add a new test at the end of the class:
 
 ```java
     @Test
@@ -685,8 +685,8 @@ Open `permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationT
         // range 3..5 → generates Join3Second and Join5Second but NOT Join4Second
         String parentSrc =
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteFilter;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteFilter;\n" +
                 "public class JoinBuilder {\n" +
                 "    @Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}Second\",\n" +
                 "             inline=true, keepTemplate=false)\n" +
@@ -694,8 +694,8 @@ Open `permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationT
                 "    public static class Join0Second {}\n" +
                 "}";
 
-        io.quarkiverse.permuplate.maven.AnnotationReader reader =
-                new io.quarkiverse.permuplate.maven.AnnotationReader();
+        org.mvel.permuplate.maven.AnnotationReader reader =
+                new org.mvel.permuplate.maven.AnnotationReader();
         com.github.javaparser.ast.CompilationUnit cu =
                 com.github.javaparser.StaticJavaParser.parse(parentSrc);
         com.github.javaparser.ast.body.ClassOrInterfaceDeclaration parent =
@@ -706,12 +706,12 @@ Open `permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationT
                         .map(m -> (com.github.javaparser.ast.body.ClassOrInterfaceDeclaration) m)
                         .findFirst().orElseThrow();
 
-        io.quarkiverse.permuplate.core.PermuteConfig config = reader.readPermuteConfig(template);
+        org.mvel.permuplate.core.PermuteConfig config = reader.readPermuteConfig(template);
         java.util.List<java.util.Map<String, Object>> allCombinations =
-                io.quarkiverse.permuplate.core.PermuteConfig.buildAllCombinations(config);
+                org.mvel.permuplate.core.PermuteConfig.buildAllCombinations(config);
 
         com.github.javaparser.ast.CompilationUnit result =
-                new io.quarkiverse.permuplate.maven.InlineGenerator()
+                new org.mvel.permuplate.maven.InlineGenerator()
                         .generate(cu, template, config, allCombinations);
 
         String output = result.toString();
@@ -732,7 +732,7 @@ Expected: FAIL — Join4Second is present in output.
 
 - [ ] **Step 5.3: Add filter reading and application to InlineGenerator**
 
-Open `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`.
+Open `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`.
 
 **Step 5.3a: Add a private static helper to read filter expressions from a JavaParser class node:**
 
@@ -838,8 +838,8 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 5.6: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java
 git commit -m "feat(maven-plugin): apply @PermuteFilter in InlineGenerator
 
 Refs #28.

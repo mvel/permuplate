@@ -22,18 +22,18 @@
 
 | Action | Path | What changes |
 |---|---|---|
-| Modify | `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteStatementsTransformer.java` | Fix body/position extraction to use `asString()` |
-| Modify | `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | Replace key `ignored` catches with error reporting |
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteStatementsTest.java` | Add regression test for string-literal body |
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/DegenerateInputTest.java` | Add tests for previously-silent JEXL failures |
+| Modify | `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteStatementsTransformer.java` | Fix body/position extraction to use `asString()` |
+| Modify | `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | Replace key `ignored` catches with error reporting |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteStatementsTest.java` | Add regression test for string-literal body |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/DegenerateInputTest.java` | Add tests for previously-silent JEXL failures |
 
 ---
 
 ### Task 1: Fix `PermuteStatementsTransformer` body extraction
 
 **Files:**
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteStatementsTransformer.java`
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteStatementsTest.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteStatementsTransformer.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteStatementsTest.java`
 
 - [ ] **Step 1: Write the failing test**
 
@@ -48,8 +48,8 @@ public void testBodyWithStringLiteral() {
             "io.permuplate.example.Greeter1",
             """
                     package io.permuplate.example;
-                    import io.quarkiverse.permuplate.Permute;
-                    import io.quarkiverse.permuplate.PermuteStatements;
+                    import org.mvel.permuplate.Permute;
+                    import org.mvel.permuplate.PermuteStatements;
                     @Permute(varName="i", from="2", to="2", className="Greeter${i}")
                     public class Greeter1 {
                         private String greeting;
@@ -151,8 +151,8 @@ Expected: `Tests run: 3, Failures: 0, Errors: 0`
 - [ ] **Step 5: Commit**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteStatementsTransformer.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteStatementsTest.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteStatementsTransformer.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/PermuteStatementsTest.java
 git commit -m "fix: @PermuteStatements body with string literals silently dropped — use asString() like @PermuteCase"
 ```
 
@@ -161,8 +161,8 @@ git commit -m "fix: @PermuteStatements body with string literals silently droppe
 ### Task 2: Audit and improve error reporting in `PermuteProcessor`
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/DegenerateInputTest.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/DegenerateInputTest.java`
 
 The target `ignored` sites that should produce errors (verified by reading the surrounding code):
 
@@ -189,7 +189,7 @@ public void testBadPermuteImportExpressionIsError() {
             """
             package %s;
             import %s;
-            import io.quarkiverse.permuplate.PermuteImport;
+            import org.mvel.permuplate.PermuteImport;
             @Permute(varName = "i", from = "2", to = "2", className = "ImportFail${i}")
             @PermuteImport("${undefinedVar}.SomeClass")
             public class ImportFail2 {}
@@ -212,7 +212,7 @@ Expected: FAIL because the compilation SUCCEEDS today (no error reported) but th
 
 ```bash
 grep -n "addImport\|PermuteImport\|importStr" \
-    permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
+    permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
     | head -20
 ```
 
@@ -260,8 +260,8 @@ Expected: all tests pass.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/DegenerateInputTest.java
+git add permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/DegenerateInputTest.java
 git commit -m "fix: report compiler error for bad @PermuteImport JEXL expression instead of silently skipping"
 ```
 

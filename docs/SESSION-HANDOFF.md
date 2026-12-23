@@ -47,7 +47,7 @@ All features are fully implemented, reviewed, and merged to `main`.
 
 ## Test Classes
 
-All in `permuplate-tests/src/test/java/io/quarkiverse/permuplate/`:
+All in `permuplate-tests/src/test/java/org/mvel/permuplate/`:
 
 | Class | What it tests |
 |---|---|
@@ -216,9 +216,9 @@ All errors from `PermuteProcessor` must include at least `Element` location (ele
 4. `docs/SESSION-HANDOFF.md` — this file
 
 ### If picking up the "example tests" task:
-- `permuplate-tests/src/test/java/io/quarkiverse/permuplate/ExampleTest.java` — tests to move
-- `permuplate-tests/src/test/java/io/quarkiverse/permuplate/DogFoodingTest.java` — tests to move
-- `permuplate-tests/src/test/java/io/quarkiverse/permuplate/ProcessorTestSupport.java` — helper that needs to be shared
+- `permuplate-tests/src/test/java/org/mvel/permuplate/ExampleTest.java` — tests to move
+- `permuplate-tests/src/test/java/org/mvel/permuplate/DogFoodingTest.java` — tests to move
+- `permuplate-tests/src/test/java/org/mvel/permuplate/ProcessorTestSupport.java` — helper that needs to be shared
 - `permuplate-apt-examples/pom.xml` — needs test dependencies added
 - The template files listed in `permuplate-tests/src/test/java/.../example/` that are duplicates of `permuplate-apt-examples/src/main/java/.../example/`: `AuditRecord2.java`, `BiCallable1x1.java`, `ProductFilter2.java`, `ValidationSuite.java` — can be removed from `permuplate-tests/` after the move
 

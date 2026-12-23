@@ -35,7 +35,7 @@
 - Accounts: ACC1(id="ACC1", balance=1000.0), ACC2(id="ACC2", balance=50.0)
 - Orders: ORD1(id="ORD1", amount=150.0), ORD2(id="ORD2", amount=25.0)
 
-**Package:** `io.quarkiverse.permuplate.example.drools` (all files in `permuplate-mvn-examples/`)
+**Package:** `org.mvel.permuplate.example.drools` (all files in `permuplate-mvn-examples/`)
 
 ---
 
@@ -58,13 +58,13 @@ Call this in every params-entry method on `ParametersFirst` before returning the
 ## Task 1: ArgList + ArgMap
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/ArgList.java`
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/ArgMap.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/ArgList.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/ArgMap.java`
 
 - [ ] **Step 1.1: Create ArgList.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -95,7 +95,7 @@ public class ArgList {
 - [ ] **Step 1.2: Create ArgMap.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -134,8 +134,8 @@ Expected: `OK`
 - [ ] **Step 1.4: Commit:**
 
 ```bash
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/ArgList.java
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/ArgMap.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/ArgList.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/ArgMap.java
 git commit -m "feat(drools): add ArgList and ArgMap param containers"
 ```
 
@@ -144,12 +144,12 @@ git commit -m "feat(drools): add ArgList and ArgMap param containers"
 ## Task 2: RuleResult<DS>
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleResult.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleResult.java`
 
 - [ ] **Step 2.1: Create RuleResult.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.List;
 
@@ -204,7 +204,7 @@ Expected: `OK`
 - [ ] **Step 2.3: Commit:**
 
 ```bash
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleResult.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleResult.java
 git commit -m "feat(drools): add RuleResult<DS> wrapper with end() no-op"
 ```
 
@@ -213,7 +213,7 @@ git commit -m "feat(drools): add RuleResult<DS> wrapper with end() no-op"
 ## Task 3: RuleDefinition — addParamsFact(), run(ctx, params), matchedTuplesFrom()
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleDefinition.java`
+- Modify: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleDefinition.java`
 
 Read the file first. The existing `matchedTuples(DS ctx)` method needs to be refactored and a new `run(DS ctx, Object params)` overload added.
 
@@ -304,7 +304,7 @@ Expected: `ALL PASS` — all 60 existing tests pass unchanged.
 - [ ] **Step 3.5: Commit:**
 
 ```bash
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleDefinition.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleDefinition.java
 git commit -m "feat(drools): add addParamsFact(), run(ctx,params), and matchedTuplesFrom() to RuleDefinition"
 ```
 
@@ -313,14 +313,14 @@ git commit -m "feat(drools): add addParamsFact(), run(ctx,params), and matchedTu
 ## Task 4: ParametersFirst + ParametersSecond + RuleBuilder.rule()
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/ParametersFirst.java`
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/ParametersSecond.java`
-- Modify: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleBuilder.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/ParametersFirst.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/ParametersSecond.java`
+- Modify: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleBuilder.java`
 
 - [ ] **Step 4.1: Create ParametersFirst.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.function.Function;
 
@@ -449,7 +449,7 @@ public class ParametersFirst<DS> {
 - [ ] **Step 4.2: Create ParametersSecond.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.function.Function;
 
@@ -533,9 +533,9 @@ Expected: `OK`
 - [ ] **Step 4.5: Commit:**
 
 ```bash
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/ParametersFirst.java
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/ParametersSecond.java
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleBuilder.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/ParametersFirst.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/ParametersSecond.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleBuilder.java
 git commit -m "feat(drools): add ParametersFirst, ParametersSecond, and RuleBuilder.rule()"
 ```
 
@@ -544,7 +544,7 @@ git commit -m "feat(drools): add ParametersFirst, ParametersSecond, and RuleBuil
 ## Task 5: JoinBuilder template — fn() return type + full Maven build
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java`
+- Modify: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java`
 
 This is the most impactful change — `fn()` currently returns `RuleDefinition<DS>`. Changing it to `RuleResult<DS>` affects all generated `JoinNSecond.fn()` methods. Existing tests continue to compile because `RuleResult` exposes the identical query API.
 
@@ -586,13 +586,13 @@ public Object fn(
 Expected: BUILD SUCCESS. Verify the generated `JoinBuilder.java` shows `fn()` returning `RuleResult<DS>`:
 
 ```bash
-grep -A 3 "public RuleResult" /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/target/generated-sources/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java | head -20
+grep -A 3 "public RuleResult" /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/target/generated-sources/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java | head -20
 ```
 
 - [ ] **Step 5.4: Commit:**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
 git commit -m "feat(drools): change fn() to return RuleResult<DS> across all generated Join classes"
 ```
 
@@ -601,12 +601,12 @@ git commit -m "feat(drools): change fn() to return RuleResult<DS> across all gen
 ## Task 6: NamedRuleTest
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/NamedRuleTest.java`
+- Create: `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/NamedRuleTest.java`
 
 - [ ] **Step 6.1: Create NamedRuleTest.java with all 7 tests:**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -774,7 +774,7 @@ Expected: all tests pass (60 existing + 7 new = 67 total).
 - [ ] **Step 6.4: Commit:**
 
 ```bash
-git add permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/NamedRuleTest.java
+git add permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/NamedRuleTest.java
 git commit -m "test(drools): add NamedRuleTest — named rules, all four param approaches, extensionPoint integration"
 ```
 
@@ -783,7 +783,7 @@ git commit -m "test(drools): add NamedRuleTest — named rules, all four param a
 ## Task 7: RuleBuilderExamples + final build
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleBuilderExamples.java`
+- Modify: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleBuilderExamples.java`
 
 Read the file first. Add these two methods after the existing `extendsExample()` method:
 
@@ -830,6 +830,6 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 7.3: Commit:**
 
 ```bash
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleBuilderExamples.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleBuilderExamples.java
 git commit -m "docs(drools): add named-rule typed and map-param examples to RuleBuilderExamples"
 ```

@@ -10,7 +10,7 @@ The full plugin design is in `docs/superpowers/specs/2026-04-07-intellij-plugin-
 
 ```
 permuplate-ide-support/
-└── src/main/java/io/quarkiverse/permuplate/ide/
+└── src/main/java/org/mvel/permuplate/ide/
     ├── AnnotationStringPart.java       — parsed segment of a template string
     ├── AnnotationStringTemplate.java   — fully parsed template (list of parts)
     ├── AnnotationStringAlgorithm.java  — parse / match / rename / validate
@@ -282,8 +282,8 @@ The extension needs a TypeScript port of `permuplate-ide-support`. The port must
 
 The port lives at `permuplate-vscode/src/algorithm.ts` (directory does not exist yet).
 
-Start here: the Java source is in `permuplate-ide-support/src/main/java/io/quarkiverse/permuplate/ide/`.
-The tests that define expected behaviour: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/` — specifically `AnnotationStringAlgorithmTest.java` in `permuplate-ide-support/src/test/`.
+Start here: the Java source is in `permuplate-ide-support/src/main/java/org/mvel/permuplate/ide/`.
+The tests that define expected behaviour: `permuplate-tests/src/test/java/org/mvel/permuplate/` — specifically `AnnotationStringAlgorithmTest.java` in `permuplate-ide-support/src/test/`.
 
 ### Index Equivalent (no FileBasedIndex in VS Code)
 

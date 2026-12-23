@@ -14,8 +14,8 @@
 
 | Action | Path | Responsibility |
 |---|---|---|
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/StringSetIterationTest.java` | Add 2 new tests |
-| Create | `permuplate-apt-examples/src/main/java/io/quarkiverse/permuplate/example/WidgetFactory1.java` | APT example using @PermuteVar(values=) |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/StringSetIterationTest.java` | Add 2 new tests |
+| Create | `permuplate-apt-examples/src/main/java/org/mvel/permuplate/example/WidgetFactory1.java` | APT example using @PermuteVar(values=) |
 | Modify | `README.md` | Add string-set @PermuteVar section |
 | Modify | `CLAUDE.md` | Add key decision entry |
 
@@ -24,7 +24,7 @@
 ### Task 1: Happy-path cross-product test
 
 **Files:**
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/StringSetIterationTest.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/StringSetIterationTest.java`
 
 - [ ] **Step 1: Write the test (TDD — expect it to pass immediately)**
 
@@ -39,8 +39,8 @@ Add to `StringSetIterationTest.java`:
 public void testPermuteVarStringValuesProducesCrossProduct() {
     Compilation compilation = compile("io.example.SyncPair2",
             "package io.example;\n" +
-            "import io.quarkiverse.permuplate.Permute;\n" +
-            "import io.quarkiverse.permuplate.PermuteVar;\n" +
+            "import org.mvel.permuplate.Permute;\n" +
+            "import org.mvel.permuplate.PermuteVar;\n" +
             "@Permute(varName=\"i\", from=\"2\", to=\"3\",\n" +
             "         className=\"${T}Pair${i}\",\n" +
             "         extraVars={@PermuteVar(varName=\"T\", values={\"Sync\",\"Async\"})})\n" +
@@ -78,7 +78,7 @@ If it fails, the engine has a bug — investigate `PermuteConfig.buildAllCombina
 ### Task 2: `capitalize()` integration test
 
 **Files:**
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/StringSetIterationTest.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/StringSetIterationTest.java`
 
 - [ ] **Step 1: Write the test**
 
@@ -93,8 +93,8 @@ Add to `StringSetIterationTest.java`:
 public void testPermuteVarStringValuesWithCapitalize() {
     Compilation compilation = compile("io.example.WidgetTemplate",
             "package io.example;\n" +
-            "import io.quarkiverse.permuplate.Permute;\n" +
-            "import io.quarkiverse.permuplate.PermuteVar;\n" +
+            "import org.mvel.permuplate.Permute;\n" +
+            "import org.mvel.permuplate.PermuteVar;\n" +
             "@Permute(varName=\"i\", from=\"2\", to=\"2\",\n" +
             "         className=\"${capitalize(T)}Widget${i}\",\n" +
             "         extraVars={@PermuteVar(varName=\"T\", values={\"fancy\",\"plain\"})})\n" +
@@ -127,7 +127,7 @@ Expected: PASS.
 - [ ] **Step 4: Stage and commit**
 
 ```bash
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/StringSetIterationTest.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/StringSetIterationTest.java
 git commit -m "test: add @PermuteVar string-set cross-product and capitalize integration tests (closes #72)"
 ```
 
@@ -136,15 +136,15 @@ git commit -m "test: add @PermuteVar string-set cross-product and capitalize int
 ### Task 3: APT example
 
 **Files:**
-- Create: `permuplate-apt-examples/src/main/java/io/quarkiverse/permuplate/example/WidgetFactory1.java`
+- Create: `permuplate-apt-examples/src/main/java/org/mvel/permuplate/example/WidgetFactory1.java`
 
 - [ ] **Step 1: Create the example**
 
 ```java
-package io.quarkiverse.permuplate.example;
+package org.mvel.permuplate.example;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteVar;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteVar;
 
 /**
  * Demonstrates {@code @PermuteVar(values={"Sync","Async"})} for string-set cross-product generation.
@@ -193,7 +193,7 @@ Expected: `SyncWidget1Factory.java`, `SyncWidget2Factory.java`, `AsyncWidget1Fac
 - [ ] **Step 4: Stage and commit**
 
 ```bash
-git add permuplate-apt-examples/src/main/java/io/quarkiverse/permuplate/example/WidgetFactory1.java
+git add permuplate-apt-examples/src/main/java/org/mvel/permuplate/example/WidgetFactory1.java
 git commit -m "example: WidgetFactory demonstrates @PermuteVar string-set cross-product generation"
 ```
 

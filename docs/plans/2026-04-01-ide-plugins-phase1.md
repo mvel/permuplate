@@ -18,16 +18,16 @@
 ```
 permuplate-ide-support/
   pom.xml
-  src/main/java/io/quarkiverse/permuplate/ide/
+  src/main/java/org/mvel/permuplate/ide/
     AnnotationStringPart.java
     AnnotationStringTemplate.java
     RenameResult.java
     ValidationError.java
     AnnotationStringAlgorithm.java
-  src/test/java/io/quarkiverse/permuplate/ide/
+  src/test/java/org/mvel/permuplate/ide/
     AnnotationStringAlgorithmTest.java
 
-permuplate-tests/src/test/java/io/quarkiverse/permuplate/
+permuplate-tests/src/test/java/org/mvel/permuplate/
   OrphanVariableTest.java          ← new test class
 ```
 
@@ -62,12 +62,12 @@ permuplate-tests/src/test/java/.../
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.quarkiverse.permuplate</groupId>
-        <artifactId>quarkus-permuplate-parent</artifactId>
+        <groupId>org.mvel.permuplate</groupId>
+        <artifactId>permuplate-parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>quarkus-permuplate-ide-support</artifactId>
+    <artifactId>permuplate-ide-support</artifactId>
     <name>Permuplate :: IDE Support</name>
     <description>
         Pure-Java algorithm library for annotation string matching, rename computation,
@@ -123,8 +123,8 @@ Also add to `<dependencyManagement>`:
 
 ```xml
 <dependency>
-    <groupId>io.quarkiverse.permuplate</groupId>
-    <artifactId>quarkus-permuplate-ide-support</artifactId>
+    <groupId>org.mvel.permuplate</groupId>
+    <artifactId>permuplate-ide-support</artifactId>
     <version>${project.version}</version>
 </dependency>
 <dependency>
@@ -147,15 +147,15 @@ Expected: BUILD SUCCESS (empty module compiles fine)
 ## Task 2: Core types
 
 **Files:**
-- Create: `permuplate-ide-support/src/main/java/io/quarkiverse/permuplate/ide/AnnotationStringPart.java`
-- Create: `permuplate-ide-support/src/main/java/io/quarkiverse/permuplate/ide/AnnotationStringTemplate.java`
-- Create: `permuplate-ide-support/src/main/java/io/quarkiverse/permuplate/ide/RenameResult.java`
-- Create: `permuplate-ide-support/src/main/java/io/quarkiverse/permuplate/ide/ValidationError.java`
+- Create: `permuplate-ide-support/src/main/java/org/mvel/permuplate/ide/AnnotationStringPart.java`
+- Create: `permuplate-ide-support/src/main/java/org/mvel/permuplate/ide/AnnotationStringTemplate.java`
+- Create: `permuplate-ide-support/src/main/java/org/mvel/permuplate/ide/RenameResult.java`
+- Create: `permuplate-ide-support/src/main/java/org/mvel/permuplate/ide/ValidationError.java`
 
 - [ ] **Create `AnnotationStringPart.java`**
 
 ```java
-package io.quarkiverse.permuplate.ide;
+package org.mvel.permuplate.ide;
 
 /**
  * One segment of a parsed annotation string. Either a variable placeholder
@@ -180,7 +180,7 @@ public record AnnotationStringPart(boolean isVariable, String text) {
 - [ ] **Create `AnnotationStringTemplate.java`**
 
 ```java
-package io.quarkiverse.permuplate.ide;
+package org.mvel.permuplate.ide;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -234,7 +234,7 @@ public record AnnotationStringTemplate(List<AnnotationStringPart> parts) {
 - [ ] **Create `RenameResult.java`**
 
 ```java
-package io.quarkiverse.permuplate.ide;
+package org.mvel.permuplate.ide;
 
 /**
  * Result of {@link AnnotationStringAlgorithm#computeRename}.
@@ -265,7 +265,7 @@ public sealed interface RenameResult {
 - [ ] **Create `ValidationError.java`**
 
 ```java
-package io.quarkiverse.permuplate.ide;
+package org.mvel.permuplate.ide;
 
 /**
  * A validation error found by {@link AnnotationStringAlgorithm#validate}.
@@ -322,15 +322,15 @@ Expected: BUILD SUCCESS
 ## Task 3: Implement `parse()` and `expandStringConstants()` with tests
 
 **Files:**
-- Create: `permuplate-ide-support/src/main/java/io/quarkiverse/permuplate/ide/AnnotationStringAlgorithm.java`
-- Create: `permuplate-ide-support/src/test/java/io/quarkiverse/permuplate/ide/AnnotationStringAlgorithmTest.java`
+- Create: `permuplate-ide-support/src/main/java/org/mvel/permuplate/ide/AnnotationStringAlgorithm.java`
+- Create: `permuplate-ide-support/src/test/java/org/mvel/permuplate/ide/AnnotationStringAlgorithmTest.java`
 
 - [ ] **Write failing tests first**
 
 Create `AnnotationStringAlgorithmTest.java`:
 
 ```java
-package io.quarkiverse.permuplate.ide;
+package org.mvel.permuplate.ide;
 
 import org.junit.jupiter.api.Test;
 import java.util.Map;
@@ -450,7 +450,7 @@ Expected: BUILD FAILURE — AnnotationStringAlgorithm does not exist yet
 - [ ] **Create `AnnotationStringAlgorithm.java` with `parse()` and `expandStringConstants()`**
 
 ```java
-package io.quarkiverse.permuplate.ide;
+package org.mvel.permuplate.ide;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -571,8 +571,8 @@ git commit -m "feat: create permuplate-ide-support with parse() and expandString
 ## Task 4: Implement `matches()` with tests
 
 **Files:**
-- Modify: `permuplate-ide-support/src/main/java/io/quarkiverse/permuplate/ide/AnnotationStringAlgorithm.java`
-- Modify: `permuplate-ide-support/src/test/java/io/quarkiverse/permuplate/ide/AnnotationStringAlgorithmTest.java`
+- Modify: `permuplate-ide-support/src/main/java/org/mvel/permuplate/ide/AnnotationStringAlgorithm.java`
+- Modify: `permuplate-ide-support/src/test/java/org/mvel/permuplate/ide/AnnotationStringAlgorithmTest.java`
 
 - [ ] **Add matches() tests**
 
@@ -695,8 +695,8 @@ git commit -m "feat: implement matches() — all literals as ordered anchors"
 ## Task 5: Implement `computeRename()` with tests
 
 **Files:**
-- Modify: `permuplate-ide-support/src/main/java/io/quarkiverse/permuplate/ide/AnnotationStringAlgorithm.java`
-- Modify: `permuplate-ide-support/src/test/java/io/quarkiverse/permuplate/ide/AnnotationStringAlgorithmTest.java`
+- Modify: `permuplate-ide-support/src/main/java/org/mvel/permuplate/ide/AnnotationStringAlgorithm.java`
+- Modify: `permuplate-ide-support/src/test/java/org/mvel/permuplate/ide/AnnotationStringAlgorithmTest.java`
 
 - [ ] **Add computeRename() tests**
 
@@ -978,8 +978,8 @@ git commit -m "feat: implement computeRename() with disambiguation support"
 ## Task 6: Implement `validate()` with tests
 
 **Files:**
-- Modify: `permuplate-ide-support/src/main/java/io/quarkiverse/permuplate/ide/AnnotationStringAlgorithm.java`
-- Modify: `permuplate-ide-support/src/test/java/io/quarkiverse/permuplate/ide/AnnotationStringAlgorithmTest.java`
+- Modify: `permuplate-ide-support/src/main/java/org/mvel/permuplate/ide/AnnotationStringAlgorithm.java`
+- Modify: `permuplate-ide-support/src/test/java/org/mvel/permuplate/ide/AnnotationStringAlgorithmTest.java`
 
 - [ ] **Add validate() tests**
 
@@ -1225,8 +1225,8 @@ git commit -m "feat: implement validate() with R2/R3/R4 rules and short-circuit"
 
 **Files:**
 - Modify: `permuplate-processor/pom.xml`
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/DegenerateInputTest.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/DegenerateInputTest.java`
 
 - [ ] **Write R1 and R1b tests first**
 
@@ -1326,8 +1326,8 @@ Expected: some tests fail (R1 and R1b not implemented yet)
 
 ```xml
 <dependency>
-    <groupId>io.quarkiverse.permuplate</groupId>
-    <artifactId>quarkus-permuplate-ide-support</artifactId>
+    <groupId>org.mvel.permuplate</groupId>
+    <artifactId>permuplate-ide-support</artifactId>
 </dependency>
 ```
 
@@ -1354,7 +1354,7 @@ if (!classNameTemplate.contains("${" + permute.varName() + "}")) {
     // but the duplicate-class error handles this if from<to).
     // Only R1b covers the extraVars case.
 }
-for (io.quarkiverse.permuplate.PermuteVar extra : permute.extraVars()) {
+for (org.mvel.permuplate.PermuteVar extra : permute.extraVars()) {
     if (!classNameTemplate.contains("${" + extra.varName() + "}")) {
         missingVars.add(extra.varName());
     }
@@ -1412,26 +1412,26 @@ git commit -m "feat: R1 (className no variable) and R1b (extraVars absent from c
 This task wires the new `validate()` call into the transformer validators, replacing the existing `checkPrefix` method's simple `startsWith` logic with full substring matching, orphan detection, and no-anchor detection.
 
 **Files:**
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java`
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteParamTransformer.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteParamTransformer.java`
 - Modify: `permuplate-core/pom.xml` (add ide-support dependency)
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/OrphanVariableTest.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/OrphanVariableTest.java`
 
 - [ ] **Add `permuplate-ide-support` to `permuplate-core/pom.xml`**
 
 ```xml
 <dependency>
-    <groupId>io.quarkiverse.permuplate</groupId>
-    <artifactId>quarkus-permuplate-ide-support</artifactId>
+    <groupId>org.mvel.permuplate</groupId>
+    <artifactId>permuplate-ide-support</artifactId>
 </dependency>
 ```
 
 - [ ] **Write OrphanVariableTest — all cases listed in spec**
 
-Create `permuplate-tests/src/test/java/io/quarkiverse/permuplate/OrphanVariableTest.java`:
+Create `permuplate-tests/src/test/java/org/mvel/permuplate/OrphanVariableTest.java`:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
@@ -1442,8 +1442,8 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.example.Callable2;
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.example.Callable2;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 /**
  * Tests for the full annotation-string validation rules (R2, R3, R4) applied
@@ -1626,9 +1626,9 @@ In `PermuteDeclrTransformer.java`, read the file first. Replace the `checkPrefix
 
 Add imports:
 ```java
-import io.quarkiverse.permuplate.ide.AnnotationStringAlgorithm;
-import io.quarkiverse.permuplate.ide.AnnotationStringTemplate;
-import io.quarkiverse.permuplate.ide.ValidationError;
+import org.mvel.permuplate.ide.AnnotationStringAlgorithm;
+import org.mvel.permuplate.ide.AnnotationStringTemplate;
+import org.mvel.permuplate.ide.ValidationError;
 import java.util.List;
 import java.util.Map;
 ```
@@ -1709,7 +1709,7 @@ git commit -m "feat: wire validate() into transformers — R2 substring, R3 orph
 The existing `leadingLiteral` prefix check for `className` is now replaced with the full substring algorithm (R2 applied to `className` vs template class name).
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 - [ ] **Replace the `leadingLiteral` block**
 
@@ -1746,8 +1746,8 @@ if (!classNameTemplate.hasNoLiteral()
 
 Add import:
 ```java
-import io.quarkiverse.permuplate.ide.AnnotationStringAlgorithm;
-import io.quarkiverse.permuplate.ide.AnnotationStringTemplate;
+import org.mvel.permuplate.ide.AnnotationStringAlgorithm;
+import org.mvel.permuplate.ide.AnnotationStringTemplate;
 ```
 
 - [ ] **Verify existing className prefix tests still pass**

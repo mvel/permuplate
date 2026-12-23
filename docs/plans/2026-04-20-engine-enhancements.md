@@ -14,16 +14,16 @@
 
 | Action | Path | What changes |
 |---|---|---|
-| Modify | `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` | C1: add PermuteBodyTransformer call in applyPermuteMethod; C2: verify/extend transformNewExpressions |
-| Modify | `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | C1: add PermuteBodyTransformer call in applyPermuteMethodApt; C3: alwaysEmit check |
-| Modify | `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteReturn.java` | C3: add alwaysEmit() attribute |
-| Modify | `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/EvaluationContext.java` | C4: capitalize, decapitalize JEXL functions |
-| Modify | `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java` | C2: fix transformNewExpressions if test reveals gap |
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java` | C1 test |
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java` | C1 inline test, C2 test |
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteDeclrTest.java` | C2 test |
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteReturnTest.java` or `DegenerateInputTest.java` | C3 test |
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteTest.java` | C4 test |
+| Modify | `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` | C1: add PermuteBodyTransformer call in applyPermuteMethod; C2: verify/extend transformNewExpressions |
+| Modify | `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | C1: add PermuteBodyTransformer call in applyPermuteMethodApt; C3: alwaysEmit check |
+| Modify | `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteReturn.java` | C3: add alwaysEmit() attribute |
+| Modify | `permuplate-core/src/main/java/org/mvel/permuplate/core/EvaluationContext.java` | C4: capitalize, decapitalize JEXL functions |
+| Modify | `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java` | C2: fix transformNewExpressions if test reveals gap |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java` | C1 test |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java` | C1 inline test, C2 test |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteDeclrTest.java` | C2 test |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteReturnTest.java` or `DegenerateInputTest.java` | C3 test |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteTest.java` | C4 test |
 
 ---
 
@@ -52,9 +52,9 @@ public void testPermuteBodyAccessesInnerMethodVariable() {
             "io.permuplate.example.Counter1",
             """
                     package io.permuplate.example;
-                    import io.quarkiverse.permuplate.Permute;
-                    import io.quarkiverse.permuplate.PermuteMethod;
-                    import io.quarkiverse.permuplate.PermuteBody;
+                    import org.mvel.permuplate.Permute;
+                    import org.mvel.permuplate.PermuteMethod;
+                    import org.mvel.permuplate.PermuteBody;
                     @Permute(varName="i", from="1", to="1", className="Counter")
                     public class Counter1 {
                         @PermuteMethod(varName="n", from="2", to="3", name="count${n}")
@@ -103,7 +103,7 @@ In `InlineGenerator.java`, find the block ending with `transformNewExpressions(c
 
 - [ ] **Step 4: Fix `applyPermuteMethodApt` in PermuteProcessor**
 
-In `PermuteProcessor.java`, find the line `io.quarkiverse.permuplate.core.PermuteDeclrTransformer.processMethodParamDeclr(clone, innerCtx)` (around line 1051). Insert immediately after it:
+In `PermuteProcessor.java`, find the line `org.mvel.permuplate.core.PermuteDeclrTransformer.processMethodParamDeclr(clone, innerCtx)` (around line 1051). Insert immediately after it:
 
 ```java
                 // Apply @PermuteBody with innerCtx so body templates can reference
@@ -112,7 +112,7 @@ In `PermuteProcessor.java`, find the line `io.quarkiverse.permuplate.core.Permut
                     com.github.javaparser.ast.body.ClassOrInterfaceDeclaration tmpBody =
                             new com.github.javaparser.ast.body.ClassOrInterfaceDeclaration();
                     tmpBody.addMember(clone);
-                    io.quarkiverse.permuplate.core.PermuteBodyTransformer.transform(tmpBody, innerCtx);
+                    org.mvel.permuplate.core.PermuteBodyTransformer.transform(tmpBody, innerCtx);
                     if (!tmpBody.getMethods().isEmpty())
                         clone = tmpBody.getMethods().get(0);
                 }
@@ -144,9 +144,9 @@ public void testPermuteBodyInPermuteMethodUsesInnerVariable() throws Exception {
 
     CompilationUnit templateCu = StaticJavaParser.parse("""
             package io.permuplate.test;
-            import io.quarkiverse.permuplate.Permute;
-            import io.quarkiverse.permuplate.PermuteMethod;
-            import io.quarkiverse.permuplate.PermuteBody;
+            import org.mvel.permuplate.Permute;
+            import org.mvel.permuplate.PermuteMethod;
+            import org.mvel.permuplate.PermuteBody;
             public class Host {
                 @Permute(varName="i", from="1", to="1", className="Gauge", inline=true)
                 static class GaugeTemplate {
@@ -197,10 +197,10 @@ Expected: all tests pass.
 
 ```bash
 git add \
-    permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
-    permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java
+    permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
+    permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java
 git commit -m "feat: @PermuteBody on @PermuteMethod clones evaluates body with inner method variable"
 ```
 
@@ -235,8 +235,8 @@ public void testPermuteDeclrTypeUseOnQualifiedConstructor() {
             "io.permuplate.example.Outer1",
             """
                     package io.permuplate.example;
-                    import io.quarkiverse.permuplate.Permute;
-                    import io.quarkiverse.permuplate.PermuteDeclr;
+                    import org.mvel.permuplate.Permute;
+                    import org.mvel.permuplate.PermuteDeclr;
                     public class Outer1 {
                         public static class Box1 {}
                         public static class Box2 {}
@@ -273,7 +273,7 @@ public void testPermuteDeclrTypeUseOnQualifiedConstructor() {
 
 ```bash
 grep -n "transformNewExpressions\|hasPermuteDeclr\|getScope\|setType" \
-    /Users/mdproctor/claude/permuplate/permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java \
+    /Users/mdproctor/claude/permuplate/permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java \
     | head -30
 ```
 
@@ -313,9 +313,9 @@ Expected: `Tests run: 1, Failures: 0, Errors: 0`
 
 ```bash
 git add \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteDeclrTest.java
+    permuplate-tests/src/test/java/org/mvel/permuplate/PermuteDeclrTest.java
 # Add transformer only if it was changed:
-# git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java
+# git add permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java
 git commit -m "test: verify @PermuteDeclr TYPE_USE works on qualified constructor names"
 ```
 
@@ -349,8 +349,8 @@ public void testAlwaysEmitPreventsOmission() {
             "io.permuplate.example.Pipe1",
             """
                     package io.permuplate.example;
-                    import io.quarkiverse.permuplate.Permute;
-                    import io.quarkiverse.permuplate.PermuteReturn;
+                    import org.mvel.permuplate.Permute;
+                    import org.mvel.permuplate.PermuteReturn;
                     @Permute(varName="i", from="2", to="3", className="Pipe${i}")
                     public class Pipe1 {
                         @PermuteReturn(className="Pipe${i+1}", typeArgs="'DS'", alwaysEmit=true)
@@ -379,7 +379,7 @@ Expected: compilation error — `alwaysEmit` is not a valid attribute yet.
 
 - [ ] **Step 3: Add `alwaysEmit()` to `PermuteReturn.java`**
 
-In `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteReturn.java`, add after the `when()` attribute:
+In `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteReturn.java`, add after the `when()` attribute:
 
 ```java
     /**
@@ -423,7 +423,7 @@ if (cfg.alwaysEmit()) {
 Note: `cfg` is whatever type holds the parsed `@PermuteReturn` values in InlineGenerator. First run:
 ```bash
 grep -n "class.*PermuteReturnCfg\|record.*PermuteReturn\|cfg\.when\|cfg\.className" \
-    /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
+    /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
     | head -10
 ```
 to find the config type, then add `boolean alwaysEmit()` to it and wire it to the `alwaysEmit` annotation attribute.
@@ -468,10 +468,10 @@ Expected: `Tests run: 1, Failures: 0, Errors: 0`
 
 ```bash
 git add \
-    permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteReturn.java \
-    permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
-    permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteTest.java
+    permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteReturn.java \
+    permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
+    permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/PermuteTest.java
 git commit -m "feat: add alwaysEmit=true to @PermuteReturn as self-documenting alternative to when=\"true\""
 ```
 
@@ -482,8 +482,8 @@ git commit -m "feat: add alwaysEmit=true to @PermuteReturn as self-documenting a
 **Problem:** String-set permutations (`@Permute(values={"Negation","Existence"})`) need case-manipulation to derive method names and class names from the same variable. No such JEXL function exists.
 
 **Files:**
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/EvaluationContext.java`
-- Test: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteTest.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/EvaluationContext.java`
+- Test: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteTest.java`
 
 - [ ] **Step 1: Write the failing test**
 
@@ -498,7 +498,7 @@ public void testCapitalizeAndDecapitalizeInJexlExpressions() {
             "io.permuplate.example.Widget1",
             """
                     package io.permuplate.example;
-                    import io.quarkiverse.permuplate.Permute;
+                    import org.mvel.permuplate.Permute;
                     @Permute(varName="T", values={"widget","gadget"}, className="${capitalize(T)}Factory")
                     public class Widget1 {
                     }
@@ -592,8 +592,8 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 8: Commit**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/EvaluationContext.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteTest.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/EvaluationContext.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/PermuteTest.java
 git commit -m "feat: add capitalize() and decapitalize() JEXL built-in functions"
 ```
 

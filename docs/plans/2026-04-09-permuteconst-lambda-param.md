@@ -14,23 +14,23 @@
 
 | File | Action | Responsibility |
 |---|---|---|
-| `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteConst.java` | **Create** | New `@PermuteConst` annotation |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java` | **Modify** | Add `transformConst()` handling fields + local vars |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteParamTransformer.java` | **Modify** | Add lambda param expansion |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteConstTest.java` | **Create** | Tests for `@PermuteConst` alone and mixed with `@PermuteDeclr` |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteParamTest.java` | **Modify** | Add lambda `@PermuteParam` tests |
+| `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteConst.java` | **Create** | New `@PermuteConst` annotation |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java` | **Modify** | Add `transformConst()` handling fields + local vars |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteParamTransformer.java` | **Modify** | Add lambda param expansion |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteConstTest.java` | **Create** | Tests for `@PermuteConst` alone and mixed with `@PermuteDeclr` |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteParamTest.java` | **Modify** | Add lambda `@PermuteParam` tests |
 
 ---
 
 ## Task 1: `@PermuteConst` annotation
 
 **Files:**
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteConst.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteConst.java`
 
 - [ ] **Step 1: Create the annotation**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -97,7 +97,7 @@ Expected: `BUILD SUCCESS`
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteConst.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteConst.java
 git commit -m "feat(annotations): add @PermuteConst for literal initializer substitution"
 ```
 
@@ -106,16 +106,16 @@ git commit -m "feat(annotations): add @PermuteConst for literal initializer subs
 ## Task 2: `@PermuteConst` transformer — fields
 
 **Files:**
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java`
 
 - [ ] **Step 1: Write the failing test first** (in `PermuteConstTest.java` — create the file)
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
-import static io.quarkiverse.permuplate.ProcessorTestSupport.sourceOf;
+import static org.mvel.permuplate.ProcessorTestSupport.sourceOf;
 
 import org.junit.Test;
 
@@ -123,7 +123,7 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 /**
  * Tests for @PermuteConst — literal initializer substitution on fields and local variables,
@@ -141,10 +141,10 @@ public class PermuteConstTest {
                 "io.permuplate.example.Consumer2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteConst;
-                        import io.quarkiverse.permuplate.PermuteTypeParam;
-                        import io.quarkiverse.permuplate.PermuteParam;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteConst;
+                        import org.mvel.permuplate.PermuteTypeParam;
+                        import org.mvel.permuplate.PermuteParam;
                         @Permute(varName="i", from=3, to=4, className="Consumer${i}")
                         public interface Consumer2<A, @PermuteTypeParam(varName="j", from="2", to="${i}", name="${alpha(j)}") B> {
                             @PermuteConst("${i}") int ARITY = 2;
@@ -189,7 +189,7 @@ Add these constants near the top of `PermuteDeclrTransformer`:
 
 ```java
 private static final String CONST_ANNOTATION_SIMPLE = "PermuteConst";
-private static final String CONST_ANNOTATION_FQ = "io.quarkiverse.permuplate.PermuteConst";
+private static final String CONST_ANNOTATION_FQ = "org.mvel.permuplate.PermuteConst";
 ```
 
 - [ ] **Step 4: Add `transformConstFields()` and call it from `transform()`**
@@ -286,8 +286,8 @@ Expected: `BUILD SUCCESS`
 - [ ] **Step 6: Commit**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteConstTest.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteConstTest.java
 git commit -m "feat(core): @PermuteConst replaces field initializer literal with evaluated expression"
 ```
 
@@ -296,8 +296,8 @@ git commit -m "feat(core): @PermuteConst replaces field initializer literal with
 ## Task 3: `@PermuteConst` transformer — local variables
 
 **Files:**
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java`
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteConstTest.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteConstTest.java`
 
 - [ ] **Step 1: Write the failing test**
 
@@ -310,8 +310,8 @@ public void testIntegerLocalVariableConst() {
             "io.permuplate.example.Tracker2",
             """
                     package io.permuplate.example;
-                    import io.quarkiverse.permuplate.Permute;
-                    import io.quarkiverse.permuplate.PermuteConst;
+                    import org.mvel.permuplate.Permute;
+                    import org.mvel.permuplate.PermuteConst;
                     @Permute(varName="i", from=3, to=3, className="Tracker${i}")
                     public class Tracker2 {
                         public int getArity() {
@@ -390,8 +390,8 @@ Expected: `BUILD SUCCESS`
 - [ ] **Step 6: Commit**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteConstTest.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteConstTest.java
 git commit -m "feat(core): @PermuteConst also replaces local variable initializer literals"
 ```
 
@@ -400,7 +400,7 @@ git commit -m "feat(core): @PermuteConst also replaces local variable initialize
 ## Task 4: `@PermuteConst` + `@PermuteDeclr` combined
 
 **Files:**
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteConstTest.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteConstTest.java`
 
 This is the combination the user specifically requested — both annotations on the same field.
 
@@ -422,9 +422,9 @@ public void testConstAndDeclrCombined() {
             "io.permuplate.example.Audit2",
             """
                     package io.permuplate.example;
-                    import io.quarkiverse.permuplate.Permute;
-                    import io.quarkiverse.permuplate.PermuteConst;
-                    import io.quarkiverse.permuplate.PermuteDeclr;
+                    import org.mvel.permuplate.Permute;
+                    import org.mvel.permuplate.PermuteConst;
+                    import org.mvel.permuplate.PermuteDeclr;
                     @Permute(varName="i", from=3, to=4, className="Audit${i}")
                     public class Audit2 {
                         @PermuteDeclr(type="int", name="ARITY_${i}")
@@ -468,8 +468,8 @@ public void testConstWithoutDeclrFieldNameUnchanged() {
             "io.permuplate.example.Store2",
             """
                     package io.permuplate.example;
-                    import io.quarkiverse.permuplate.Permute;
-                    import io.quarkiverse.permuplate.PermuteConst;
+                    import org.mvel.permuplate.Permute;
+                    import org.mvel.permuplate.PermuteConst;
                     @Permute(varName="i", from=3, to=3, className="Store${i}")
                     public interface Store2 {
                         @PermuteConst("${i}") int ARITY = 2;
@@ -505,7 +505,7 @@ Expected: `BUILD SUCCESS`
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteConstTest.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteConstTest.java
 git commit -m "test(core): @PermuteConst + @PermuteDeclr combination coverage"
 ```
 
@@ -514,8 +514,8 @@ git commit -m "test(core): @PermuteConst + @PermuteDeclr combination coverage"
 ## Task 5: Lambda `@PermuteParam` expansion
 
 **Files:**
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteParamTransformer.java`
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteParamTest.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteParamTransformer.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteParamTest.java`
 
 - [ ] **Step 1: Write the failing test**
 
@@ -534,10 +534,10 @@ public void testLambdaParamExpansion() {
             "io.permuplate.example.Pred2",
             """
                     package io.permuplate.example;
-                    import io.quarkiverse.permuplate.Permute;
-                    import io.quarkiverse.permuplate.PermuteTypeParam;
-                    import io.quarkiverse.permuplate.PermuteParam;
-                    import io.quarkiverse.permuplate.PermuteReturn;
+                    import org.mvel.permuplate.Permute;
+                    import org.mvel.permuplate.PermuteTypeParam;
+                    import org.mvel.permuplate.PermuteParam;
+                    import org.mvel.permuplate.PermuteReturn;
                     @Permute(varName="i", from=3, to=4, className="Pred${i}")
                     public interface Pred2<A, @PermuteTypeParam(varName="j", from="2", to="${i}", name="${alpha(j)}") B> {
                         boolean test(A a, @PermuteParam(varName="j", from=2, to="${i}", type="${alpha(j)}", name="${lower(j)}") B b);
@@ -722,8 +722,8 @@ Expected: `BUILD SUCCESS` — existing tests still pass
 - [ ] **Step 6: Commit**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteParamTransformer.java
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteParamTest.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteParamTransformer.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteParamTest.java
 git commit -m "feat(core): extend @PermuteParam to expand typed lambda parameters"
 ```
 
@@ -732,7 +732,7 @@ git commit -m "feat(core): extend @PermuteParam to expand typed lambda parameter
 ## Task 6: Additional lambda tests — edge cases
 
 **Files:**
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteParamTest.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteParamTest.java`
 
 - [ ] **Step 1: Write tests for block-body lambda and no-return-type-change lambda**
 
@@ -746,9 +746,9 @@ public void testLambdaParamExpansionBlockBody() {
             "io.permuplate.example.BlockPred2",
             """
                     package io.permuplate.example;
-                    import io.quarkiverse.permuplate.Permute;
-                    import io.quarkiverse.permuplate.PermuteTypeParam;
-                    import io.quarkiverse.permuplate.PermuteParam;
+                    import org.mvel.permuplate.Permute;
+                    import org.mvel.permuplate.PermuteTypeParam;
+                    import org.mvel.permuplate.PermuteParam;
                     @Permute(varName="i", from=3, to=3, className="BlockPred${i}")
                     public interface BlockPred2<A, @PermuteTypeParam(varName="j", from="2", to="${i}", name="${alpha(j)}") B> {
                         boolean test(A a, @PermuteParam(varName="j", from=2, to="${i}", type="${alpha(j)}", name="${lower(j)}") B b);
@@ -781,9 +781,9 @@ public void testMethodAndLambdaParamInSameMethod() {
             "io.permuplate.example.DualExpander2",
             """
                     package io.permuplate.example;
-                    import io.quarkiverse.permuplate.Permute;
-                    import io.quarkiverse.permuplate.PermuteTypeParam;
-                    import io.quarkiverse.permuplate.PermuteParam;
+                    import org.mvel.permuplate.Permute;
+                    import org.mvel.permuplate.PermuteTypeParam;
+                    import org.mvel.permuplate.PermuteParam;
                     @Permute(varName="i", from=3, to=3, className="DualExpander${i}")
                     public class DualExpander2<A, @PermuteTypeParam(varName="j", from="2", to="${i}", name="${alpha(j)}") B> {
                         public void consume(A a, @PermuteParam(varName="j", from=2, to="${i}", type="${alpha(j)}", name="${lower(j)}") B b) {
@@ -821,7 +821,7 @@ Expected: `BUILD SUCCESS`
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteParamTest.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteParamTest.java
 git commit -m "test(core): add edge-case tests for lambda @PermuteParam (block body, dual expansion)"
 ```
 

@@ -3,7 +3,7 @@
 **Date:** 2026-04-04  
 **Status:** Approved  
 **Module:** `permuplate-mvn-examples`  
-**Package:** `io.quarkiverse.permuplate.example.drools`  
+**Package:** `org.mvel.permuplate.example.drools`  
 **Reference:** `permuplate-mvn-examples/DROOLS-DSL.md` — design rationale, phase roadmap, open questions
 
 ---

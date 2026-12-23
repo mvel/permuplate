@@ -27,7 +27,7 @@
 ## Task 1: Fix PermuteMojo — Chain Multiple Inline Templates from Same Parent
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/PermuteMojo.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/PermuteMojo.java`
 
 **Problem:** When two `@Permute(inline=true)` templates live in the same parent file, `PermuteMojo` processes each independently and writes to the same output file — the second write overwrites the first. The fix groups inline templates by source file and chains the `InlineGenerator.generate()` calls.
 
@@ -123,7 +123,7 @@ private void generateInlineGroup(java.nio.file.Path sourceFile,
         com.github.javaparser.ast.expr.AnnotationExpr permuteAnn =
                 currentTemplate.getAnnotations().stream()
                         .filter(a -> a.getNameAsString().equals("Permute")
-                                || a.getNameAsString().equals("io.quarkiverse.permuplate.Permute"))
+                                || a.getNameAsString().equals("org.mvel.permuplate.Permute"))
                         .findFirst()
                         .orElseThrow(() -> new MojoExecutionException(sourceFile +
                                 ": @Permute annotation missing on '" + templateName + "'"));
@@ -160,7 +160,7 @@ Expected: `BUILD SUCCESS`
 - [ ] **Step 4: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/PermuteMojo.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/PermuteMojo.java
 git commit -m "$(cat <<'EOF'
 fix(maven-plugin): chain multiple inline templates from same parent file
 
@@ -180,13 +180,13 @@ EOF
 ## Task 2: Add BaseRuleBuilder<END> and JoinSecond<DS>
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/BaseRuleBuilder.java`
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/JoinSecond.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/BaseRuleBuilder.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/JoinSecond.java`
 
 - [ ] **Step 1: Create BaseRuleBuilder.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Base class for all generated JoinNFirst and JoinNSecond classes.
@@ -238,7 +238,7 @@ public class BaseRuleBuilder<END> {
 - [ ] **Step 2: Create JoinSecond.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Marker interface implemented by all generated JoinNSecond classes.
@@ -274,8 +274,8 @@ Expected: `BUILD SUCCESS`
 
 ```bash
 git add \
-  permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/BaseRuleBuilder.java \
-  permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/JoinSecond.java
+  permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/BaseRuleBuilder.java \
+  permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/JoinSecond.java
 git commit -m "$(cat <<'EOF'
 feat(drools-example): add BaseRuleBuilder<END> and JoinSecond<DS>
 
@@ -298,14 +298,14 @@ EOF
 ## Task 3: Refactor RuleDefinition — TupleSource, Bi-Linear Execution
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleDefinition.java`
+- Modify: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleDefinition.java`
 
 This is a full rewrite of the class. Replace the entire file content:
 
 - [ ] **Step 1: Replace RuleDefinition.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -553,7 +553,7 @@ Expected: `BUILD SUCCESS` (existing tests will fail at runtime because JoinBuild
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleDefinition.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleDefinition.java
 git commit -m "$(cat <<'EOF'
 feat(drools-example): TupleSource abstraction and bi-linear execution in RuleDefinition
 
@@ -580,12 +580,12 @@ EOF
 ## Task 4: Update RuleBuilder.from() for END = Void
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleBuilder.java`
+- Modify: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleBuilder.java`
 
 - [ ] **Step 1: Replace RuleBuilder.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.function.Function;
 
@@ -623,7 +623,7 @@ public class RuleBuilder<DS> {
 - [ ] **Step 2: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleBuilder.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleBuilder.java
 git commit -m "$(cat <<'EOF'
 feat(drools-example): RuleBuilder.from() returns Join1First<Void,DS,A>
 
@@ -640,7 +640,7 @@ EOF
 ## Task 5: Rewrite JoinBuilder.java — Two Templates with END
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java`
+- Modify: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java`
 
 This is a complete rewrite. The file has two template classes:
 1. `Join0Second` — declared FIRST (PermuteMojo ordering requirement), generates `Join1Second..Join6Second`
@@ -649,13 +649,13 @@ This is a complete rewrite. The file has two template classes:
 - [ ] **Step 1: Replace JoinBuilder.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteDeclr;
-import io.quarkiverse.permuplate.PermuteMethod;
-import io.quarkiverse.permuplate.PermuteReturn;
-import io.quarkiverse.permuplate.PermuteTypeParam;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteDeclr;
+import org.mvel.permuplate.PermuteMethod;
+import org.mvel.permuplate.PermuteReturn;
+import org.mvel.permuplate.PermuteTypeParam;
 
 /**
  * Container for the JoinFirst and JoinSecond class families generated by Permuplate.
@@ -887,7 +887,7 @@ If the build fails with a reflective `NoSuchMethodException`, the generated cons
 - [ ] **Step 4: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
 git commit -m "$(cat <<'EOF'
 feat(drools-example): rewrite JoinBuilder with First/Second split and END phantom type
 
@@ -914,7 +914,7 @@ EOF
 ## Task 6: Add Bi-Linear Join Tests
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java`
+- Modify: `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java`
 
 - [ ] **Step 1: Add 4 bi-linear join tests before the closing `}` of RuleBuilderTest**
 
@@ -1019,7 +1019,7 @@ Expected: `BUILD SUCCESS` with all 24 tests passing (20 existing + 4 new).
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java
+git add permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java
 git commit -m "$(cat <<'EOF'
 test(drools-example): add 4 bi-linear join tests
 

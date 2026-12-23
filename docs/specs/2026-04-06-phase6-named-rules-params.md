@@ -68,7 +68,7 @@ Reference: `RuleBuilderTest.java` in vol2 at
 ## ArgList
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -105,7 +105,7 @@ public class ArgList {
 ## ArgMap
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -145,7 +145,7 @@ Thin wrapper returned by `fn()`. Exposes the same query API as `RuleDefinition`
 plus `end()` as a no-op, enabling `.fn(...).end()` to compile for top-level rules.
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Returned by fn() — wraps the completed RuleDefinition and exposes run(),
@@ -272,7 +272,7 @@ Entry point returned by `builder.rule("name")`. All four param approaches plus
 `from()` (skip params) and `extendsRule()`.
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.function.Function;
 
@@ -420,7 +420,7 @@ Returned after `.param()`, `.list()`, or `.map()` — allows chaining more param
 then starting the join chain.
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.function.Function;
 
@@ -526,7 +526,7 @@ The `RuleDefinition<DS>` return type is no longer directly exposed from `fn()` �
 ## NamedRuleTest (new test class)
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import static com.google.common.truth.Truth.assertThat;
 import org.junit.Before;

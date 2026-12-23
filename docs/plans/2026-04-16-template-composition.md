@@ -38,15 +38,15 @@
 ## Task 1: Annotation files + all failing tests
 
 **Files:**
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteSource.java`
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteSources.java`
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteDelegate.java`
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/TemplateCompositionTest.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteSource.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteSources.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteDelegate.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/TemplateCompositionTest.java`
 
 - [ ] **Step 1.1: Create PermuteSource.java**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.*;
 
@@ -79,7 +79,7 @@ public @interface PermuteSource {
 - [ ] **Step 1.2: Create PermuteSources.java**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.*;
 
@@ -94,7 +94,7 @@ public @interface PermuteSources {
 - [ ] **Step 1.3: Create PermuteDelegate.java**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.*;
 
@@ -130,10 +130,10 @@ public @interface PermuteDelegate {
 
 - [ ] **Step 1.4: Create TemplateCompositionTest.java with all failing tests**
 
-Create `permuplate-tests/src/test/java/io/quarkiverse/permuplate/TemplateCompositionTest.java`:
+Create `permuplate-tests/src/test/java/org/mvel/permuplate/TemplateCompositionTest.java`:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -142,9 +142,9 @@ import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.RecordDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
-import io.quarkiverse.permuplate.core.PermuteConfig;
-import io.quarkiverse.permuplate.maven.AnnotationReader;
-import io.quarkiverse.permuplate.maven.InlineGenerator;
+import org.mvel.permuplate.core.PermuteConfig;
+import org.mvel.permuplate.maven.AnnotationReader;
+import org.mvel.permuplate.maven.InlineGenerator;
 import org.junit.Test;
 
 import java.util.List;
@@ -197,7 +197,7 @@ public class TemplateCompositionTest {
     public void testTypeParameterInferenceFromSource() throws Exception {
         String src =
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "public class Family {\n" +
                 // Template A: Callable interface with expanding type params
                 "    @Permute(varName=\"i\", from=\"2\", to=\"3\",\n" +
@@ -250,12 +250,12 @@ public class TemplateCompositionTest {
     public void testPermuteSourceInAptModeEmitsError() {
         com.google.testing.compile.Compilation c =
                 com.google.testing.compile.Compiler.javac()
-                        .withProcessors(new io.quarkiverse.permuplate.processor.PermuteProcessor())
+                        .withProcessors(new org.mvel.permuplate.processor.PermuteProcessor())
                         .compile(com.google.testing.compile.JavaFileObjects.forSourceString(
                                 "io.example.Foo",
                                 "package io.example;\n" +
-                                "import io.quarkiverse.permuplate.Permute;\n" +
-                                "import io.quarkiverse.permuplate.PermuteSource;\n" +
+                                "import org.mvel.permuplate.Permute;\n" +
+                                "import org.mvel.permuplate.PermuteSource;\n" +
                                 "@Permute(varName=\"i\", from=\"2\", to=\"3\", className=\"Foo${i}\")\n" +
                                 "@PermuteSource(\"Bar${i}\")\n" +
                                 "public class Foo {}"));
@@ -276,7 +276,7 @@ public class TemplateCompositionTest {
     public void testDelegateSynthesisBasic() throws Exception {
         String src =
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "public class Family {\n" +
                 // Template A: Callable interface
                 "    @Permute(varName=\"i\", from=\"2\", to=\"2\",\n" +
@@ -318,7 +318,7 @@ public class TemplateCompositionTest {
     public void testDelegateUserMethodTakesPrecedence() throws Exception {
         String src =
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "public class Family {\n" +
                 "    @Permute(varName=\"i\", from=\"2\", to=\"2\",\n" +
                 "             className=\"Callable${i}\", inline=true, keepTemplate=false)\n" +
@@ -368,7 +368,7 @@ public class TemplateCompositionTest {
     public void testBuilderSynthesisFromRecord() throws Exception {
         String src =
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "public class TupleFamily {\n" +
                 // Template A: Tuple record
                 "    @Permute(varName=\"i\", from=\"3\", to=\"3\",\n" +
@@ -438,10 +438,10 @@ Expected: Tests FAIL — `@PermuteSource` annotation exists but InlineGenerator 
 - [ ] **Step 1.6: Stage and commit**
 
 ```bash
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteSource.java \
-        permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteSources.java \
-        permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteDelegate.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/TemplateCompositionTest.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteSource.java \
+        permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteSources.java \
+        permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteDelegate.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/TemplateCompositionTest.java
 git commit -m "feat(annotations): add @PermuteSource, @PermuteSources, @PermuteDelegate with failing tests
 
 Refs #34, #35, #36, #33.
@@ -454,9 +454,9 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 2: PermuteMojo ordering + APT error
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/AnnotationReader.java`
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/PermuteMojo.java`
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/AnnotationReader.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/PermuteMojo.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 Read each file in full before changing it.
 
@@ -474,9 +474,9 @@ In `AnnotationReader.java`, add a method that returns the list of source name pa
         List<String> result = new java.util.ArrayList<>();
         for (com.github.javaparser.ast.expr.AnnotationExpr ann : typeDecl.getAnnotations()) {
             String name = ann.getNameAsString();
-            if ("PermuteSource".equals(name) || "io.quarkiverse.permuplate.PermuteSource".equals(name)) {
+            if ("PermuteSource".equals(name) || "org.mvel.permuplate.PermuteSource".equals(name)) {
                 extractSingleFilterValue(ann).ifPresent(result::add);
-            } else if ("PermuteSources".equals(name) || "io.quarkiverse.permuplate.PermuteSources".equals(name)) {
+            } else if ("PermuteSources".equals(name) || "org.mvel.permuplate.PermuteSources".equals(name)) {
                 if (ann instanceof com.github.javaparser.ast.expr.NormalAnnotationExpr normal) {
                     normal.getPairs().stream()
                             .filter(p -> "value".equals(p.getNameAsString()))
@@ -549,14 +549,14 @@ In `PermuteProcessor.java`, in `processTypePermutation()`, after reading the `@P
                 .anyMatch(m -> {
                     String fqn = ((TypeElement) m.getAnnotationType().asElement())
                             .getQualifiedName().toString();
-                    return "io.quarkiverse.permuplate.PermuteSource".equals(fqn)
-                            || "io.quarkiverse.permuplate.PermuteSources".equals(fqn);
+                    return "org.mvel.permuplate.PermuteSource".equals(fqn)
+                            || "org.mvel.permuplate.PermuteSources".equals(fqn);
                 });
         if (hasPermuteSource) {
             AnnotationMirror sourceMirror = findAnnotationMirror(typeElement,
-                    "io.quarkiverse.permuplate.PermuteSource");
+                    "org.mvel.permuplate.PermuteSource");
             if (sourceMirror == null) sourceMirror = findAnnotationMirror(typeElement,
-                    "io.quarkiverse.permuplate.PermuteSources");
+                    "org.mvel.permuplate.PermuteSources");
             error("@PermuteSource requires the Maven plugin (permuplate-maven-plugin). "
                     + "Use inline=true with the Maven plugin instead of APT.",
                     typeElement, sourceMirror, null);
@@ -586,9 +586,9 @@ Expected: PASS.
 - [ ] **Step 2.6: Stage and commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/AnnotationReader.java \
-        permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/PermuteMojo.java \
-        permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/AnnotationReader.java \
+        permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/PermuteMojo.java \
+        permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java
 git commit -m "feat: @PermuteSource ordering in PermuteMojo + APT error
 
 Refs #34, #33.
@@ -605,7 +605,7 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 3: Capability A — type parameter inference in InlineGenerator
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 
 Read the file in full first. The `generate()` method processes each combination. For `@PermuteSource`, after cloning the template, read the source class from `parentCu` and copy its type parameters.
 
@@ -732,7 +732,7 @@ Expected: PASS.
 - [ ] **Step 3.6: Stage and commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
 git commit -m "feat(maven-plugin): Capability A — type param inference from @PermuteSource
 
 Refs #34, #33.
@@ -749,7 +749,7 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 4: Capability B — @PermuteDelegate synthesis
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 
 Read the file to understand where to add the delegation synthesis step in the pipeline.
 
@@ -875,7 +875,7 @@ Expected: 2/2 PASS.
 - [ ] **Step 4.5: Stage and commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
 git commit -m "feat(maven-plugin): Capability B — @PermuteDelegate method synthesis
 
 Refs #35, #33.
@@ -893,7 +893,7 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 5: Capability C — builder synthesis from records
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 
 - [ ] **Step 5.1: Add applyBuilderSynthesis() method**
 
@@ -1010,7 +1010,7 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 5.6: Stage and commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
 git commit -m "feat(maven-plugin): Capability C — builder synthesis from record @PermuteSource
 
 Refs #36, #33.
@@ -1027,18 +1027,18 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 6: Individual capability demo examples
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/composition/TimedCallable.java`
-- Create: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/composition/SynchronizedCallable.java`
-- Create: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/composition/TupleBuilders.java`
+- Create: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/composition/TimedCallable.java`
+- Create: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/composition/SynchronizedCallable.java`
+- Create: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/composition/TupleBuilders.java`
 
 Read the existing `permuplate-mvn-examples/src/main/permuplate/` directory to understand the file/package structure before creating.
 
 - [ ] **Step 6.1: Create TimedCallable.java (Capability A demo)**
 
 ```java
-package io.quarkiverse.permuplate.example.composition;
+package org.mvel.permuplate.example.composition;
 
-import io.quarkiverse.permuplate.*;
+import org.mvel.permuplate.*;
 
 /**
  * Demonstrates @PermuteSource Capability A: ordering + type parameter inference.
@@ -1095,9 +1095,9 @@ public class TimedCallable {
 - [ ] **Step 6.2: Create SynchronizedCallable.java (Capability B demo)**
 
 ```java
-package io.quarkiverse.permuplate.example.composition;
+package org.mvel.permuplate.example.composition;
 
-import io.quarkiverse.permuplate.*;
+import org.mvel.permuplate.*;
 
 /**
  * Demonstrates @PermuteSource Capability B: @PermuteDelegate synthesis.
@@ -1132,9 +1132,9 @@ public class SynchronizedCallable {
 - [ ] **Step 6.3: Create TupleBuilders.java (Capability C demo)**
 
 ```java
-package io.quarkiverse.permuplate.example.composition;
+package org.mvel.permuplate.example.composition;
 
-import io.quarkiverse.permuplate.*;
+import org.mvel.permuplate.*;
 
 /**
  * Demonstrates @PermuteSource Capability C: builder synthesis from records.
@@ -1185,7 +1185,7 @@ Expected: BUILD SUCCESS — all three example files generate correctly.
 - [ ] **Step 6.5: Stage and commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/composition/
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/composition/
 git commit -m "feat(examples): individual demos for template composition Capabilities A, B, C
 
 Refs #33.
@@ -1202,16 +1202,16 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 7: Cohesive event system example + end-to-end test
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/composition/EventSystem.java`
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java`
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/TemplateCompositionTest.java`
+- Create: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/composition/EventSystem.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/TemplateCompositionTest.java`
 
 - [ ] **Step 7.1: Create EventSystem.java — cohesive story**
 
 ```java
-package io.quarkiverse.permuplate.example.composition;
+package org.mvel.permuplate.example.composition;
 
-import io.quarkiverse.permuplate.*;
+import org.mvel.permuplate.*;
 
 /**
  * Cohesive example: a typed event system built from one root template.
@@ -1327,7 +1327,7 @@ Add to `InlineGenerationTest.java`:
         // Parse the EventSystem source file
         String eventSystemPath =
                 "/Users/mdproctor/claude/permuplate/permuplate-mvn-examples" +
-                "/src/main/permuplate/io/quarkiverse/permuplate/example/composition/EventSystem.java";
+                "/src/main/permuplate/org/mvel/permuplate/example/composition/EventSystem.java";
         com.github.javaparser.StaticJavaParser.getParserConfiguration()
                 .setLanguageLevel(com.github.javaparser.ParserConfiguration.LanguageLevel.JAVA_17);
         CompilationUnit cu = com.github.javaparser.StaticJavaParser.parse(
@@ -1395,9 +1395,9 @@ Replace the placeholder `testEventSystemCohesiveExample` with a real assertion p
     public void testEventSystemCohesiveExample() throws Exception {
         // Full end-to-end test is in InlineGenerationTest.testEventSystemAllCapabilities()
         // This test verifies the annotation files exist and are importable
-        assertThat(new io.quarkiverse.permuplate.PermuteSource() {
+        assertThat(new org.mvel.permuplate.PermuteSource() {
             public Class<? extends java.lang.annotation.Annotation> annotationType() {
-                return io.quarkiverse.permuplate.PermuteSource.class;
+                return org.mvel.permuplate.PermuteSource.class;
             }
             public String value() { return "Test${i}"; }
         }.value()).isEqualTo("Test${i}");
@@ -1424,9 +1424,9 @@ Expected: PASS.
 - [ ] **Step 7.6: Stage and commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/composition/EventSystem.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/TemplateCompositionTest.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/composition/EventSystem.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/TemplateCompositionTest.java
 git commit -m "feat(examples): event system cohesive example + end-to-end test
 
 Refs #33, #37.

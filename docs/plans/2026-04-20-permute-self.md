@@ -16,12 +16,12 @@
 
 | Action | Path | What changes |
 |---|---|---|
-| Create | `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteSelf.java` | New annotation |
-| Create | `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteSelfTransformer.java` | New transformer |
-| Modify | `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | Register after PermuteTypeParamTransformer |
-| Modify | `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` | Register in COID+enum branches; add to stripPermuteAnnotations |
-| Create | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteSelfTest.java` | Tests |
-| Modify | `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java` | Apply @PermuteSelf |
+| Create | `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteSelf.java` | New annotation |
+| Create | `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteSelfTransformer.java` | New transformer |
+| Modify | `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | Register after PermuteTypeParamTransformer |
+| Modify | `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` | Register in COID+enum branches; add to stripPermuteAnnotations |
+| Create | `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteSelfTest.java` | Tests |
+| Modify | `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java` | Apply @PermuteSelf |
 | Modify | `CLAUDE.md` | Document transformer ordering and PermuteSelf entry |
 
 ---
@@ -30,10 +30,10 @@
 
 - [ ] **Step 1: Create `PermuteSelf.java`**
 
-Create `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteSelf.java`:
+Create `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteSelf.java`:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -75,25 +75,25 @@ public @interface PermuteSelf {
 
 - [ ] **Step 1: Create `PermuteSelfTest.java`**
 
-Create `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteSelfTest.java`.
+Create `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteSelfTest.java`.
 
 Find the package declaration pattern used in existing tests:
 ```bash
-head -5 /Users/mdproctor/claude/permuplate/permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteCaseTest.java
+head -5 /Users/mdproctor/claude/permuplate/permuplate-tests/src/test/java/org/mvel/permuplate/PermuteCaseTest.java
 ```
 
 Write the test class:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.testing.compile.CompilationSubject.assertThat;
 import static com.google.testing.compile.Compiler.javac;
-import static io.quarkiverse.permuplate.TestHelper.sourceOf;
+import static org.mvel.permuplate.TestHelper.sourceOf;
 
 import com.google.testing.compile.Compilation;
 import com.google.testing.compile.JavaFileObjects;
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 import org.junit.jupiter.api.Test;
 
 public class PermuteSelfTest {
@@ -104,8 +104,8 @@ public class PermuteSelfTest {
         var source = JavaFileObjects.forSourceString("io.ex.Fluent2",
                 """
                         package io.ex;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteSelf;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteSelf;
                         @Permute(varName="i", from="2", to="3", className="Fluent${i}")
                         public class Fluent2 {
                             @PermuteSelf
@@ -128,7 +128,7 @@ public class PermuteSelfTest {
         var source = JavaFileObjects.forSourceString("io.ex.Builder2",
                 """
                         package io.ex;
-                        import io.quarkiverse.permuplate.*;
+                        import org.mvel.permuplate.*;
                         @Permute(varName="i", from="2", to="3", className="Builder${i}")
                         public class Builder2<T1,
                                 @PermuteTypeParam(varName="k", from="2", to="${i}", name="T${k}") T2> {
@@ -149,7 +149,7 @@ public class PermuteSelfTest {
         var source = JavaFileObjects.forSourceString("io.ex.Chain2",
                 """
                         package io.ex;
-                        import io.quarkiverse.permuplate.*;
+                        import org.mvel.permuplate.*;
                         @Permute(varName="i", from="2", to="2", className="Chain${i}")
                         public class Chain2 {
                             @PermuteSelf public Object step1() { return this; }
@@ -169,7 +169,7 @@ public class PermuteSelfTest {
         var source = JavaFileObjects.forSourceString("io.ex.NoSelf2",
                 """
                         package io.ex;
-                        import io.quarkiverse.permuplate.*;
+                        import org.mvel.permuplate.*;
                         @Permute(varName="i", from="2", to="2", className="NoSelf${i}")
                         public class NoSelf2 {
                             public String name() { return "hello"; }
@@ -197,10 +197,10 @@ Expected: compile failure — `PermuteSelf` does not exist yet.
 
 - [ ] **Step 1: Create `PermuteSelfTransformer.java`**
 
-Create `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteSelfTransformer.java`:
+Create `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteSelfTransformer.java`:
 
 ```java
-package io.quarkiverse.permuplate.core;
+package org.mvel.permuplate.core;
 
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.body.MethodDeclaration;
@@ -221,7 +221,7 @@ import java.util.stream.Collectors;
 public class PermuteSelfTransformer {
 
     private static final String SIMPLE = "PermuteSelf";
-    private static final String FQ = "io.quarkiverse.permuplate.PermuteSelf";
+    private static final String FQ = "org.mvel.permuplate.PermuteSelf";
 
     public static void transform(TypeDeclaration<?> classDecl, EvaluationContext ctx) {
         String className = classDecl.getNameAsString();
@@ -268,13 +268,13 @@ In `PermuteProcessor.java`, find the block that calls `PermuteTypeParamTransform
 
 ```java
 // @PermuteSelf — set return type to current generated class (with type params)
-io.quarkiverse.permuplate.core.PermuteSelfTransformer.transform(classDecl, ctx);
+org.mvel.permuplate.core.PermuteSelfTransformer.transform(classDecl, ctx);
 ```
 
 To find the exact location:
 ```bash
 grep -n "PermuteTypeParamTransformer" \
-    /Users/mdproctor/claude/permuplate/permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java
+    /Users/mdproctor/claude/permuplate/permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java
 ```
 
 - [ ] **Step 3: Register in `InlineGenerator.java` (COID branch)**
@@ -286,18 +286,18 @@ In `InlineGenerator.java`, find the COID branch that calls `PermuteTypeParamTran
 PermuteSelfTransformer.transform(generated, ctx);
 ```
 
-Add import: `import io.quarkiverse.permuplate.core.PermuteSelfTransformer;`
+Add import: `import org.mvel.permuplate.core.PermuteSelfTransformer;`
 
 To find the exact location:
 ```bash
 grep -n "PermuteTypeParamTransformer\|PermuteSelf\|stripPermuteAnnotations" \
-    /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
+    /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
     | head -20
 ```
 
 - [ ] **Step 4: Add to `stripPermuteAnnotations` in `InlineGenerator.java`**
 
-Find the `stripPermuteAnnotations` method (or equivalent set of annotation names to strip). Add `"PermuteSelf"` and `"io.quarkiverse.permuplate.PermuteSelf"` to the list.
+Find the `stripPermuteAnnotations` method (or equivalent set of annotation names to strip). Add `"PermuteSelf"` and `"org.mvel.permuplate.PermuteSelf"` to the list.
 
 - [ ] **Step 5: Build processor + plugin**
 
@@ -331,7 +331,7 @@ Expected: all tests pass.
 
 ```bash
 grep -n "@PermuteReturn\|return this\|filter\|index\|\.var\b" \
-    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java \
+    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java \
     | head -40
 ```
 
@@ -385,12 +385,12 @@ Add `@PermuteSelf` to the annotations table. Add entry to the key decisions tabl
 
 ```bash
 git add \
-    permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteSelf.java \
-    permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteSelfTransformer.java \
-    permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-    permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteSelfTest.java \
-    permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java \
+    permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteSelf.java \
+    permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteSelfTransformer.java \
+    permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+    permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/PermuteSelfTest.java \
+    permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java \
     CLAUDE.md
 git commit -m "feat: add @PermuteSelf annotation for self-return methods; apply to JoinBuilder (closes #80)"
 ```

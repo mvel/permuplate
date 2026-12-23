@@ -15,11 +15,11 @@
 | Action | Path | Responsibility |
 |---|---|---|
 | Create | `permuplate-test-support/pom.xml` | Module build config |
-| Create | `permuplate-test-support/src/main/java/io/quarkiverse/permuplate/testing/PermuplateAssertions.java` | Entry point: `assertGenerated(Compilation, String)` |
-| Create | `permuplate-test-support/src/main/java/io/quarkiverse/permuplate/testing/GeneratedClassAssert.java` | Fluent assertion type |
+| Create | `permuplate-test-support/src/main/java/org/mvel/permuplate/testing/PermuplateAssertions.java` | Entry point: `assertGenerated(Compilation, String)` |
+| Create | `permuplate-test-support/src/main/java/org/mvel/permuplate/testing/GeneratedClassAssert.java` | Fluent assertion type |
 | Modify | `pom.xml` | Add `permuplate-test-support` to `<modules>` |
 | Modify | `permuplate-tests/pom.xml` | Add dependency on `permuplate-test-support` |
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteCaseTest.java` | Migrate one test as a usage example |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteCaseTest.java` | Migrate one test as a usage example |
 
 ---
 
@@ -39,12 +39,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.quarkiverse.permuplate</groupId>
-        <artifactId>quarkus-permuplate-parent</artifactId>
+        <groupId>org.mvel.permuplate</groupId>
+        <artifactId>permuplate-parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>quarkus-permuplate-test-support</artifactId>
+    <artifactId>permuplate-test-support</artifactId>
 
     <dependencies>
         <dependency>
@@ -78,7 +78,7 @@ Expected: BUILD SUCCESS
 ### Task 2: Implement `GeneratedClassAssert`
 
 **Files:**
-- Create: `permuplate-test-support/src/main/java/io/quarkiverse/permuplate/testing/GeneratedClassAssert.java`
+- Create: `permuplate-test-support/src/main/java/org/mvel/permuplate/testing/GeneratedClassAssert.java`
 
 - [ ] **Step 1: Write the failing test for the assertion type (inline in `PermulateAssertionsTest`)**
 
@@ -87,7 +87,7 @@ Skip — the assertion type is itself a test utility. Validate via integration i
 - [ ] **Step 2: Implement `GeneratedClassAssert`**
 
 ```java
-package io.quarkiverse.permuplate.testing;
+package org.mvel.permuplate.testing;
 
 import static com.google.common.truth.Truth.assertWithMessage;
 
@@ -188,12 +188,12 @@ public final class GeneratedClassAssert {
 ### Task 3: Implement `PermuplateAssertions`
 
 **Files:**
-- Create: `permuplate-test-support/src/main/java/io/quarkiverse/permuplate/testing/PermuplateAssertions.java`
+- Create: `permuplate-test-support/src/main/java/org/mvel/permuplate/testing/PermuplateAssertions.java`
 
 - [ ] **Step 1: Implement the entry point**
 
 ```java
-package io.quarkiverse.permuplate.testing;
+package org.mvel.permuplate.testing;
 
 import java.io.IOException;
 
@@ -259,16 +259,16 @@ Expected: BUILD SUCCESS
 
 **Files:**
 - Modify: `permuplate-tests/pom.xml`
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteCaseTest.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteCaseTest.java`
 
 - [ ] **Step 1: Add dependency in permuplate-tests/pom.xml**
 
-Add after the existing `quarkus-permuplate-processor` dependency:
+Add after the existing `permuplate-processor` dependency:
 
 ```xml
 <dependency>
-    <groupId>io.quarkiverse.permuplate</groupId>
-    <artifactId>quarkus-permuplate-test-support</artifactId>
+    <groupId>org.mvel.permuplate</groupId>
+    <artifactId>permuplate-test-support</artifactId>
     <version>${project.version}</version>
     <scope>test</scope>
 </dependency>
@@ -278,7 +278,7 @@ Add after the existing `quarkus-permuplate-processor` dependency:
 
 At the top of `PermuteCaseTest.java`, add:
 ```java
-import static io.quarkiverse.permuplate.testing.PermuplateAssertions.assertGenerated;
+import static org.mvel.permuplate.testing.PermuplateAssertions.assertGenerated;
 ```
 
 Replace the `src2`/`src3` assertion blocks in `testSwitchCasesAccumulatePerArity` with:
@@ -320,7 +320,7 @@ Expected: `Tests run: N, Failures: 0, Errors: 0`
 
 ```bash
 git add permuplate-test-support/ pom.xml permuplate-tests/pom.xml \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteCaseTest.java
+    permuplate-tests/src/test/java/org/mvel/permuplate/PermuteCaseTest.java
 git commit -m "feat: add permuplate-test-support module with fluent GeneratedClassAssert API"
 ```
 

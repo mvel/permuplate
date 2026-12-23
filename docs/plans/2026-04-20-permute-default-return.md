@@ -16,10 +16,10 @@
 
 | Action | Path | What changes |
 |---|---|---|
-| Create | `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteDefaultReturn.java` | New annotation |
-| Modify | `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | `applyDefaultPermuteReturn()` helper; call after explicit loop |
-| Modify | `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` | `applyDefaultPermuteReturn()` helper; register; add to stripPermuteAnnotations |
-| Create | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteDefaultReturnTest.java` | Tests |
+| Create | `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteDefaultReturn.java` | New annotation |
+| Modify | `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | `applyDefaultPermuteReturn()` helper; call after explicit loop |
+| Modify | `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` | `applyDefaultPermuteReturn()` helper; register; add to stripPermuteAnnotations |
+| Create | `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteDefaultReturnTest.java` | Tests |
 
 ---
 
@@ -27,10 +27,10 @@
 
 - [ ] **Step 1: Create `PermuteDefaultReturn.java`**
 
-Create `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteDefaultReturn.java`:
+Create `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteDefaultReturn.java`:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -101,21 +101,21 @@ Expected: BUILD SUCCESS.
 
 Find the pattern from an existing test file:
 ```bash
-head -10 /Users/mdproctor/claude/permuplate/permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteReturnTest.java
+head -10 /Users/mdproctor/claude/permuplate/permuplate-tests/src/test/java/org/mvel/permuplate/PermuteReturnTest.java
 ```
 
-Create `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteDefaultReturnTest.java`:
+Create `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteDefaultReturnTest.java`:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.testing.compile.CompilationSubject.assertThat;
 import static com.google.testing.compile.Compiler.javac;
-import static io.quarkiverse.permuplate.TestHelper.sourceOf;
+import static org.mvel.permuplate.TestHelper.sourceOf;
 
 import com.google.testing.compile.Compilation;
 import com.google.testing.compile.JavaFileObjects;
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 import org.junit.jupiter.api.Test;
 
 public class PermuteDefaultReturnTest {
@@ -127,7 +127,7 @@ public class PermuteDefaultReturnTest {
         var source = JavaFileObjects.forSourceString("io.ex.R2",
                 """
                         package io.ex;
-                        import io.quarkiverse.permuplate.*;
+                        import org.mvel.permuplate.*;
                         @Permute(varName="i", from="2", to="3", className="R${i}")
                         @PermuteDefaultReturn(className="R${i}", typeArgs="")
                         public class R2 {
@@ -155,7 +155,7 @@ public class PermuteDefaultReturnTest {
         var source = JavaFileObjects.forSourceString("io.ex.F2",
                 """
                         package io.ex;
-                        import io.quarkiverse.permuplate.*;
+                        import org.mvel.permuplate.*;
                         @Permute(varName="i", from="2", to="2", className="F${i}")
                         @PermuteDefaultReturn(className="F${i}", typeArgs="")
                         public class F2 {
@@ -175,7 +175,7 @@ public class PermuteDefaultReturnTest {
         var source = JavaFileObjects.forSourceString("io.ex.G2",
                 """
                         package io.ex;
-                        import io.quarkiverse.permuplate.*;
+                        import org.mvel.permuplate.*;
                         @Permute(varName="i", from="2", to="2", className="G${i}")
                         @PermuteDefaultReturn(className="G${i}", typeArgs="")
                         public class G2 {
@@ -198,7 +198,7 @@ public class PermuteDefaultReturnTest {
         var source = JavaFileObjects.forSourceString("io.ex.H2",
                 """
                         package io.ex;
-                        import io.quarkiverse.permuplate.*;
+                        import org.mvel.permuplate.*;
                         @Permute(varName="i", from="2", to="2", className="H${i}")
                         @PermuteDefaultReturn(className="java.util.List", typeArgs="\"String\"")
                         public class H2 {
@@ -229,7 +229,7 @@ Expected: compile failure — `PermuteDefaultReturn` does not exist or tests fai
 
 ```bash
 grep -n "applyPermuteReturn\|PermuteReturn\|generatedSet\|getAnnAttr\|shouldGenerate" \
-    /Users/mdproctor/claude/permuplate/permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
+    /Users/mdproctor/claude/permuplate/permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
     | head -30
 ```
 
@@ -253,7 +253,7 @@ private void applyDefaultPermuteReturn(ClassOrInterfaceDeclaration classDecl,
             classDecl.getAnnotations().stream()
                     .filter(a -> a.getNameAsString().equals("PermuteDefaultReturn")
                               || a.getNameAsString().equals(
-                                      "io.quarkiverse.permuplate.PermuteDefaultReturn"))
+                                      "org.mvel.permuplate.PermuteDefaultReturn"))
                     .filter(a -> a instanceof com.github.javaparser.ast.expr.NormalAnnotationExpr)
                     .map(a -> (com.github.javaparser.ast.expr.NormalAnnotationExpr) a)
                     .findFirst();
@@ -277,7 +277,7 @@ private void applyDefaultPermuteReturn(ClassOrInterfaceDeclaration classDecl,
             .filter(m -> m.getAnnotations().stream().noneMatch(
                     a -> a.getNameAsString().equals("PermuteReturn")
                       || a.getNameAsString().equals(
-                              "io.quarkiverse.permuplate.PermuteReturn")))
+                              "org.mvel.permuplate.PermuteReturn")))
             .forEach(m -> {
                 if (!shouldGenerate) {
                     m.remove();
@@ -294,7 +294,7 @@ private void applyDefaultPermuteReturn(ClassOrInterfaceDeclaration classDecl,
     // Strip the class-level annotation from generated output
     classDecl.getAnnotations().removeIf(a ->
             a.getNameAsString().equals("PermuteDefaultReturn")
-         || a.getNameAsString().equals("io.quarkiverse.permuplate.PermuteDefaultReturn"));
+         || a.getNameAsString().equals("org.mvel.permuplate.PermuteDefaultReturn"));
 }
 ```
 
@@ -315,7 +315,7 @@ applyDefaultPermuteReturn(classDecl, ctx, generatedSet, element);
 
 ```bash
 grep -n "applyPermuteReturn\|PermuteReturn\|allGeneratedNames\|shouldGenerate" \
-    /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
+    /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
     | head -20
 ```
 
@@ -334,7 +334,7 @@ private static void applyDefaultPermuteReturn(TypeDeclaration<?> classDecl,
     classDecl.getAnnotations().stream()
             .filter(a -> a.getNameAsString().equals("PermuteDefaultReturn")
                       || a.getNameAsString().equals(
-                              "io.quarkiverse.permuplate.PermuteDefaultReturn"))
+                              "org.mvel.permuplate.PermuteDefaultReturn"))
             .filter(a -> a instanceof com.github.javaparser.ast.expr.NormalAnnotationExpr)
             .map(a -> (com.github.javaparser.ast.expr.NormalAnnotationExpr) a)
             .findFirst()
@@ -357,7 +357,7 @@ private static void applyDefaultPermuteReturn(TypeDeclaration<?> classDecl,
                         .filter(m -> m.getAnnotations().stream().noneMatch(
                                 a -> a.getNameAsString().equals("PermuteReturn")
                                   || a.getNameAsString().equals(
-                                          "io.quarkiverse.permuplate.PermuteReturn")))
+                                          "org.mvel.permuplate.PermuteReturn")))
                         .forEach(m -> {
                             if (!shouldGenerate) { m.remove(); return; }
                             String typeArgs = (typeArgsExpr == null || typeArgsExpr.isEmpty()) ? ""
@@ -372,7 +372,7 @@ private static void applyDefaultPermuteReturn(TypeDeclaration<?> classDecl,
                 classDecl.getAnnotations().removeIf(a ->
                         a.getNameAsString().equals("PermuteDefaultReturn")
                      || a.getNameAsString().equals(
-                             "io.quarkiverse.permuplate.PermuteDefaultReturn"));
+                             "org.mvel.permuplate.PermuteDefaultReturn"));
             });
 }
 ```
@@ -380,7 +380,7 @@ private static void applyDefaultPermuteReturn(TypeDeclaration<?> classDecl,
 Note: The helper `getAnnAttrInline` may need to be added or use the existing `getAnnAttr` name — read InlineGenerator to confirm the correct helper name:
 ```bash
 grep -n "getAnnAttr\|private static String get" \
-    /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
+    /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
     | head -10
 ```
 
@@ -395,7 +395,7 @@ applyDefaultPermuteReturn(generated, ctx, allGeneratedNames);
 
 - [ ] **Step 4: Add to `stripPermuteAnnotations`**
 
-Add `"PermuteDefaultReturn"` and `"io.quarkiverse.permuplate.PermuteDefaultReturn"` to the annotation strip list. (The transformer already strips it, but the strip list is a safety net for template-level stripping.)
+Add `"PermuteDefaultReturn"` and `"org.mvel.permuplate.PermuteDefaultReturn"` to the annotation strip list. (The transformer already strips it, but the strip list is a safety net for template-level stripping.)
 
 ---
 
@@ -441,9 +441,9 @@ Expected: BUILD SUCCESS.
 
 ```bash
 git add \
-    permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteDefaultReturn.java \
-    permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-    permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteDefaultReturnTest.java
+    permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteDefaultReturn.java \
+    permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+    permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/PermuteDefaultReturnTest.java
 git commit -m "feat: @PermuteDefaultReturn class-level default return type annotation (closes #82)"
 ```

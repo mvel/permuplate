@@ -34,7 +34,7 @@ A method is eligible for alpha growing-tip inference when ALL of these hold:
 
 ### Task 1: Write failing tests
 
-File: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/AlphaGrowingTipInferenceTest.java`
+File: `permuplate-tests/src/test/java/org/mvel/permuplate/AlphaGrowingTipInferenceTest.java`
 
 ```java
 @Test
@@ -44,7 +44,7 @@ public void testAlphaGrowingTipInferenceFillsTypeArgs() {
     var source = JavaFileObjects.forSourceString("io.ex.Step1",
         """
         package io.ex;
-        import io.quarkiverse.permuplate.*;
+        import org.mvel.permuplate.*;
         @Permute(varName="i", from="2", to="3", className="Step${i}")
         public class Step1<END, @PermuteTypeParam(varName="k", from="1", to="${i-1}", name="${alpha(k)}") A> {
             // @PermuteReturn with NO typeArgs — should be inferred
@@ -71,7 +71,7 @@ public void testExplicitTypeArgsNotOverriddenByInference() {
     var source = JavaFileObjects.forSourceString("io.ex.Explicit1",
         """
         package io.ex;
-        import io.quarkiverse.permuplate.*;
+        import org.mvel.permuplate.*;
         @Permute(varName="i", from="2", to="2", className="Explicit${i}")
         public class Explicit1<END, @PermuteTypeParam(varName="k", from="1", to="${i-1}", name="${alpha(k)}") A> {
             @PermuteTypeParam(varName="m", from="${i}", to="${i}", name="${alpha(m)}")
@@ -92,7 +92,7 @@ public void testBoundaryOmissionStillWorksWithInference() {
     var source = JavaFileObjects.forSourceString("io.ex.Bound1",
         """
         package io.ex;
-        import io.quarkiverse.permuplate.*;
+        import org.mvel.permuplate.*;
         @Permute(varName="i", from="2", to="3", className="Bound${i}")
         public class Bound1<END, @PermuteTypeParam(varName="k", from="1", to="${i-1}", name="${alpha(k)}") A> {
             @PermuteTypeParam(varName="m", from="${i}", to="${i}", name="${alpha(m)}")
@@ -111,7 +111,7 @@ public void testBoundaryOmissionStillWorksWithInference() {
 
 ### Task 2: Implement in InlineGenerator
 
-File: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+File: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 
 In `applyPermuteReturn(ClassOrInterfaceDeclaration classDecl, EvaluationContext ctx, Set<String> allGeneratedNames)`, after reading the annotation's `typeArgs` attribute, if `typeArgs` is empty, check for alpha growing-tip inference:
 
@@ -135,7 +135,7 @@ private static String inferAlphaTypeArgs(MethodDeclaration method,
     // Find a @PermuteTypeParam on the method with from==to and name containing "alpha"
     for (AnnotationExpr ann : method.getAnnotations()) {
         if (!ann.getNameAsString().equals("PermuteTypeParam")
-            && !ann.getNameAsString().equals("io.quarkiverse.permuplate.PermuteTypeParam"))
+            && !ann.getNameAsString().equals("org.mvel.permuplate.PermuteTypeParam"))
             continue;
         if (!(ann instanceof NormalAnnotationExpr normal)) continue;
         String fromStr = null, toStr = null, nameTemplate = null;
@@ -180,13 +180,13 @@ private static String getVarNameFromTypeParamAnn(NormalAnnotationExpr ann) {
 
 ### Task 3: Implement in PermuteProcessor (APT path)
 
-File: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+File: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 Same logic in `applyPermuteReturn()`. The `classDecl` is the generated class TypeDeclaration. Mirror the `inferAlphaTypeArgs` and `getVarNameFromTypeParamAnn` helpers in `PermuteProcessor` (or extract to a shared utility in `permuplate-core` if both callers are in scope).
 
 ### Task 4: Apply to JoinBuilder — remove typeArgs from join()
 
-File: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java`
+File: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java`
 
 Change `join()` from:
 ```java

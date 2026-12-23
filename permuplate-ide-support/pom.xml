@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.quarkiverse.permuplate</groupId>
-        <artifactId>quarkus-permuplate-parent</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <groupId>org.mvel.permuplate</groupId>
+        <artifactId>permuplate-parent</artifactId>
+        <version>1.0.0-alpha1</version>
     </parent>
 
-    <artifactId>quarkus-permuplate-ide-support</artifactId>
+    <artifactId>permuplate-ide-support</artifactId>
     <name>Permuplate :: IDE Support</name>
     <description>
         Pure-Java algorithm library for annotation string matching, rename computation,

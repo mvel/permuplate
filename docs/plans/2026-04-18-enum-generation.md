@@ -38,11 +38,11 @@ The `args` attribute is optional. Without it, generated constants have no constr
 
 | Action | Path | Responsibility |
 |---|---|---|
-| Create | `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteEnumConst.java` | New annotation |
-| Create | `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteEnumConstTransformer.java` | Expand sentinel constant into constant list |
-| Modify | `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | Handle `enum` `TypeElement.getKind()` + register transformer |
-| Modify | `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` | Handle `EnumDeclaration` template + register transformer |
-| Create | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/EnumGenerationTest.java` | Tests |
+| Create | `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteEnumConst.java` | New annotation |
+| Create | `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteEnumConstTransformer.java` | Expand sentinel constant into constant list |
+| Modify | `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | Handle `enum` `TypeElement.getKind()` + register transformer |
+| Modify | `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` | Handle `EnumDeclaration` template + register transformer |
+| Create | `permuplate-tests/src/test/java/org/mvel/permuplate/EnumGenerationTest.java` | Tests |
 | Create | `permuplate-apt-examples/…/PriorityEnum2.java` | APT example |
 
 ---
@@ -50,12 +50,12 @@ The `args` attribute is optional. Without it, generated constants have no constr
 ### Task 1: Define `@PermuteEnumConst`
 
 **Files:**
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteEnumConst.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteEnumConst.java`
 
 - [ ] **Step 1: Write the annotation**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -107,16 +107,16 @@ Expected: BUILD SUCCESS
 ### Task 2: Write the failing tests
 
 **Files:**
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/EnumGenerationTest.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/EnumGenerationTest.java`
 
 - [ ] **Step 1: Create the test file**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
-import static io.quarkiverse.permuplate.ProcessorTestSupport.sourceOf;
+import static org.mvel.permuplate.ProcessorTestSupport.sourceOf;
 
 import org.junit.Test;
 
@@ -124,7 +124,7 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 public class EnumGenerationTest {
 
@@ -135,7 +135,7 @@ public class EnumGenerationTest {
                 "io.permuplate.example.Color1",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
+                        import org.mvel.permuplate.Permute;
                         @Permute(varName="i", from="2", to="3", className="Color${i}")
                         public enum Color1 {
                             RED, GREEN, BLUE;
@@ -167,8 +167,8 @@ public class EnumGenerationTest {
                 "io.permuplate.example.Priority1",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteEnumConst;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteEnumConst;
                         @Permute(varName="i", from="2", to="3", className="Priority${i}")
                         public enum Priority1 {
                             LOW,
@@ -208,8 +208,8 @@ public class EnumGenerationTest {
                 "io.permuplate.example.Status1",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteEnumConst;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteEnumConst;
                         @Permute(varName="i", from="2", to="2", className="Status${i}")
                         public enum Status1 {
                             FIRST(1),
@@ -246,12 +246,12 @@ Expected: compilation fails or generated source not found for `Color2` etc.
 ### Task 3: Implement `PermuteEnumConstTransformer`
 
 **Files:**
-- Create: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteEnumConstTransformer.java`
+- Create: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteEnumConstTransformer.java`
 
 - [ ] **Step 1: Create the transformer**
 
 ```java
-package io.quarkiverse.permuplate.core;
+package org.mvel.permuplate.core;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -276,7 +276,7 @@ import com.github.javaparser.ast.expr.NormalAnnotationExpr;
 public class PermuteEnumConstTransformer {
 
     private static final String SIMPLE = "PermuteEnumConst";
-    private static final String FQ     = "io.quarkiverse.permuplate.PermuteEnumConst";
+    private static final String FQ     = "org.mvel.permuplate.PermuteEnumConst";
 
     public static void transform(TypeDeclaration<?> classDecl, EvaluationContext ctx) {
         if (!(classDecl instanceof EnumDeclaration enumDecl))
@@ -371,7 +371,7 @@ Expected: BUILD SUCCESS
 ### Task 4: Add `enum` support to `PermuteProcessor` (APT)
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 The processor processes elements returned by `roundEnv.getElementsAnnotatedWith(Permute.class)`. Currently it checks the element kind to select `classDecl` vs `recordDecl`. Add `ENUM` handling.
 
@@ -379,7 +379,7 @@ The processor processes elements returned by `roundEnv.getElementsAnnotatedWith(
 
 ```bash
 grep -n "getKind\|ElementKind\|CLASS\|RECORD\|INTERFACE\|TypeElement" \
-    permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
+    permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
     | head -20
 ```
 
@@ -401,7 +401,7 @@ The exact code pattern should mirror the `RecordDeclaration` branch. Replace `Re
 In the transform step (after `PermuteCaseTransformer.transform(...)` is called), add:
 
 ```java
-io.quarkiverse.permuplate.core.PermuteEnumConstTransformer.transform(classDecl, ctx);
+org.mvel.permuplate.core.PermuteEnumConstTransformer.transform(classDecl, ctx);
 ```
 
 (The `classDecl` variable at this point is `TypeDeclaration<?>`, so the transformer's instanceof check for `EnumDeclaration` handles the dispatch cleanly.)
@@ -435,10 +435,10 @@ Expected: all tests pass.
 
 ```bash
 git add \
-    permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteEnumConst.java \
-    permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteEnumConstTransformer.java \
-    permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/EnumGenerationTest.java
+    permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteEnumConst.java \
+    permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteEnumConstTransformer.java \
+    permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/EnumGenerationTest.java
 git commit -m "feat: add enum template support and @PermuteEnumConst for constant expansion"
 ```
 
@@ -447,13 +447,13 @@ git commit -m "feat: add enum template support and @PermuteEnumConst for constan
 ### Task 5: Add `enum` support to `InlineGenerator` (Maven plugin)
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 
 - [ ] **Step 1: Find where the template `TypeDeclaration` is processed**
 
 ```bash
 grep -n "EnumDeclaration\|ClassOrInterfaceDeclaration\|RecordDeclaration\|instanceof\|getKind" \
-    permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
+    permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
     | head -20
 ```
 
@@ -470,7 +470,7 @@ Also ensure `InlineGenerator` does not skip `EnumDeclaration` templates — chec
 - [ ] **Step 3: Add the import**
 
 ```java
-import io.quarkiverse.permuplate.core.PermuteEnumConstTransformer;
+import org.mvel.permuplate.core.PermuteEnumConstTransformer;
 ```
 
 - [ ] **Step 4: Full build**
@@ -484,7 +484,7 @@ Expected: BUILD SUCCESS
 - [ ] **Step 5: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
 git commit -m "feat: register PermuteEnumConstTransformer in Maven plugin inline generation pipeline"
 ```
 
@@ -493,15 +493,15 @@ git commit -m "feat: register PermuteEnumConstTransformer in Maven plugin inline
 ### Task 6: Add a working APT example
 
 **Files:**
-- Create: `permuplate-apt-examples/src/main/java/io/quarkiverse/permuplate/example/PriorityEnum1.java`
+- Create: `permuplate-apt-examples/src/main/java/org/mvel/permuplate/example/PriorityEnum1.java`
 
 - [ ] **Step 1: Create the example**
 
 ```java
-package io.quarkiverse.permuplate.example;
+package org.mvel.permuplate.example;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteEnumConst;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteEnumConst;
 
 /**
  * Template: generates PriorityEnum2 and PriorityEnum3.
@@ -529,7 +529,7 @@ Expected: BUILD SUCCESS (the example compiles and generates `PriorityEnum2`, `Pr
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-apt-examples/src/main/java/io/quarkiverse/permuplate/example/PriorityEnum1.java
+git add permuplate-apt-examples/src/main/java/org/mvel/permuplate/example/PriorityEnum1.java
 git commit -m "example: PriorityEnum1 demonstrating enum template with @PermuteEnumConst"
 ```
 

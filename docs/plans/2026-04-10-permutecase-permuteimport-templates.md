@@ -14,15 +14,15 @@
 
 | File | Action | Responsibility |
 |---|---|---|
-| `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteCase.java` | **Create** | `@PermuteCase` annotation |
-| `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteImport.java` | **Create** | `@PermuteImport` annotation |
-| `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteImports.java` | **Create** | Repeatable container for `@PermuteImport` |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteCaseTransformer.java` | **Create** | Switch case accumulation logic |
-| `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | **Modify** | Add step 5e (@PermuteCase) and @PermuteImport to CU construction |
-| `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` | **Modify** | Add @PermuteCase and @PermuteImport to inline pipeline |
-| `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/AnnotationReader.java` | **Modify** | Add `readPermuteCase()` helper |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteCaseTest.java` | **Create** | TDD tests for @PermuteCase |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteImportTest.java` | **Create** | TDD tests for @PermuteImport |
+| `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteCase.java` | **Create** | `@PermuteCase` annotation |
+| `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteImport.java` | **Create** | `@PermuteImport` annotation |
+| `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteImports.java` | **Create** | Repeatable container for `@PermuteImport` |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteCaseTransformer.java` | **Create** | Switch case accumulation logic |
+| `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | **Modify** | Add step 5e (@PermuteCase) and @PermuteImport to CU construction |
+| `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` | **Modify** | Add @PermuteCase and @PermuteImport to inline pipeline |
+| `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/AnnotationReader.java` | **Modify** | Add `readPermuteCase()` helper |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteCaseTest.java` | **Create** | TDD tests for @PermuteCase |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteImportTest.java` | **Create** | TDD tests for @PermuteImport |
 | `droolsvol2/src/main/permuplate/org/drools/core/RuleExtendsPoint.java` | **Create** | Inline template replacing hand-written inner classes |
 | `droolsvol2/src/main/java/org/drools/core/RuleExtendsPoint.java` | **Modify** | Remove hand-written RuleExtendsPoint2..6 inner classes |
 | `droolsvol2/src/main/permuplate/org/drools/core/RuleOOPathBuilder.java` | **Create** | Inline template replacing hand-written Path2..6 |
@@ -35,14 +35,14 @@
 ## Task 1: @PermuteCase and @PermuteImport annotations
 
 **Files:**
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteCase.java`
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteImport.java`
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteImports.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteCase.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteImport.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteImports.java`
 
 - [ ] **Step 1: Create @PermuteCase**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -114,7 +114,7 @@ public @interface PermuteCase {
 - [ ] **Step 2: Create @PermuteImport**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Repeatable;
@@ -156,7 +156,7 @@ public @interface PermuteImport {
 - [ ] **Step 3: Create @PermuteImports container**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -182,9 +182,9 @@ Expected: BUILD SUCCESS
 - [ ] **Step 5: Commit**
 
 ```bash
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteCase.java
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteImport.java
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteImports.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteCase.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteImport.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteImports.java
 git commit -m "feat(annotations): add @PermuteCase and @PermuteImport annotations"
 ```
 
@@ -193,19 +193,19 @@ git commit -m "feat(annotations): add @PermuteCase and @PermuteImport annotation
 ## Task 2: PermuteCaseTransformer — core logic (TDD)
 
 **Files:**
-- Create: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteCaseTransformer.java`
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteCaseTest.java`
+- Create: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteCaseTransformer.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteCaseTest.java`
 
 - [ ] **Step 1: Write failing test**
 
 Create `PermuteCaseTest.java`:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
-import static io.quarkiverse.permuplate.ProcessorTestSupport.sourceOf;
+import static org.mvel.permuplate.ProcessorTestSupport.sourceOf;
 
 import org.junit.Test;
 
@@ -213,7 +213,7 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 /**
  * Tests for @PermuteCase — switch case accumulation without super() delegation.
@@ -228,10 +228,10 @@ public class PermuteCaseTest {
                 "io.permuplate.example.Tuple1",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteTypeParam;
-                        import io.quarkiverse.permuplate.PermuteCase;
-                        import io.quarkiverse.permuplate.PermuteDeclr;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteTypeParam;
+                        import org.mvel.permuplate.PermuteCase;
+                        import org.mvel.permuplate.PermuteDeclr;
                         @Permute(varName="i", from="2", to="3", className="Tuple${i}")
                         public class Tuple1<@PermuteTypeParam(varName="j", from="2", to="${i}", name="${alpha(j)}") A> {
                             protected A a;
@@ -277,8 +277,8 @@ public class PermuteCaseTest {
                 "io.permuplate.example.Single1",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteCase;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteCase;
                         @Permute(varName="i", from="2", to="2", className="Single${i}")
                         public class Single1 {
                             @PermuteCase(varName="k", from="1", to="${i-1}", index="${k}", body="return k;")
@@ -311,10 +311,10 @@ Expected: FAIL — @PermuteCase annotation not processed.
 
 - [ ] **Step 3: Create PermuteCaseTransformer**
 
-Create `/Users/mdproctor/claude/permuplate/permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteCaseTransformer.java`:
+Create `/Users/mdproctor/claude/permuplate/permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteCaseTransformer.java`:
 
 ```java
-package io.quarkiverse.permuplate.core;
+package org.mvel.permuplate.core;
 
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.NodeList;
@@ -343,7 +343,7 @@ import java.util.Optional;
 public class PermuteCaseTransformer {
 
     private static final String ANNOTATION_SIMPLE = "PermuteCase";
-    private static final String ANNOTATION_FQ = "io.quarkiverse.permuplate.PermuteCase";
+    private static final String ANNOTATION_FQ = "org.mvel.permuplate.PermuteCase";
 
     public static void transform(ClassOrInterfaceDeclaration classDecl, EvaluationContext ctx) {
         classDecl.findAll(MethodDeclaration.class).forEach(method -> {
@@ -451,18 +451,18 @@ In `PermuteProcessor.generatePermutation()`, after step 5d (implicit inference),
 
 ```java
         // 5e. @PermuteCase — expand switch statement cases per permutation
-        io.quarkiverse.permuplate.core.PermuteCaseTransformer.transform(classDecl, ctx);
+        org.mvel.permuplate.core.PermuteCaseTransformer.transform(classDecl, ctx);
 ```
 
 Also add `PermuteCase` and `PermuteCases` to the Permuplate annotation strip list in the import-removal loop:
 ```java
         templateCu.getImports().forEach(imp -> {
-            if (!imp.getNameAsString().startsWith("io.quarkiverse.permuplate")) {
+            if (!imp.getNameAsString().startsWith("org.mvel.permuplate")) {
                 generatedCu.addImport(imp.clone());
             }
         });
 ```
-(Already strips all `io.quarkiverse.permuplate` imports — no change needed here.)
+(Already strips all `org.mvel.permuplate` imports — no change needed here.)
 
 - [ ] **Step 5: Run tests**
 
@@ -482,9 +482,9 @@ Expected: BUILD SUCCESS
 - [ ] **Step 7: Commit**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteCaseTransformer.java
-git add permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteCaseTest.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteCaseTransformer.java
+git add permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteCaseTest.java
 git commit -m "feat(core): @PermuteCase transformer — accumulates switch cases per permutation"
 ```
 
@@ -493,8 +493,8 @@ git commit -m "feat(core): @PermuteCase transformer — accumulates switch cases
 ## Task 3: @PermuteCase in InlineGenerator (Maven plugin)
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` (stripPermuteAnnotations)
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` (stripPermuteAnnotations)
 
 - [ ] **Step 1: Call PermuteCaseTransformer in InlineGenerator**
 
@@ -502,12 +502,12 @@ In `InlineGenerator.generate()`, after the existing transformer calls (around th
 
 ```java
             // @PermuteCase — expand switch cases per permutation
-            io.quarkiverse.permuplate.core.PermuteCaseTransformer.transform(generated, ctx);
+            org.mvel.permuplate.core.PermuteCaseTransformer.transform(generated, ctx);
 ```
 
 - [ ] **Step 2: Add PermuteCase to stripPermuteAnnotations**
 
-In `stripPermuteAnnotations()`, the `PERMUPLATE_ANNOTATIONS` set should already include all annotations. Verify `"PermuteCase"` and `"io.quarkiverse.permuplate.PermuteCase"` are in the set (they are if the set is constructed from a comprehensive list). If not, add them.
+In `stripPermuteAnnotations()`, the `PERMUPLATE_ANNOTATIONS` set should already include all annotations. Verify `"PermuteCase"` and `"org.mvel.permuplate.PermuteCase"` are in the set (they are if the set is constructed from a comprehensive list). If not, add them.
 
 - [ ] **Step 3: Build and test**
 
@@ -519,7 +519,7 @@ Expected: BUILD SUCCESS
 - [ ] **Step 4: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
 git commit -m "feat(plugin): wire @PermuteCase transformer into InlineGenerator"
 ```
 
@@ -528,18 +528,18 @@ git commit -m "feat(plugin): wire @PermuteCase transformer into InlineGenerator"
 ## Task 4: @PermuteImport — APT + Maven plugin (TDD)
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteImportTest.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteImportTest.java`
 
 - [ ] **Step 1: Write failing test**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
-import static io.quarkiverse.permuplate.ProcessorTestSupport.sourceOf;
+import static org.mvel.permuplate.ProcessorTestSupport.sourceOf;
 
 import org.junit.Test;
 
@@ -547,7 +547,7 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 public class PermuteImportTest {
 
@@ -557,8 +557,8 @@ public class PermuteImportTest {
                 "io.permuplate.example.Gen2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteImport;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteImport;
                         @Permute(varName="i", from="3", to="4", className="Gen${i}")
                         @PermuteImport("java.util.List${i}")
                         public class Gen2 {}
@@ -588,8 +588,8 @@ public class PermuteImportTest {
                 "io.permuplate.example.Multi2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteImport;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteImport;
                         @Permute(varName="i", from="3", to="3", className="Multi${i}")
                         @PermuteImport("pkg.A${i}")
                         @PermuteImport("pkg.B${i}")
@@ -631,8 +631,8 @@ In `generatePermutation()`, in the CU construction block (just after the templat
         // Strip @PermuteImport and @PermuteImports from the generated class
         classDecl.getAnnotations().removeIf(a -> {
             String n = a.getNameAsString();
-            return n.equals("PermuteImport")   || n.equals("io.quarkiverse.permuplate.PermuteImport")
-                || n.equals("PermuteImports") || n.equals("io.quarkiverse.permuplate.PermuteImports");
+            return n.equals("PermuteImport")   || n.equals("org.mvel.permuplate.PermuteImport")
+                || n.equals("PermuteImports") || n.equals("org.mvel.permuplate.PermuteImports");
         });
 ```
 
@@ -644,18 +644,18 @@ Add the helper method to `PermuteProcessor`:
         java.util.List<String> imports = new java.util.ArrayList<>();
         classDecl.getAnnotations().forEach(ann -> {
             String name = ann.getNameAsString();
-            if (name.equals("PermuteImport") || name.equals("io.quarkiverse.permuplate.PermuteImport")) {
+            if (name.equals("PermuteImport") || name.equals("org.mvel.permuplate.PermuteImport")) {
                 if (ann instanceof com.github.javaparser.ast.expr.SingleMemberAnnotationExpr single) {
-                    imports.add(io.quarkiverse.permuplate.core.PermuteDeclrTransformer
+                    imports.add(org.mvel.permuplate.core.PermuteDeclrTransformer
                             .stripQuotes(single.getMemberValue().toString()));
                 } else if (ann instanceof com.github.javaparser.ast.expr.NormalAnnotationExpr normal) {
                     normal.getPairs().stream()
                             .filter(p -> p.getNameAsString().equals("value"))
                             .findFirst()
-                            .ifPresent(p -> imports.add(io.quarkiverse.permuplate.core.PermuteDeclrTransformer
+                            .ifPresent(p -> imports.add(org.mvel.permuplate.core.PermuteDeclrTransformer
                                     .stripQuotes(p.getValue().toString())));
                 }
-            } else if (name.equals("PermuteImports") || name.equals("io.quarkiverse.permuplate.PermuteImports")) {
+            } else if (name.equals("PermuteImports") || name.equals("org.mvel.permuplate.PermuteImports")) {
                 // Container: @PermuteImports({@PermuteImport("..."), @PermuteImport("...")})
                 if (ann instanceof com.github.javaparser.ast.expr.NormalAnnotationExpr normal) {
                     normal.getPairs().stream()
@@ -668,7 +668,7 @@ Add the helper method to `PermuteProcessor`:
                                                 ? arr.getValues() : java.util.List.of(val);
                                 elems.forEach(e -> {
                                     if (e instanceof com.github.javaparser.ast.expr.SingleMemberAnnotationExpr sm) {
-                                        imports.add(io.quarkiverse.permuplate.core.PermuteDeclrTransformer
+                                        imports.add(org.mvel.permuplate.core.PermuteDeclrTransformer
                                                 .stripQuotes(sm.getMemberValue().toString()));
                                     }
                                 });
@@ -694,8 +694,8 @@ In InlineGenerator, after generating each class (in the `generateInlineGroup` lo
             // Strip @PermuteImport annotations from the generated inner class
             generated.getAnnotations().removeIf(a -> {
                 String n = a.getNameAsString();
-                return n.equals("PermuteImport")   || n.equals("io.quarkiverse.permuplate.PermuteImport")
-                    || n.equals("PermuteImports") || n.equals("io.quarkiverse.permuplate.PermuteImports");
+                return n.equals("PermuteImport")   || n.equals("org.mvel.permuplate.PermuteImport")
+                    || n.equals("PermuteImports") || n.equals("org.mvel.permuplate.PermuteImports");
             });
 ```
 
@@ -709,11 +709,11 @@ Add the helper method to InlineGenerator that mirrors the processor's `collectPe
         java.util.List<String> imports = new java.util.ArrayList<>();
         classDecl.getAnnotations().forEach(ann -> {
             String name = ann.getNameAsString();
-            if (name.equals("PermuteImport") || name.equals("io.quarkiverse.permuplate.PermuteImport")) {
+            if (name.equals("PermuteImport") || name.equals("org.mvel.permuplate.PermuteImport")) {
                 extractSingleImportValue(ann).ifPresent(v -> {
                     try { imports.add(ctx.evaluate(v)); } catch (Exception ignored) {}
                 });
-            } else if (name.equals("PermuteImports") || name.equals("io.quarkiverse.permuplate.PermuteImports")) {
+            } else if (name.equals("PermuteImports") || name.equals("org.mvel.permuplate.PermuteImports")) {
                 extractRepeatedImportValues(ann).forEach(v -> {
                     try { imports.add(ctx.evaluate(v)); } catch (Exception ignored) {}
                 });
@@ -764,9 +764,9 @@ Expected: BUILD SUCCESS
 - [ ] **Step 7: Commit**
 
 ```bash
-git add permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteImportTest.java
+git add permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteImportTest.java
 git commit -m "feat(core+plugin): @PermuteImport adds evaluated imports to each generated class"
 ```
 
@@ -784,7 +784,7 @@ Expected: BUILD SUCCESS, all tests pass.
 
 - [ ] **Step 2: Install snapshot to local Maven repo for droolsvol2**
 
-Already done by `mvn install` above — snapshot is at `~/.m2/repository/io/quarkiverse/permuplate/`.
+Already done by `mvn install` above — snapshot is at `~/.m2/repository/org/mvel/permuplate/`.
 
 ---
 
@@ -803,8 +803,8 @@ Create `/Users/mdproctor/dev/droolsoct2025/droolsvol2/src/main/permuplate/org/dr
 ```java
 package org.drools.core;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteTypeParam;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteTypeParam;
 
 import org.kie.api.definition.rule.Rule;
 
@@ -870,10 +870,10 @@ Create `/Users/mdproctor/dev/droolsoct2025/droolsvol2/src/main/permuplate/org/dr
 ```java
 package org.drools.core;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteDeclr;
-import io.quarkiverse.permuplate.PermuteReturn;
-import io.quarkiverse.permuplate.PermuteTypeParam;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteDeclr;
+import org.mvel.permuplate.PermuteReturn;
+import org.mvel.permuplate.PermuteTypeParam;
 
 import org.drools.core.PathNode.ListPathNode;
 import org.drools.core.function.Function2;
@@ -989,10 +989,10 @@ Create `/Users/mdproctor/dev/droolsoct2025/droolsvol2/src/main/permuplate/org/dr
 ```java
 package org.drools.core.function;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteCase;
-import io.quarkiverse.permuplate.PermuteDeclr;
-import io.quarkiverse.permuplate.PermuteTypeParam;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteCase;
+import org.mvel.permuplate.PermuteDeclr;
+import org.mvel.permuplate.PermuteTypeParam;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;

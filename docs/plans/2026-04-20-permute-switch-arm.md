@@ -14,12 +14,12 @@
 
 | Action | Path | Responsibility |
 |---|---|---|
-| Create | `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteSwitchArm.java` | Annotation definition |
-| Create | `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteSwitchArmTransformer.java` | AST transformation |
-| Modify | `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` | Pipeline registration + strip set |
-| Modify | `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | Pipeline registration |
-| Create | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteSwitchArmTest.java` | Compilation tests |
-| Create | `permuplate-apt-examples/src/main/java/io/quarkiverse/permuplate/example/ShapeDispatch2.java` | APT example |
+| Create | `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteSwitchArm.java` | Annotation definition |
+| Create | `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteSwitchArmTransformer.java` | AST transformation |
+| Modify | `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` | Pipeline registration + strip set |
+| Modify | `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | Pipeline registration |
+| Create | `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteSwitchArmTest.java` | Compilation tests |
+| Create | `permuplate-apt-examples/src/main/java/org/mvel/permuplate/example/ShapeDispatch2.java` | APT example |
 | Modify | `permuplate-intellij-plugin/src/main/java/.../rename/AnnotationStringRenameProcessor.java` | Add to ALL_ANNOTATION_FQNS |
 | Modify | `permuplate-intellij-plugin/src/main/java/.../navigation/PermuteMethodNavigator.java` | Add to ALL_ANNOTATION_FQNS |
 | Modify | `permuplate-intellij-plugin/src/test/java/.../rename/AnnotationStringRenameProcessorTest.java` | Rename propagation test |
@@ -31,12 +31,12 @@
 ### Task 1: Define the annotation
 
 **Files:**
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteSwitchArm.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteSwitchArm.java`
 
 - [ ] **Step 1: Create the annotation**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -119,16 +119,16 @@ Expected: BUILD SUCCESS.
 ### Task 2: Write the failing tests (TDD)
 
 **Files:**
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteSwitchArmTest.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteSwitchArmTest.java`
 
 - [ ] **Step 1: Create the test file**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
-import static io.quarkiverse.permuplate.ProcessorTestSupport.sourceOf;
+import static org.mvel.permuplate.ProcessorTestSupport.sourceOf;
 
 import org.junit.Test;
 
@@ -136,7 +136,7 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 public class PermuteSwitchArmTest {
 
@@ -147,8 +147,8 @@ public class PermuteSwitchArmTest {
                 "io.permuplate.example.Dispatcher2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteSwitchArm;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteSwitchArm;
                         @Permute(varName="i", from="3", to="3", className="Dispatcher${i}")
                         public class Dispatcher2 {
                             @PermuteSwitchArm(varName="k", from="1", to="${i-1}",
@@ -188,8 +188,8 @@ public class PermuteSwitchArmTest {
                 "io.permuplate.example.Solo2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteSwitchArm;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteSwitchArm;
                         @Permute(varName="i", from="2", to="2", className="Solo${i}")
                         public class Solo2 {
                             @PermuteSwitchArm(varName="k", from="3", to="${i}",
@@ -223,8 +223,8 @@ public class PermuteSwitchArmTest {
                 "io.permuplate.example.Guarded2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteSwitchArm;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteSwitchArm;
                         @Permute(varName="i", from="3", to="3", className="Guarded${i}")
                         public class Guarded2 {
                             @PermuteSwitchArm(varName="k", from="1", to="${i-1}",
@@ -261,8 +261,8 @@ public class PermuteSwitchArmTest {
                 "io.permuplate.example.Logger2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteSwitchArm;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteSwitchArm;
                         @Permute(varName="i", from="3", to="3", className="Logger${i}")
                         public class Logger2 {
                             @PermuteSwitchArm(varName="k", from="1", to="${i-1}",
@@ -304,12 +304,12 @@ Expected: compilation error (annotation not found) or test failures.
 ### Task 3: Implement `PermuteSwitchArmTransformer`
 
 **Files:**
-- Create: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteSwitchArmTransformer.java`
+- Create: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteSwitchArmTransformer.java`
 
 - [ ] **Step 1: Create the transformer**
 
 ```java
-package io.quarkiverse.permuplate.core;
+package org.mvel.permuplate.core;
 
 import java.util.Optional;
 
@@ -338,7 +338,7 @@ import com.github.javaparser.ast.stmt.SwitchStmt;
 public class PermuteSwitchArmTransformer {
 
     private static final String ANNOTATION_SIMPLE = "PermuteSwitchArm";
-    private static final String ANNOTATION_FQ = "io.quarkiverse.permuplate.PermuteSwitchArm";
+    private static final String ANNOTATION_FQ = "org.mvel.permuplate.PermuteSwitchArm";
 
     public static void transform(TypeDeclaration<?> classDecl, EvaluationContext ctx) {
         classDecl.findAll(MethodDeclaration.class).forEach(method -> {
@@ -471,13 +471,13 @@ Expected: BUILD SUCCESS.
 ### Task 4: Register in APT pipeline (`PermuteProcessor`)
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 - [ ] **Step 1: Find where PermuteCaseTransformer is called**
 
 ```bash
 grep -n "PermuteCaseTransformer\|PermuteSwitchArmTransformer" \
-    /Users/mdproctor/claude/permuplate/permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
+    /Users/mdproctor/claude/permuplate/permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
     | head -5
 ```
 
@@ -486,7 +486,7 @@ grep -n "PermuteCaseTransformer\|PermuteSwitchArmTransformer" \
 Add:
 ```java
 // 5e2. @PermuteSwitchArm — generate Java 21+ arrow-switch pattern arms
-io.quarkiverse.permuplate.core.PermuteSwitchArmTransformer.transform(classDecl, ctx);
+org.mvel.permuplate.core.PermuteSwitchArmTransformer.transform(classDecl, ctx);
 ```
 
 - [ ] **Step 3: Build and run tests**
@@ -508,10 +508,10 @@ Expected: `Tests run: 4, Failures: 0, Errors: 0`
 
 ```bash
 git add \
-    permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteSwitchArm.java \
-    permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteSwitchArmTransformer.java \
-    permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteSwitchArmTest.java
+    permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteSwitchArm.java \
+    permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteSwitchArmTransformer.java \
+    permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/PermuteSwitchArmTest.java
 git commit -m "feat: add @PermuteSwitchArm annotation and transformer for Java 21+ arrow-switch pattern arms"
 ```
 
@@ -520,13 +520,13 @@ git commit -m "feat: add @PermuteSwitchArm annotation and transformer for Java 2
 ### Task 5: Register in Maven plugin (`InlineGenerator`)
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 
 - [ ] **Step 1: Find PermuteCaseTransformer call in InlineGenerator**
 
 ```bash
 grep -n "PermuteCaseTransformer\|PermuteBodyTransformer" \
-    /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
+    /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
     | head -10
 ```
 
@@ -534,7 +534,7 @@ grep -n "PermuteCaseTransformer\|PermuteBodyTransformer" \
 
 Add import at top of file:
 ```java
-import io.quarkiverse.permuplate.core.PermuteSwitchArmTransformer;
+import org.mvel.permuplate.core.PermuteSwitchArmTransformer;
 ```
 
 In the COID branch (after `PermuteCaseTransformer.transform(generated, ctx)`):
@@ -554,7 +554,7 @@ PermuteSwitchArmTransformer.transform(generated, ctx);
 
 Find the `PERMUPLATE_ANNOTATIONS` set in `stripPermuteAnnotations()` (contains `"PermuteBody"`, `"PermuteEnumConst"`, etc.). Add:
 ```java
-"PermuteSwitchArm", "io.quarkiverse.permuplate.PermuteSwitchArm",
+"PermuteSwitchArm", "org.mvel.permuplate.PermuteSwitchArm",
 ```
 
 - [ ] **Step 5: Full build**
@@ -566,7 +566,7 @@ Find the `PERMUPLATE_ANNOTATIONS` set in `stripPermuteAnnotations()` (contains `
 - [ ] **Step 6: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
 git commit -m "feat: register PermuteSwitchArmTransformer in Maven plugin pipeline"
 ```
 
@@ -575,17 +575,17 @@ git commit -m "feat: register PermuteSwitchArmTransformer in Maven plugin pipeli
 ### Task 6: APT example
 
 **Files:**
-- Create: `permuplate-apt-examples/src/main/java/io/quarkiverse/permuplate/example/ShapeDispatch2.java`
+- Create: `permuplate-apt-examples/src/main/java/org/mvel/permuplate/example/ShapeDispatch2.java`
 
 - [ ] **Step 1: Create the example**
 
 This example generates `ShapeDispatch3` through `ShapeDispatch5`. Each generated class dispatches over all shapes added at that arity. The example also shows that the generated code compiles when the target Java version supports pattern matching.
 
 ```java
-package io.quarkiverse.permuplate.example;
+package org.mvel.permuplate.example;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteSwitchArm;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteSwitchArm;
 
 /**
  * Demonstrates {@code @PermuteSwitchArm} — Java 21+ arrow-switch pattern arm generation.
@@ -635,7 +635,7 @@ Expected: `case Number n1`, `case Number n2` in `ShapeDispatch3`.
 - [ ] **Step 4: Commit**
 
 ```bash
-git add permuplate-apt-examples/src/main/java/io/quarkiverse/permuplate/example/ShapeDispatch2.java
+git add permuplate-apt-examples/src/main/java/org/mvel/permuplate/example/ShapeDispatch2.java
 git commit -m "example: ShapeDispatch demonstrates @PermuteSwitchArm Java 21+ pattern arm generation"
 ```
 
@@ -644,21 +644,21 @@ git commit -m "example: ShapeDispatch demonstrates @PermuteSwitchArm Java 21+ pa
 ### Task 7: IntelliJ plugin — rename propagation
 
 **Files:**
-- Modify: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessor.java`
-- Modify: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/navigation/PermuteMethodNavigator.java`
+- Modify: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessor.java`
+- Modify: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/navigation/PermuteMethodNavigator.java`
 
 - [ ] **Step 1: Add to `AnnotationStringRenameProcessor.ALL_ANNOTATION_FQNS`**
 
 Find the `Set.of(...)` at line ~48 in `AnnotationStringRenameProcessor.java`. Add:
 ```java
-"io.quarkiverse.permuplate.PermuteSwitchArm",
+"org.mvel.permuplate.PermuteSwitchArm",
 ```
 
 - [ ] **Step 2: Add to `PermuteMethodNavigator.ALL_ANNOTATION_FQNS`**
 
 Find the equivalent set in `PermuteMethodNavigator.java`. Add:
 ```java
-"io.quarkiverse.permuplate.PermuteSwitchArm",
+"org.mvel.permuplate.PermuteSwitchArm",
 ```
 
 - [ ] **Step 3: Build the IntelliJ plugin**
@@ -675,7 +675,7 @@ Expected: BUILD SUCCESSFUL.
 ### Task 8: IntelliJ plugin — rename propagation test
 
 **Files:**
-- Modify: `permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessorTest.java`
+- Modify: `permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessorTest.java`
 
 - [ ] **Step 1: Add the test**
 
@@ -685,7 +685,7 @@ Add at the end of `AnnotationStringRenameProcessorTest`:
 public void testClassRenameUpdatesPermuteSwitchArmPattern() {
     myFixture.configureByText("Dispatch2.java",
             "package io.example;\n" +
-            "import io.quarkiverse.permuplate.*;\n" +
+            "import org.mvel.permuplate.*;\n" +
             "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Dispatch${i}\")\n" +
             "public class Dispatch2 {\n" +
             "    @PermuteSwitchArm(varName=\"k\", from=\"1\", to=\"${i-1}\",\n" +
@@ -712,7 +712,7 @@ public void testClassRenameUpdatesPermuteSwitchArmPattern() {
 
     myFixture.checkResult(
             "package io.example;\n" +
-            "import io.quarkiverse.permuplate.*;\n" +
+            "import org.mvel.permuplate.*;\n" +
             "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Dispatch${i}\")\n" +
             "public class Dispatch2 {\n" +
             "    @PermuteSwitchArm(varName=\"k\", from=\"1\", to=\"${i-1}\",\n" +
@@ -737,9 +737,9 @@ Expected: all tests pass (including the new one).
 
 ```bash
 git add \
-    permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessor.java \
-    permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/navigation/PermuteMethodNavigator.java \
-    permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessorTest.java
+    permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessor.java \
+    permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/navigation/PermuteMethodNavigator.java \
+    permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessorTest.java
 git commit -m "feat: extend IntelliJ rename propagation and navigation to @PermuteSwitchArm"
 ```
 

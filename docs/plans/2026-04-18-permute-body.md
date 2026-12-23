@@ -33,23 +33,23 @@ The `body` is a JEXL template for the complete method body INCLUDING the surroun
 
 | Action | Path | Responsibility |
 |---|---|---|
-| Create | `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteBody.java` | Annotation definition |
-| Create | `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteBodyTransformer.java` | Transform: replace method body |
-| Modify | `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | Register in APT pipeline after PermuteStatements |
-| Modify | `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` | Register in Maven pipeline after PermuteStatements |
-| Create | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteBodyTest.java` | Tests |
+| Create | `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteBody.java` | Annotation definition |
+| Create | `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteBodyTransformer.java` | Transform: replace method body |
+| Modify | `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | Register in APT pipeline after PermuteStatements |
+| Modify | `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` | Register in Maven pipeline after PermuteStatements |
+| Create | `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteBodyTest.java` | Tests |
 
 ---
 
 ### Task 1: Define the annotation
 
 **Files:**
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteBody.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteBody.java`
 
 - [ ] **Step 1: Write the annotation**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -87,16 +87,16 @@ Expected: BUILD SUCCESS
 ### Task 2: Write the failing test
 
 **Files:**
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteBodyTest.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteBodyTest.java`
 
 - [ ] **Step 1: Create the test file**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
-import static io.quarkiverse.permuplate.ProcessorTestSupport.sourceOf;
+import static org.mvel.permuplate.ProcessorTestSupport.sourceOf;
 
 import org.junit.Test;
 
@@ -104,7 +104,7 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 public class PermuteBodyTest {
 
@@ -114,8 +114,8 @@ public class PermuteBodyTest {
                 "io.permuplate.example.Holder1",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteBody;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteBody;
                         @Permute(varName="i", from="2", to="3", className="Holder${i}")
                         public class Holder1 {
                             @PermuteBody(body = "{ return ${i}; }")
@@ -149,8 +149,8 @@ public class PermuteBodyTest {
                 "io.permuplate.example.Namer1",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteBody;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteBody;
                         @Permute(varName="i", from="2", to="2", className="Namer${i}")
                         public class Namer1 {
                             @PermuteBody(body = "{ return \\"arity-${i}\\"; }")
@@ -175,8 +175,8 @@ public class PermuteBodyTest {
                 "io.permuplate.example.Box1",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteBody;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteBody;
                         @Permute(varName="i", from="2", to="2", className="Box${i}")
                         public class Box1 {
                             private final int size;
@@ -212,12 +212,12 @@ Expected: compilation error or generated source missing `return 2` — test fail
 ### Task 3: Implement `PermuteBodyTransformer`
 
 **Files:**
-- Create: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteBodyTransformer.java`
+- Create: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteBodyTransformer.java`
 
 - [ ] **Step 1: Create the transformer**
 
 ```java
-package io.quarkiverse.permuplate.core;
+package org.mvel.permuplate.core;
 
 import java.util.Optional;
 
@@ -242,7 +242,7 @@ import com.github.javaparser.ast.stmt.BlockStmt;
 public class PermuteBodyTransformer {
 
     private static final String SIMPLE = "PermuteBody";
-    private static final String FQ     = "io.quarkiverse.permuplate.PermuteBody";
+    private static final String FQ     = "org.mvel.permuplate.PermuteBody";
 
     public static void transform(TypeDeclaration<?> classDecl, EvaluationContext ctx) {
         classDecl.findAll(MethodDeclaration.class).forEach(method -> {
@@ -317,13 +317,13 @@ Expected: BUILD SUCCESS
 ### Task 4: Register in APT pipeline (`PermuteProcessor`)
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 - [ ] **Step 1: Find where `PermuteStatementsTransformer.transform()` is called**
 
 ```bash
 grep -n "PermuteStatementsTransformer\|PermuteAnnotationTransformer" \
-    permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
+    permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
     | head -10
 ```
 
@@ -336,7 +336,7 @@ PermuteStatementsTransformer.transform(classDecl, ctx);
 
 Add directly below it:
 ```java
-io.quarkiverse.permuplate.core.PermuteBodyTransformer.transform(classDecl, ctx);
+org.mvel.permuplate.core.PermuteBodyTransformer.transform(classDecl, ctx);
 ```
 
 - [ ] **Step 3: Build the processor**
@@ -367,10 +367,10 @@ Expected: all tests pass, no regressions.
 
 ```bash
 git add \
-    permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteBody.java \
-    permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteBodyTransformer.java \
-    permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteBodyTest.java
+    permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteBody.java \
+    permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteBodyTransformer.java \
+    permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/PermuteBodyTest.java
 git commit -m "feat: add @PermuteBody annotation for full method body replacement per permutation"
 ```
 
@@ -379,13 +379,13 @@ git commit -m "feat: add @PermuteBody annotation for full method body replacemen
 ### Task 5: Register in Maven plugin pipeline (`InlineGenerator`)
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 
 - [ ] **Step 1: Find where `PermuteStatementsTransformer.transform()` is called in InlineGenerator**
 
 ```bash
 grep -n "PermuteStatementsTransformer\|PermuteAnnotationTransformer" \
-    permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
+    permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
     | head -10
 ```
 
@@ -398,7 +398,7 @@ PermuteBodyTransformer.transform(classDecl, ctx);
 - [ ] **Step 3: Add the import at the top of InlineGenerator.java**
 
 ```java
-import io.quarkiverse.permuplate.core.PermuteBodyTransformer;
+import org.mvel.permuplate.core.PermuteBodyTransformer;
 ```
 
 - [ ] **Step 4: Full build**
@@ -412,7 +412,7 @@ Expected: BUILD SUCCESS
 - [ ] **Step 5: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
 git commit -m "feat: register PermuteBodyTransformer in Maven plugin inline generation pipeline"
 ```
 

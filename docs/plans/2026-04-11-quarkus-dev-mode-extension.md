@@ -49,17 +49,17 @@ For hot-reload: `HotDeploymentWatchedFileBuildItem` tells Quarkus to watch a pat
 All three classes have zero Maven-specific imports — pure JavaParser + JDK. Moving them makes the generation logic reusable from any entry point (Maven, Quarkus, Gradle).
 
 **Files:**
-- Move: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` → `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/InlineGenerator.java`
-- Move: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/SourceScanner.java` → `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/SourceScanner.java`
-- Move: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/AnnotationReader.java` → `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/AnnotationReader.java`
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/PermuteMojo.java`
+- Move: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` → `permuplate-core/src/main/java/org/mvel/permuplate/core/InlineGenerator.java`
+- Move: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/SourceScanner.java` → `permuplate-core/src/main/java/org/mvel/permuplate/core/SourceScanner.java`
+- Move: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/AnnotationReader.java` → `permuplate-core/src/main/java/org/mvel/permuplate/core/AnnotationReader.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/PermuteMojo.java`
 
 - [ ] **Step 1: Move the three files**
 
 ```bash
 cd /Users/mdproctor/claude/permuplate
-CORE=permuplate-core/src/main/java/io/quarkiverse/permuplate/core
-PLUGIN=permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven
+CORE=permuplate-core/src/main/java/org/mvel/permuplate/core
+PLUGIN=permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven
 
 cp $PLUGIN/InlineGenerator.java $CORE/InlineGenerator.java
 cp $PLUGIN/SourceScanner.java   $CORE/SourceScanner.java
@@ -70,11 +70,11 @@ cp $PLUGIN/AnnotationReader.java $CORE/AnnotationReader.java
 
 In each of the three new files in `permuplate-core/…/core/`, change:
 ```java
-package io.quarkiverse.permuplate.maven;
+package org.mvel.permuplate.maven;
 ```
 to:
 ```java
-package io.quarkiverse.permuplate.core;
+package org.mvel.permuplate.core;
 ```
 
 Also update any cross-references between these three files (e.g., `AnnotationReader` referenced from `InlineGenerator` — change to the `core` package).
@@ -83,23 +83,23 @@ Also update any cross-references between these three files (e.g., `AnnotationRea
 
 In `PermuteMojo.java`, replace:
 ```java
-import io.quarkiverse.permuplate.maven.AnnotationReader;
-import io.quarkiverse.permuplate.maven.InlineGenerator;
-import io.quarkiverse.permuplate.maven.SourceScanner;
+import org.mvel.permuplate.maven.AnnotationReader;
+import org.mvel.permuplate.maven.InlineGenerator;
+import org.mvel.permuplate.maven.SourceScanner;
 ```
 with:
 ```java
-import io.quarkiverse.permuplate.core.AnnotationReader;
-import io.quarkiverse.permuplate.core.InlineGenerator;
-import io.quarkiverse.permuplate.core.SourceScanner;
+import org.mvel.permuplate.core.AnnotationReader;
+import org.mvel.permuplate.core.InlineGenerator;
+import org.mvel.permuplate.core.SourceScanner;
 ```
 
 - [ ] **Step 4: Delete the originals from the plugin**
 
 ```bash
-rm permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
-rm permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/SourceScanner.java
-rm permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/AnnotationReader.java
+rm permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
+rm permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/SourceScanner.java
+rm permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/AnnotationReader.java
 ```
 
 - [ ] **Step 5: Build and verify**
@@ -114,11 +114,11 @@ Expected: BUILD SUCCESS, all tests pass.
 - [ ] **Step 6: Stage**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/InlineGenerator.java
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/SourceScanner.java
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/AnnotationReader.java
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/PermuteMojo.java
-git add -u permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/InlineGenerator.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/SourceScanner.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/AnnotationReader.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/PermuteMojo.java
+git add -u permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/
 ```
 
 ---
@@ -148,7 +148,7 @@ mkdir -p permuplate-quarkus-runtime/src/main/resources/META-INF
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>io.quarkiverse.permuplate</groupId>
+    <groupId>org.mvel.permuplate</groupId>
     <artifactId>permuplate-parent</artifactId>
     <version>1.0.0-SNAPSHOT</version>
   </parent>
@@ -213,16 +213,16 @@ This is the core of the extension. `PermuteplateCodeGen` scans `src/main/permupl
 
 **Files:**
 - Create: `permuplate-quarkus-deployment/pom.xml`
-- Create: `permuplate-quarkus-deployment/src/main/java/io/quarkiverse/permuplate/deployment/PermuteplateCodeGen.java`
+- Create: `permuplate-quarkus-deployment/src/main/java/org/mvel/permuplate/deployment/PermuteplateCodeGen.java`
 - Create: `permuplate-quarkus-deployment/src/main/resources/META-INF/services/io.quarkus.deployment.CodeGenProvider`
-- Create: `permuplate-quarkus-deployment/src/test/java/io/quarkiverse/permuplate/deployment/PermuteplateCodeGenTest.java`
+- Create: `permuplate-quarkus-deployment/src/test/java/org/mvel/permuplate/deployment/PermuteplateCodeGenTest.java`
 
 - [ ] **Step 1: Create deployment module directories**
 
 ```bash
-mkdir -p permuplate-quarkus-deployment/src/main/java/io/quarkiverse/permuplate/deployment
+mkdir -p permuplate-quarkus-deployment/src/main/java/org/mvel/permuplate/deployment
 mkdir -p permuplate-quarkus-deployment/src/main/resources/META-INF/services
-mkdir -p permuplate-quarkus-deployment/src/test/java/io/quarkiverse/permuplate/deployment
+mkdir -p permuplate-quarkus-deployment/src/test/java/org/mvel/permuplate/deployment
 ```
 
 - [ ] **Step 2: Create deployment pom.xml**
@@ -235,7 +235,7 @@ mkdir -p permuplate-quarkus-deployment/src/test/java/io/quarkiverse/permuplate/d
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>io.quarkiverse.permuplate</groupId>
+    <groupId>org.mvel.permuplate</groupId>
     <artifactId>permuplate-parent</artifactId>
     <version>1.0.0-SNAPSHOT</version>
   </parent>
@@ -245,12 +245,12 @@ mkdir -p permuplate-quarkus-deployment/src/test/java/io/quarkiverse/permuplate/d
 
   <dependencies>
     <dependency>
-      <groupId>io.quarkiverse.permuplate</groupId>
+      <groupId>org.mvel.permuplate</groupId>
       <artifactId>permuplate-quarkus</artifactId>
       <version>${project.version}</version>
     </dependency>
     <dependency>
-      <groupId>io.quarkiverse.permuplate</groupId>
+      <groupId>org.mvel.permuplate</groupId>
       <artifactId>permuplate-core</artifactId>
       <version>${project.version}</version>
     </dependency>
@@ -280,7 +280,7 @@ mkdir -p permuplate-quarkus-deployment/src/test/java/io/quarkiverse/permuplate/d
 Create `PermuteplateCodeGenTest.java`:
 
 ```java
-package io.quarkiverse.permuplate.deployment;
+package org.mvel.permuplate.deployment;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -317,8 +317,8 @@ class PermuteplateCodeGenTest {
         Files.createDirectories(templateDir);
         Files.writeString(templateDir.resolve("Sized2.java"), """
                 package io.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteValue;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteValue;
                 @Permute(varName="i", from="3", to="3", className="Sized${i}",
                          inline=true, keepTemplate=false)
                 public class Sized2 {
@@ -386,14 +386,14 @@ Expected: FAIL — `PermuteplateCodeGen` does not exist yet.
 Create `PermuteplateCodeGen.java`:
 
 ```java
-package io.quarkiverse.permuplate.deployment;
+package org.mvel.permuplate.deployment;
 
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.CompilationUnit;
-import io.quarkiverse.permuplate.core.AnnotationReader;
-import io.quarkiverse.permuplate.core.InlineGenerator;
-import io.quarkiverse.permuplate.core.PermuteConfig;
-import io.quarkiverse.permuplate.core.SourceScanner;
+import org.mvel.permuplate.core.AnnotationReader;
+import org.mvel.permuplate.core.InlineGenerator;
+import org.mvel.permuplate.core.PermuteConfig;
+import org.mvel.permuplate.core.SourceScanner;
 import io.quarkus.deployment.CodeGenContext;
 import io.quarkus.deployment.CodeGenException;
 import io.quarkus.deployment.CodeGenProvider;
@@ -482,7 +482,7 @@ public class PermuteplateCodeGen implements CodeGenProvider {
 
             var permuteAnn = currentTemplate.getAnnotations().stream()
                     .filter(a -> a.getNameAsString().equals("Permute")
-                            || a.getNameAsString().equals("io.quarkiverse.permuplate.Permute"))
+                            || a.getNameAsString().equals("org.mvel.permuplate.Permute"))
                     .findFirst()
                     .orElseThrow(() -> new CodeGenException(
                             sourceFile + ": @Permute annotation missing on '" + templateName + "'"));
@@ -513,7 +513,7 @@ public class PermuteplateCodeGen implements CodeGenProvider {
 Create `META-INF/services/io.quarkus.deployment.CodeGenProvider`:
 
 ```
-io.quarkiverse.permuplate.deployment.PermuteplateCodeGen
+org.mvel.permuplate.deployment.PermuteplateCodeGen
 ```
 
 - [ ] **Step 7: Run tests to verify PASS**
@@ -538,7 +538,7 @@ git add permuplate-quarkus-deployment/
 The build step tells Quarkus to watch `src/main/permuplate/` so that template changes trigger a full restart (which re-runs CodeGenProvider → InlineGenerator → regenerates sources → recompiles).
 
 **Files:**
-- Create: `permuplate-quarkus-deployment/src/main/java/io/quarkiverse/permuplate/deployment/PermuteplateProcessor.java`
+- Create: `permuplate-quarkus-deployment/src/main/java/org/mvel/permuplate/deployment/PermuteplateProcessor.java`
 - Modify test: add `watchTemplateFiles_registersHotReload` test to `PermuteplateCodeGenTest.java`
 
 - [ ] **Step 1: Write failing test for the build step**
@@ -550,7 +550,7 @@ Add to `PermuteplateCodeGenTest.java`:
 void processor_classExists() throws Exception {
     // Verify the processor class has the expected @BuildStep method
     Class<?> processorClass = Class.forName(
-            "io.quarkiverse.permuplate.deployment.PermuteplateProcessor");
+            "org.mvel.permuplate.deployment.PermuteplateProcessor");
     boolean hasBuildStep = java.util.Arrays.stream(processorClass.getMethods())
             .anyMatch(m -> m.isAnnotationPresent(
                     io.quarkus.deployment.annotations.BuildStep.class));
@@ -571,7 +571,7 @@ Expected: FAIL — class not found.
 Create `PermuteplateProcessor.java`:
 
 ```java
-package io.quarkiverse.permuplate.deployment;
+package org.mvel.permuplate.deployment;
 
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
@@ -613,8 +613,8 @@ Expected: all tests pass.
 - [ ] **Step 5: Stage**
 
 ```bash
-git add permuplate-quarkus-deployment/src/main/java/io/quarkiverse/permuplate/deployment/PermuteplateProcessor.java
-git add permuplate-quarkus-deployment/src/test/java/io/quarkiverse/permuplate/deployment/PermuteplateCodeGenTest.java
+git add permuplate-quarkus-deployment/src/main/java/org/mvel/permuplate/deployment/PermuteplateProcessor.java
+git add permuplate-quarkus-deployment/src/test/java/org/mvel/permuplate/deployment/PermuteplateCodeGenTest.java
 ```
 
 ---
@@ -624,7 +624,7 @@ git add permuplate-quarkus-deployment/src/test/java/io/quarkiverse/permuplate/de
 Verify the full loop: start `mvn quarkus:dev` on a test project, modify a template, verify Quarkus regenerates and the new class is available.
 
 **Files:**
-- Create: `permuplate-quarkus-deployment/src/test/java/io/quarkiverse/permuplate/deployment/PermuteplateDevModeTest.java`
+- Create: `permuplate-quarkus-deployment/src/test/java/org/mvel/permuplate/deployment/PermuteplateDevModeTest.java`
 - Create: test resource template (inline, added programmatically in the test)
 
 - [ ] **Step 1: Write the dev mode test**
@@ -632,7 +632,7 @@ Verify the full loop: start `mvn quarkus:dev` on a test project, modify a templa
 Create `PermuteplateDevModeTest.java`:
 
 ```java
-package io.quarkiverse.permuplate.deployment;
+package org.mvel.permuplate.deployment;
 
 import io.quarkus.test.QuarkusDevModeTest;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
@@ -652,8 +652,8 @@ class PermuteplateDevModeTest {
 
     static final String INITIAL_TEMPLATE = """
             package io.example;
-            import io.quarkiverse.permuplate.Permute;
-            import io.quarkiverse.permuplate.PermuteValue;
+            import org.mvel.permuplate.Permute;
+            import org.mvel.permuplate.PermuteValue;
             @Permute(varName="i", from="2", to="2", className="Sized${i}",
                      inline=true, keepTemplate=false)
             public class Sized1 {
@@ -663,8 +663,8 @@ class PermuteplateDevModeTest {
 
     static final String UPDATED_TEMPLATE = """
             package io.example;
-            import io.quarkiverse.permuplate.Permute;
-            import io.quarkiverse.permuplate.PermuteValue;
+            import org.mvel.permuplate.Permute;
+            import org.mvel.permuplate.PermuteValue;
             @Permute(varName="i", from="2", to="3", className="Sized${i}",
                      inline=true, keepTemplate=false)
             public class Sized1 {
@@ -753,7 +753,7 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 4: Stage**
 
 ```bash
-git add permuplate-quarkus-deployment/src/test/java/io/quarkiverse/permuplate/deployment/PermuteplateDevModeTest.java
+git add permuplate-quarkus-deployment/src/test/java/org/mvel/permuplate/deployment/PermuteplateDevModeTest.java
 git add permuplate-quarkus-deployment/pom.xml
 ```
 

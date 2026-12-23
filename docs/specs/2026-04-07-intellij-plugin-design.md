@@ -223,7 +223,7 @@ permuplate-intellij-plugin/
 │   └── wrapper/
 ├── src/
 │   ├── main/
-│   │   ├── java/io/quarkiverse/permuplate/intellij/
+│   │   ├── java/org/mvel/permuplate/intellij/
 │   │   │   ├── index/
 │   │   │   │   ├── PermuteTemplateIndex.java
 │   │   │   │   ├── PermuteGeneratedIndex.java
@@ -248,7 +248,7 @@ permuplate-intellij-plugin/
 │   │   └── resources/META-INF/
 │   │       └── plugin.xml
 │   └── test/
-│       └── java/io/quarkiverse/permuplate/intellij/
+│       └── java/org/mvel/permuplate/intellij/
 │           ├── index/PermuteTemplateIndexTest.java
 │           ├── rename/AnnotationStringRenameProcessorTest.java
 │           └── inspection/AnnotationStringInspectionTest.java

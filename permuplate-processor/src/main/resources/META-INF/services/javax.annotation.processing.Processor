@@ -1,1 +1,1 @@
-io.quarkiverse.permuplate.processor.PermuteProcessor
+org.mvel.permuplate.processor.PermuteProcessor

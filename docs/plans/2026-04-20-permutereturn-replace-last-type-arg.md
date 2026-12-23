@@ -16,7 +16,7 @@
 
 ### Task 1: Add replaceLastTypeArgWith() to PermuteReturn.java
 
-File: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteReturn.java`
+File: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteReturn.java`
 
 ```java
 /**
@@ -35,7 +35,7 @@ String replaceLastTypeArgWith() default "";
 
 ### Task 2: Write failing tests
 
-File: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/ReplaceLastTypeArgWithTest.java`
+File: `permuplate-tests/src/test/java/org/mvel/permuplate/ReplaceLastTypeArgWithTest.java`
 
 ```java
 @Test
@@ -44,7 +44,7 @@ public void testReplaceLastTypeArgWith() {
     var source = JavaFileObjects.forSourceString("io.ex.Narrow1",
         """
         package io.ex;
-        import io.quarkiverse.permuplate.*;
+        import org.mvel.permuplate.*;
         @Permute(varName="i", from="2", to="3", className="Narrow${i}")
         public class Narrow1<END,
                 @PermuteTypeParam(varName="k", from="1", to="${i-1}", name="T${k}") T1> {
@@ -68,7 +68,7 @@ public void testReplaceLastTypeArgWithTypeParamExpression() {
     var source = JavaFileObjects.forSourceString("io.ex.TypeNarrow1",
         """
         package io.ex;
-        import io.quarkiverse.permuplate.*;
+        import org.mvel.permuplate.*;
         @Permute(varName="i", from="2", to="2", className="TypeNarrow${i}")
         public class TypeNarrow1<END,
                 @PermuteTypeParam(varName="k", from="1", to="${i-1}", name="A${k}") A1> {
@@ -93,7 +93,7 @@ public void testReplaceLastTypeArgWithAndExplicitTypeArgsMutuallyExclusive() {
     var source = JavaFileObjects.forSourceString("io.ex.Both1",
         """
         package io.ex;
-        import io.quarkiverse.permuplate.*;
+        import org.mvel.permuplate.*;
         @Permute(varName="i", from="2", to="2", className="Both${i}")
         public class Both1<END,
                 @PermuteTypeParam(varName="k", from="1", to="${i-1}", name="T${k}") T1> {
@@ -112,7 +112,7 @@ public void testReplaceLastTypeArgWithAndExplicitTypeArgsMutuallyExclusive() {
 
 ### Task 3: Implement in InlineGenerator
 
-File: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+File: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 
 In `applyPermuteReturn()`, after reading `cfg.typeArgs()`, before the existing typeArgs-based branch, add check for `replaceLastTypeArgWith`. The check order must be: explicit `typeArgs` first, then `replaceLastTypeArgWith`, then alpha inference (Plan B), then boundary check.
 
@@ -149,13 +149,13 @@ String replaceLastTypeArgWith = readString(normal, "replaceLastTypeArgWith", "")
 
 ### Task 4: Implement in PermuteProcessor (APT)
 
-File: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+File: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 Same logic in `applyPermuteReturn()`. Read `replaceLastTypeArgWith` attribute via the existing annotation attribute reading pattern. Mirror the `effectiveTypeArgs` derivation above.
 
 ### Task 5: Apply to JoinBuilder type() method
 
-File: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java`
+File: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java`
 
 Change `type()` from:
 ```java

@@ -16,10 +16,10 @@
 
 | Action | Path | What changes |
 |---|---|---|
-| Modify | `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/Permute.java` | Add `macros()` attribute |
-| Modify | `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteConfig.java` | Parse macros; evaluate in `buildAllCombinations()` |
-| Modify | `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/AnnotationReader.java` | Read `macros` from annotation (if macros not stored in config) |
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteTest.java` | New macro tests |
+| Modify | `permuplate-annotations/src/main/java/org/mvel/permuplate/Permute.java` | Add `macros()` attribute |
+| Modify | `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteConfig.java` | Parse macros; evaluate in `buildAllCombinations()` |
+| Modify | `permuplate-core/src/main/java/org/mvel/permuplate/core/AnnotationReader.java` | Read `macros` from annotation (if macros not stored in config) |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteTest.java` | New macro tests |
 
 ---
 
@@ -28,7 +28,7 @@
 - [ ] **Step 1: Read current `Permute.java`**
 
 ```bash
-cat /Users/mdproctor/claude/permuplate/permuplate-annotations/src/main/java/io/quarkiverse/permuplate/Permute.java
+cat /Users/mdproctor/claude/permuplate/permuplate-annotations/src/main/java/org/mvel/permuplate/Permute.java
 ```
 
 - [ ] **Step 2: Add `macros()` to `Permute.java`**
@@ -71,7 +71,7 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 1: Read `PermuteConfig.java`**
 
 ```bash
-cat /Users/mdproctor/claude/permuplate/permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteConfig.java
+cat /Users/mdproctor/claude/permuplate/permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteConfig.java
 ```
 
 Identify: the `PermuteConfig` record/class fields, what `buildAllCombinations()` returns and how it builds combination maps, and whether `macros` needs to be a new field or can be read inline.
@@ -79,7 +79,7 @@ Identify: the `PermuteConfig` record/class fields, what `buildAllCombinations()`
 - [ ] **Step 2: Read `AnnotationReader.java`**
 
 ```bash
-cat /Users/mdproctor/claude/permuplate/permuplate-core/src/main/java/io/quarkiverse/permuplate/core/AnnotationReader.java
+cat /Users/mdproctor/claude/permuplate/permuplate-core/src/main/java/org/mvel/permuplate/core/AnnotationReader.java
 ```
 
 Identify: how it reads `@Permute` attributes, where `strings` is parsed, and whether `macros` is read here or in the processor.
@@ -105,7 +105,7 @@ public void testMacroAvailableInAllJexlExpressions() {
     var source = JavaFileObjects.forSourceString("io.ex.M2",
             """
                     package io.ex;
-                    import io.quarkiverse.permuplate.*;
+                    import org.mvel.permuplate.*;
                     @Permute(varName="i", from="2", to="3",
                              className="M${i}",
                              macros={"half=\"\" + (i / 2)"})
@@ -132,7 +132,7 @@ public void testMacroComposedFromLoopVariable() {
     var source = JavaFileObjects.forSourceString("io.ex.Join2",
             """
                     package io.ex;
-                    import io.quarkiverse.permuplate.*;
+                    import org.mvel.permuplate.*;
                     @Permute(varName="i", from="2", to="3",
                              className="Join${i}",
                              macros={"targs=typeArgList(1, i, 'T')"})
@@ -156,7 +156,7 @@ public void testMacroEvaluatedPerPermutation() {
     var source = JavaFileObjects.forSourceString("io.ex.P2",
             """
                     package io.ex;
-                    import io.quarkiverse.permuplate.*;
+                    import org.mvel.permuplate.*;
                     @Permute(varName="i", from="2", to="3",
                              className="P${i}",
                              macros={"prev=\"\" + (i - 1)"})
@@ -179,7 +179,7 @@ public void testMacroCanReferenceEarlierMacroInSameDeclaration() {
     var source = JavaFileObjects.forSourceString("io.ex.Q2",
             """
                     package io.ex;
-                    import io.quarkiverse.permuplate.*;
+                    import org.mvel.permuplate.*;
                     @Permute(varName="i", from="2", to="2",
                              className="Q${i}",
                              macros={"base=\"\" + i", "label=\"\" + \"item\" + base"})
@@ -270,7 +270,7 @@ if (config.macros() != null) {
 Note: this requires `EvaluationContext.evaluateRaw(String expr)` — a method that evaluates a raw JEXL expression (not an interpolated template). Check whether this already exists:
 ```bash
 grep -n "evaluateRaw\|evaluate\|createExpression\|createScript" \
-    /Users/mdproctor/claude/permuplate/permuplate-core/src/main/java/io/quarkiverse/permuplate/core/EvaluationContext.java \
+    /Users/mdproctor/claude/permuplate/permuplate-core/src/main/java/org/mvel/permuplate/core/EvaluationContext.java \
     | head -15
 ```
 
@@ -322,7 +322,7 @@ Expected: all tests pass.
 
 ```bash
 grep -n "typeArgList\|selfArgs\|macros" \
-    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java \
+    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java \
     | head -20
 ```
 
@@ -361,12 +361,12 @@ Add to the key decisions table:
 
 ```bash
 git add \
-    permuplate-annotations/src/main/java/io/quarkiverse/permuplate/Permute.java \
-    permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteConfig.java \
-    permuplate-core/src/main/java/io/quarkiverse/permuplate/core/AnnotationReader.java \
-    permuplate-core/src/main/java/io/quarkiverse/permuplate/core/EvaluationContext.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteTest.java \
-    permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java \
+    permuplate-annotations/src/main/java/org/mvel/permuplate/Permute.java \
+    permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteConfig.java \
+    permuplate-core/src/main/java/org/mvel/permuplate/core/AnnotationReader.java \
+    permuplate-core/src/main/java/org/mvel/permuplate/core/EvaluationContext.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/PermuteTest.java \
+    permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java \
     CLAUDE.md
 git commit -m "feat: macros= attribute on @Permute for named JEXL expressions (closes #83)"
 ```

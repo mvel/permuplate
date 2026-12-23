@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.quarkiverse.permuplate</groupId>
-        <artifactId>quarkus-permuplate-parent</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <groupId>org.mvel.permuplate</groupId>
+        <artifactId>permuplate-parent</artifactId>
+        <version>1.0.0-alpha1</version>
     </parent>
 
-    <artifactId>quarkus-permuplate-maven-plugin</artifactId>
+    <artifactId>permuplate-maven-plugin</artifactId>
     <packaging>maven-plugin</packaging>
     <name>Permuplate :: Maven Plugin</name>
     <description>
@@ -21,8 +21,8 @@
 
     <dependencies>
         <dependency>
-            <groupId>io.quarkiverse.permuplate</groupId>
-            <artifactId>quarkus-permuplate-core</artifactId>
+            <groupId>org.mvel.permuplate</groupId>
+            <artifactId>permuplate-core</artifactId>
         </dependency>
         <dependency>
             <groupId>org.apache.maven</groupId>

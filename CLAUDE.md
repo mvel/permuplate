@@ -98,7 +98,7 @@ Tests live in `permuplate-tests/` and use Google's `compile-testing` library. Fo
 ### Drools DSL Sandbox Tests
 
 The sandbox (`permuplate-mvn-examples`) has its own test suite in
-`src/test/java/io/quarkiverse/permuplate/example/drools/`. Tests are
+`src/test/java/org/mvel/permuplate/example/drools/`. Tests are
 organized one class per DSL feature, mirroring the Drools vol2 reference.
 Tests that use the standard two-person/two-account Ctx fixture should extend
 `DroolsDslTestBase` rather than duplicating the @Before setUp.
@@ -124,8 +124,8 @@ Key files: `ExtensionPointTest`, `OOPathTest`, `Filter1Test`,
 - [ARCHITECTURE.md](ARCHITECTURE.md) — transformation pipeline, module structure, testing strategy (contributor-facing). **Serves as `DESIGN.md` for this project** — `java-git-commit` references to `docs/DESIGN.md` should read `ARCHITECTURE.md` instead.
 - [DECISIONS.md](DECISIONS.md) — non-obvious implementation decisions and past bugs
 - [ADRs](docs/adr/) — formal records of key architectural decisions (ADR-0001..0006 cover DSL sandbox)
-- `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/` — the processor source files
-- `permuplate-tests/src/test/java/io/quarkiverse/permuplate/` — test classes
+- `permuplate-processor/src/main/java/org/mvel/permuplate/processor/` — the processor source files
+- `permuplate-tests/src/test/java/org/mvel/permuplate/` — test classes
 
 ---
 

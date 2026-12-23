@@ -19,7 +19,7 @@
 ## File Map
 
 ```
-permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/
+permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/
 ├── navigation/
 │   ├── PermuteMethodNavigator.java              Task 1
 │   └── PermuteFamilyFindUsagesHandlerFactory.java  Task 2
@@ -34,7 +34,7 @@ permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/
     ├── StaleAnnotationStringInspection.java     Task 7
     └── BoundaryOmissionInspection.java          Task 8
 
-src/test/java/io/quarkiverse/permuplate/intellij/
+src/test/java/org/mvel/permuplate/intellij/
 ├── navigation/
 │   └── PermuteMethodNavigatorTest.java          Task 1
 └── inspection/
@@ -46,14 +46,14 @@ src/test/java/io/quarkiverse/permuplate/intellij/
 ### Task 1: PermuteMethodNavigator — go-to-definition
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/navigation/PermuteMethodNavigator.java`
-- Create: `permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/navigation/PermuteMethodNavigatorTest.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/navigation/PermuteMethodNavigator.java`
+- Create: `permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/navigation/PermuteMethodNavigatorTest.java`
 - Modify: `permuplate-intellij-plugin/src/main/resources/META-INF/plugin.xml`
 
 - [ ] **Step 1: Write the failing test**
 
 ```java
-package io.quarkiverse.permuplate.intellij.navigation;
+package org.mvel.permuplate.intellij.navigation;
 
 import com.intellij.psi.*;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
@@ -64,13 +64,13 @@ public class PermuteMethodNavigatorTest extends BasePlatformTestCase {
     public void testAnnotationStringLiteralNavigatesToTemplateClass() {
         myFixture.addFileToProject("Callable2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.Permute;\n" +
+                "import org.mvel.permuplate.annotations.Permute;\n" +
                 "@Permute(varName=\"i\", from=3, to=10, className=\"Callable${i}\")\n" +
                 "public interface Callable2 {}");
 
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.*;\n" +
+                "import org.mvel.permuplate.annotations.*;\n" +
                 "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
                 "public class Join2 {\n" +
                 "    @PermuteDeclr(type=\"Call<caret>able${i}\", name=\"c${i}\")\n" +
@@ -89,7 +89,7 @@ public class PermuteMethodNavigatorTest extends BasePlatformTestCase {
 
 ```bash
 cd permuplate-intellij-plugin
-./gradlew test --tests "io.quarkiverse.permuplate.intellij.navigation.PermuteMethodNavigatorTest"
+./gradlew test --tests "org.mvel.permuplate.intellij.navigation.PermuteMethodNavigatorTest"
 ```
 
 Expected: PASS (targets may be empty — navigation requires index which isn't populated in light fixtures without a full source root setup). If BUILD SUCCESSFUL with test passing, proceed.
@@ -97,17 +97,17 @@ Expected: PASS (targets may be empty — navigation requires index which isn't p
 - [ ] **Step 3: Create `PermuteMethodNavigator.java`**
 
 ```java
-package io.quarkiverse.permuplate.intellij.navigation;
+package org.mvel.permuplate.intellij.navigation;
 
 import com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.vfs.LocalFileSystem;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.*;
-import io.quarkiverse.permuplate.ide.AnnotationStringAlgorithm;
-import io.quarkiverse.permuplate.ide.AnnotationStringTemplate;
-import io.quarkiverse.permuplate.intellij.index.PermuteFileDetector;
-import io.quarkiverse.permuplate.intellij.index.PermuteTemplateData;
+import org.mvel.permuplate.ide.AnnotationStringAlgorithm;
+import org.mvel.permuplate.ide.AnnotationStringTemplate;
+import org.mvel.permuplate.intellij.index.PermuteFileDetector;
+import org.mvel.permuplate.intellij.index.PermuteTemplateData;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -122,11 +122,11 @@ import java.util.Set;
 public class PermuteMethodNavigator implements GotoDeclarationHandler {
 
     private static final Set<String> ALL_ANNOTATION_FQNS = Set.of(
-            "io.quarkiverse.permuplate.annotations.Permute",
-            "io.quarkiverse.permuplate.annotations.PermuteDeclr",
-            "io.quarkiverse.permuplate.annotations.PermuteParam",
-            "io.quarkiverse.permuplate.annotations.PermuteTypeParam",
-            "io.quarkiverse.permuplate.annotations.PermuteMethod"
+            "org.mvel.permuplate.annotations.Permute",
+            "org.mvel.permuplate.annotations.PermuteDeclr",
+            "org.mvel.permuplate.annotations.PermuteParam",
+            "org.mvel.permuplate.annotations.PermuteTypeParam",
+            "org.mvel.permuplate.annotations.PermuteMethod"
     );
 
     @Override
@@ -236,7 +236,7 @@ public class PermuteMethodNavigator implements GotoDeclarationHandler {
 
         List<PsiClass> candidates = new ArrayList<>();
         index.processAllKeys(
-                io.quarkiverse.permuplate.intellij.index.PermuteTemplateIndex.NAME,
+                org.mvel.permuplate.intellij.index.PermuteTemplateIndex.NAME,
                 templateName -> {
                     if (templateName.startsWith(literal)) {
                         // Find the class via PsiShortNamesCache
@@ -275,7 +275,7 @@ public class PermuteMethodNavigator implements GotoDeclarationHandler {
 Add inside `<extensions defaultExtensionNs="com.intellij">`:
 ```xml
 <gotoDeclarationHandler
-    implementation="io.quarkiverse.permuplate.intellij.navigation.PermuteMethodNavigator"/>
+    implementation="org.mvel.permuplate.intellij.navigation.PermuteMethodNavigator"/>
 ```
 
 - [ ] **Step 5: Verify compile and all tests pass**
@@ -298,20 +298,20 @@ git commit -m "feat(plugin): PermuteMethodNavigator — go-to-definition for gen
 ### Task 2: PermuteFamilyFindUsagesHandlerFactory — family-aware find usages
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/navigation/PermuteFamilyFindUsagesHandlerFactory.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/navigation/PermuteFamilyFindUsagesHandlerFactory.java`
 - Modify: `permuplate-intellij-plugin/src/main/resources/META-INF/plugin.xml`
 
 - [ ] **Step 1: Create `PermuteFamilyFindUsagesHandlerFactory.java`**
 
 ```java
-package io.quarkiverse.permuplate.intellij.navigation;
+package org.mvel.permuplate.intellij.navigation;
 
 import com.intellij.find.findUsages.*;
 import com.intellij.psi.*;
 import com.intellij.psi.search.GlobalSearchScope;
 import com.intellij.psi.search.PsiShortNamesCache;
-import io.quarkiverse.permuplate.intellij.index.PermuteFileDetector;
-import io.quarkiverse.permuplate.intellij.index.PermuteTemplateData;
+import org.mvel.permuplate.intellij.index.PermuteFileDetector;
+import org.mvel.permuplate.intellij.index.PermuteTemplateData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -402,7 +402,7 @@ public class PermuteFamilyFindUsagesHandlerFactory extends FindUsagesHandlerFact
 Add inside `<extensions defaultExtensionNs="com.intellij">`:
 ```xml
 <findUsagesHandlerFactory
-    implementation="io.quarkiverse.permuplate.intellij.navigation.PermuteFamilyFindUsagesHandlerFactory"/>
+    implementation="org.mvel.permuplate.intellij.navigation.PermuteFamilyFindUsagesHandlerFactory"/>
 ```
 
 - [ ] **Step 3: Verify compile and all tests pass**
@@ -425,21 +425,21 @@ git commit -m "feat(plugin): PermuteFamilyFindUsagesHandlerFactory — family-aw
 ### Task 3: GeneratedFileNotification — editor banner
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/editor/GeneratedFileNotification.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/editor/GeneratedFileNotification.java`
 - Modify: `permuplate-intellij-plugin/src/main/resources/META-INF/plugin.xml`
 
 - [ ] **Step 1: Create `GeneratedFileNotification.java`**
 
 ```java
-package io.quarkiverse.permuplate.intellij.editor;
+package org.mvel.permuplate.intellij.editor;
 
 import com.intellij.openapi.fileEditor.FileEditor;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.ui.EditorNotificationPanel;
 import com.intellij.ui.EditorNotificationProvider;
-import io.quarkiverse.permuplate.intellij.index.PermuteFileDetector;
-import io.quarkiverse.permuplate.intellij.index.PermuteTemplateData;
+import org.mvel.permuplate.intellij.index.PermuteFileDetector;
+import org.mvel.permuplate.intellij.index.PermuteTemplateData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -514,7 +514,7 @@ public class GeneratedFileNotification implements EditorNotificationProvider {
 Add inside `<extensions defaultExtensionNs="com.intellij">`:
 ```xml
 <editorNotificationProvider
-    implementation="io.quarkiverse.permuplate.intellij.editor.GeneratedFileNotification"/>
+    implementation="org.mvel.permuplate.intellij.editor.GeneratedFileNotification"/>
 ```
 
 - [ ] **Step 3: Verify compile and all tests pass**
@@ -537,13 +537,13 @@ git commit -m "feat(plugin): GeneratedFileNotification — banner when opening g
 ### Task 4: PermuteSafeDeleteDelegate — safe delete redirect
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/safedelete/PermuteSafeDeleteDelegate.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/safedelete/PermuteSafeDeleteDelegate.java`
 - Modify: `permuplate-intellij-plugin/src/main/resources/META-INF/plugin.xml`
 
 - [ ] **Step 1: Create `PermuteSafeDeleteDelegate.java`**
 
 ```java
-package io.quarkiverse.permuplate.intellij.safedelete;
+package org.mvel.permuplate.intellij.safedelete;
 
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
@@ -552,8 +552,8 @@ import com.intellij.refactoring.safeDelete.JavaSafeDeleteDelegate;
 import com.intellij.refactoring.safeDelete.NonCodeUsageSearchInfo;
 import com.intellij.refactoring.safeDelete.SafeDeleteProcessorDelegate;
 import com.intellij.usageView.UsageInfo;
-import io.quarkiverse.permuplate.intellij.index.PermuteFileDetector;
-import io.quarkiverse.permuplate.intellij.index.PermuteTemplateData;
+import org.mvel.permuplate.intellij.index.PermuteFileDetector;
+import org.mvel.permuplate.intellij.index.PermuteTemplateData;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
@@ -669,7 +669,7 @@ public class PermuteSafeDeleteDelegate implements SafeDeleteProcessorDelegate {
 Add inside `<extensions defaultExtensionNs="com.intellij">`:
 ```xml
 <safeDeleteProcessorDelegate
-    implementation="io.quarkiverse.permuplate.intellij.safedelete.PermuteSafeDeleteDelegate"/>
+    implementation="org.mvel.permuplate.intellij.safedelete.PermuteSafeDeleteDelegate"/>
 ```
 
 - [ ] **Step 3: Verify compile**
@@ -700,19 +700,19 @@ git commit -m "feat(plugin): PermuteSafeDeleteDelegate — safe delete redirect 
 ### Task 5: PermutePackageMoveHandler — package move import update
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/move/PermutePackageMoveHandler.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/move/PermutePackageMoveHandler.java`
 - Modify: `permuplate-intellij-plugin/src/main/resources/META-INF/plugin.xml`
 
 - [ ] **Step 1: Create `PermutePackageMoveHandler.java`**
 
 ```java
-package io.quarkiverse.permuplate.intellij.move;
+package org.mvel.permuplate.intellij.move;
 
 import com.intellij.psi.*;
 import com.intellij.refactoring.move.moveFilesOrDirectories.MoveFileHandler;
 import com.intellij.usageView.UsageInfo;
-import io.quarkiverse.permuplate.intellij.index.PermuteFileDetector;
-import io.quarkiverse.permuplate.intellij.index.PermuteTemplateData;
+import org.mvel.permuplate.intellij.index.PermuteFileDetector;
+import org.mvel.permuplate.intellij.index.PermuteTemplateData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -796,7 +796,7 @@ public class PermutePackageMoveHandler extends MoveFileHandler {
 Add inside `<extensions defaultExtensionNs="com.intellij">`:
 ```xml
 <moveFileHandler
-    implementation="io.quarkiverse.permuplate.intellij.move.PermutePackageMoveHandler"/>
+    implementation="org.mvel.permuplate.intellij.move.PermutePackageMoveHandler"/>
 ```
 
 - [ ] **Step 3: Verify compile and all tests pass**
@@ -819,14 +819,14 @@ git commit -m "feat(plugin): PermutePackageMoveHandler — update imports for ge
 ### Task 6: AnnotationStringInspection — inline lint
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/inspection/AnnotationStringInspection.java`
-- Create: `permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/inspection/AnnotationStringInspectionTest.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/inspection/AnnotationStringInspection.java`
+- Create: `permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/inspection/AnnotationStringInspectionTest.java`
 - Modify: `permuplate-intellij-plugin/src/main/resources/META-INF/plugin.xml`
 
 - [ ] **Step 1: Write failing tests**
 
 ```java
-package io.quarkiverse.permuplate.intellij.inspection;
+package org.mvel.permuplate.intellij.inspection;
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 
@@ -839,7 +839,7 @@ public class AnnotationStringInspectionTest extends BasePlatformTestCase {
         myFixture.enableInspections(AnnotationStringInspection.class);
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.Permute;\n" +
+                "import org.mvel.permuplate.annotations.Permute;\n" +
                 "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
                 "public class Join2 {}");
         myFixture.checkHighlighting(true, false, false); // no <warning> markers → passes
@@ -850,7 +850,7 @@ public class AnnotationStringInspectionTest extends BasePlatformTestCase {
         myFixture.enableInspections(AnnotationStringInspection.class);
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.Permute;\n" +
+                "import org.mvel.permuplate.annotations.Permute;\n" +
                 "@Permute(varName=\"i\", from=3, to=5, className=<warning>\"${i}\"</warning>)\n" +
                 "public class Join2 {}");
         myFixture.checkHighlighting(true, false, false);
@@ -861,7 +861,7 @@ public class AnnotationStringInspectionTest extends BasePlatformTestCase {
         myFixture.enableInspections(AnnotationStringInspection.class);
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.Permute;\n" +
+                "import org.mvel.permuplate.annotations.Permute;\n" +
                 "@Permute(varName=\"i\", from=3, to=5, className=<warning>\"Foo${i}\"</warning>)\n" +
                 "public class Join2 {}");
         myFixture.checkHighlighting(true, false, false);
@@ -874,7 +874,7 @@ Note: `checkHighlighting(false, false, true)` checks for warnings only (not erro
 - [ ] **Step 2: Run to verify tests fail**
 
 ```bash
-./gradlew test --tests "io.quarkiverse.permuplate.intellij.inspection.AnnotationStringInspectionTest"
+./gradlew test --tests "org.mvel.permuplate.intellij.inspection.AnnotationStringInspectionTest"
 ```
 
 Expected: FAIL — no inspection registered yet so no highlights found.
@@ -882,13 +882,13 @@ Expected: FAIL — no inspection registered yet so no highlights found.
 - [ ] **Step 3: Create `AnnotationStringInspection.java`**
 
 ```java
-package io.quarkiverse.permuplate.intellij.inspection;
+package org.mvel.permuplate.intellij.inspection;
 
 import com.intellij.codeInspection.*;
 import com.intellij.psi.*;
-import io.quarkiverse.permuplate.ide.AnnotationStringAlgorithm;
-import io.quarkiverse.permuplate.ide.AnnotationStringTemplate;
-import io.quarkiverse.permuplate.ide.ValidationError;
+import org.mvel.permuplate.ide.AnnotationStringAlgorithm;
+import org.mvel.permuplate.ide.AnnotationStringTemplate;
+import org.mvel.permuplate.ide.ValidationError;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -908,11 +908,11 @@ import java.util.Set;
 public class AnnotationStringInspection extends LocalInspectionTool {
 
     private static final Set<String> ALL_ANNOTATION_FQNS = Set.of(
-            "io.quarkiverse.permuplate.annotations.Permute",
-            "io.quarkiverse.permuplate.annotations.PermuteDeclr",
-            "io.quarkiverse.permuplate.annotations.PermuteParam",
-            "io.quarkiverse.permuplate.annotations.PermuteTypeParam",
-            "io.quarkiverse.permuplate.annotations.PermuteMethod"
+            "org.mvel.permuplate.annotations.Permute",
+            "org.mvel.permuplate.annotations.PermuteDeclr",
+            "org.mvel.permuplate.annotations.PermuteParam",
+            "org.mvel.permuplate.annotations.PermuteTypeParam",
+            "org.mvel.permuplate.annotations.PermuteMethod"
     );
 
     @Override
@@ -982,13 +982,13 @@ Add inside `<extensions defaultExtensionNs="com.intellij">`:
     groupName="Permuplate"
     enabledByDefault="true"
     level="WARNING"
-    implementation="io.quarkiverse.permuplate.intellij.inspection.AnnotationStringInspection"/>
+    implementation="org.mvel.permuplate.intellij.inspection.AnnotationStringInspection"/>
 ```
 
 - [ ] **Step 5: Run tests**
 
 ```bash
-./gradlew test --tests "io.quarkiverse.permuplate.intellij.inspection.AnnotationStringInspectionTest"
+./gradlew test --tests "org.mvel.permuplate.intellij.inspection.AnnotationStringInspectionTest"
 ```
 
 Expected: all 3 tests PASS. If the `checkHighlighting` test for `testErrorOnClassNameWithNoLiteral` or `testErrorOnPermuteDeclrWithUnmatchedLiteral` fails because annotations don't resolve (unresolved FQN), adjust `visitAnnotation` to also match by simple name (add: `|| ALL_ANNOTATION_FQNS.stream().anyMatch(f -> f.endsWith("." + fqn))`  — already included above).
@@ -1005,7 +1005,7 @@ git commit -m "feat(plugin): AnnotationStringInspection — inline lint for anno
 ### Task 7: StaleAnnotationStringInspection — drift detection
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/inspection/StaleAnnotationStringInspection.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/inspection/StaleAnnotationStringInspection.java`
 - Modify: `permuplate-intellij-plugin/src/main/resources/META-INF/plugin.xml`
 
 - [ ] **Step 1: Write failing test**
@@ -1019,7 +1019,7 @@ Add to `AnnotationStringInspectionTest.java`:
         // className="Bar${i}" on class Join2 — "Bar" doesn't appear in "Join2" → stale
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.Permute;\n" +
+                "import org.mvel.permuplate.annotations.Permute;\n" +
                 "@Permute(varName=\"i\", from=3, to=5, className=<warning>\"Bar${i}\"</warning>)\n" +
                 "public class Join2 {}");
         myFixture.checkHighlighting(true, false, false);
@@ -1029,7 +1029,7 @@ Add to `AnnotationStringInspectionTest.java`:
 - [ ] **Step 2: Run to verify it fails**
 
 ```bash
-./gradlew test --tests "io.quarkiverse.permuplate.intellij.inspection.AnnotationStringInspectionTest.testStaleStringDetectedAfterRename"
+./gradlew test --tests "org.mvel.permuplate.intellij.inspection.AnnotationStringInspectionTest.testStaleStringDetectedAfterRename"
 ```
 
 Expected: FAIL.
@@ -1037,12 +1037,12 @@ Expected: FAIL.
 - [ ] **Step 3: Create `StaleAnnotationStringInspection.java`**
 
 ```java
-package io.quarkiverse.permuplate.intellij.inspection;
+package org.mvel.permuplate.intellij.inspection;
 
 import com.intellij.codeInspection.*;
 import com.intellij.psi.*;
-import io.quarkiverse.permuplate.ide.AnnotationStringAlgorithm;
-import io.quarkiverse.permuplate.ide.AnnotationStringTemplate;
+import org.mvel.permuplate.ide.AnnotationStringAlgorithm;
+import org.mvel.permuplate.ide.AnnotationStringTemplate;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
@@ -1057,11 +1057,11 @@ import java.util.Set;
 public class StaleAnnotationStringInspection extends LocalInspectionTool {
 
     private static final Set<String> ALL_ANNOTATION_FQNS = Set.of(
-            "io.quarkiverse.permuplate.annotations.Permute",
-            "io.quarkiverse.permuplate.annotations.PermuteDeclr",
-            "io.quarkiverse.permuplate.annotations.PermuteParam",
-            "io.quarkiverse.permuplate.annotations.PermuteTypeParam",
-            "io.quarkiverse.permuplate.annotations.PermuteMethod"
+            "org.mvel.permuplate.annotations.Permute",
+            "org.mvel.permuplate.annotations.PermuteDeclr",
+            "org.mvel.permuplate.annotations.PermuteParam",
+            "org.mvel.permuplate.annotations.PermuteTypeParam",
+            "org.mvel.permuplate.annotations.PermuteMethod"
     );
 
     @Override
@@ -1128,13 +1128,13 @@ Add inside `<extensions defaultExtensionNs="com.intellij">`:
     groupName="Permuplate"
     enabledByDefault="true"
     level="WARNING"
-    implementation="io.quarkiverse.permuplate.intellij.inspection.StaleAnnotationStringInspection"/>
+    implementation="org.mvel.permuplate.intellij.inspection.StaleAnnotationStringInspection"/>
 ```
 
 - [ ] **Step 5: Run all inspection tests**
 
 ```bash
-./gradlew test --tests "io.quarkiverse.permuplate.intellij.inspection.AnnotationStringInspectionTest"
+./gradlew test --tests "org.mvel.permuplate.intellij.inspection.AnnotationStringInspectionTest"
 ```
 
 Expected: all 4 tests PASS.
@@ -1151,7 +1151,7 @@ git commit -m "feat(plugin): StaleAnnotationStringInspection — detect post-ren
 ### Task 8: BoundaryOmissionInspection + final plugin.xml
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/inspection/BoundaryOmissionInspection.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/inspection/BoundaryOmissionInspection.java`
 - Modify: `permuplate-intellij-plugin/src/main/resources/META-INF/plugin.xml`
 
 - [ ] **Step 1: Write failing test**
@@ -1166,7 +1166,7 @@ Add to `AnnotationStringInspectionTest.java`:
         // subtracted (1) >= outerFrom (1) → method omitted from first generated class
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.*;\n" +
+                "import org.mvel.permuplate.annotations.*;\n" +
                 "@Permute(varName=\"i\", from=1, to=5, className=\"Join${i}\")\n" +
                 "public class Join2 {\n" +
                 "    <warning>@PermuteMethod(varName=\"j\", from=\"1\", to=\"${i-1}\")</warning>\n" +
@@ -1179,7 +1179,7 @@ Add to `AnnotationStringInspectionTest.java`:
 - [ ] **Step 2: Run to verify it fails**
 
 ```bash
-./gradlew test --tests "io.quarkiverse.permuplate.intellij.inspection.AnnotationStringInspectionTest.testBoundaryOmissionWarningOnPermuteMethod"
+./gradlew test --tests "org.mvel.permuplate.intellij.inspection.AnnotationStringInspectionTest.testBoundaryOmissionWarningOnPermuteMethod"
 ```
 
 Expected: FAIL.
@@ -1187,7 +1187,7 @@ Expected: FAIL.
 - [ ] **Step 3: Create `BoundaryOmissionInspection.java`**
 
 ```java
-package io.quarkiverse.permuplate.intellij.inspection;
+package org.mvel.permuplate.intellij.inspection;
 
 import com.intellij.codeInspection.*;
 import com.intellij.psi.*;
@@ -1209,7 +1209,7 @@ import java.util.regex.Pattern;
 public class BoundaryOmissionInspection extends LocalInspectionTool {
 
     private static final String PERMUTE_METHOD_FQN =
-            "io.quarkiverse.permuplate.annotations.PermuteMethod";
+            "org.mvel.permuplate.annotations.PermuteMethod";
 
     // Detects to="${i-N}" pattern where N is a positive integer
     private static final Pattern SUBTRACTION_PATTERN =
@@ -1244,7 +1244,7 @@ public class BoundaryOmissionInspection extends LocalInspectionTool {
                 if (cls == null) return;
 
                 PsiAnnotation outerPermute = cls.getAnnotation(
-                        "io.quarkiverse.permuplate.annotations.Permute");
+                        "org.mvel.permuplate.annotations.Permute");
                 if (outerPermute == null) {
                     // try simple name fallback
                     for (PsiAnnotation a : cls.getAnnotations()) {
@@ -1284,7 +1284,7 @@ Replace the entire `plugin.xml` with the final version containing all 9 extensio
 
 ```xml
 <idea-plugin>
-    <id>io.quarkiverse.permuplate</id>
+    <id>org.mvel.permuplate</id>
     <name>Permuplate</name>
     <version>1.0.0-SNAPSHOT</version>
     <description><![CDATA[
@@ -1300,34 +1300,34 @@ Replace the entire `plugin.xml` with the final version containing all 9 extensio
 
     <extensions defaultExtensionNs="com.intellij">
         <!-- Indexes -->
-        <fileBasedIndex implementation="io.quarkiverse.permuplate.intellij.index.PermuteTemplateIndex"/>
-        <fileBasedIndex implementation="io.quarkiverse.permuplate.intellij.index.PermuteGeneratedIndex"/>
+        <fileBasedIndex implementation="org.mvel.permuplate.intellij.index.PermuteTemplateIndex"/>
+        <fileBasedIndex implementation="org.mvel.permuplate.intellij.index.PermuteGeneratedIndex"/>
 
         <!-- Rename -->
         <renamePsiElementProcessor
-            implementation="io.quarkiverse.permuplate.intellij.rename.AnnotationStringRenameProcessor"
+            implementation="org.mvel.permuplate.intellij.rename.AnnotationStringRenameProcessor"
             order="first"/>
         <renameHandler
-            implementation="io.quarkiverse.permuplate.intellij.rename.GeneratedFileRenameHandler"
+            implementation="org.mvel.permuplate.intellij.rename.GeneratedFileRenameHandler"
             order="first"/>
 
         <!-- Navigation -->
         <gotoDeclarationHandler
-            implementation="io.quarkiverse.permuplate.intellij.navigation.PermuteMethodNavigator"/>
+            implementation="org.mvel.permuplate.intellij.navigation.PermuteMethodNavigator"/>
         <findUsagesHandlerFactory
-            implementation="io.quarkiverse.permuplate.intellij.navigation.PermuteFamilyFindUsagesHandlerFactory"/>
+            implementation="org.mvel.permuplate.intellij.navigation.PermuteFamilyFindUsagesHandlerFactory"/>
 
         <!-- Editor -->
         <editorNotificationProvider
-            implementation="io.quarkiverse.permuplate.intellij.editor.GeneratedFileNotification"/>
+            implementation="org.mvel.permuplate.intellij.editor.GeneratedFileNotification"/>
 
         <!-- Safe Delete -->
         <safeDeleteProcessorDelegate
-            implementation="io.quarkiverse.permuplate.intellij.safedelete.PermuteSafeDeleteDelegate"/>
+            implementation="org.mvel.permuplate.intellij.safedelete.PermuteSafeDeleteDelegate"/>
 
         <!-- Move -->
         <moveFileHandler
-            implementation="io.quarkiverse.permuplate.intellij.move.PermutePackageMoveHandler"/>
+            implementation="org.mvel.permuplate.intellij.move.PermutePackageMoveHandler"/>
 
         <!-- Inspections -->
         <localInspection
@@ -1336,21 +1336,21 @@ Replace the entire `plugin.xml` with the final version containing all 9 extensio
             groupName="Permuplate"
             enabledByDefault="true"
             level="WARNING"
-            implementation="io.quarkiverse.permuplate.intellij.inspection.AnnotationStringInspection"/>
+            implementation="org.mvel.permuplate.intellij.inspection.AnnotationStringInspection"/>
         <localInspection
             language="JAVA"
             displayName="Permuplate stale annotation string detection"
             groupName="Permuplate"
             enabledByDefault="true"
             level="WARNING"
-            implementation="io.quarkiverse.permuplate.intellij.inspection.StaleAnnotationStringInspection"/>
+            implementation="org.mvel.permuplate.intellij.inspection.StaleAnnotationStringInspection"/>
         <localInspection
             language="JAVA"
             displayName="Permuplate boundary omission warning"
             groupName="Permuplate"
             enabledByDefault="true"
             level="WARNING"
-            implementation="io.quarkiverse.permuplate.intellij.inspection.BoundaryOmissionInspection"/>
+            implementation="org.mvel.permuplate.intellij.inspection.BoundaryOmissionInspection"/>
     </extensions>
 </idea-plugin>
 ```

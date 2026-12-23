@@ -16,24 +16,24 @@
 
 | File | Change |
 |---|---|
-| `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | Language level in `init()`; `findFirst` handles `RecordDeclaration`; internal methods generalized to `TypeDeclaration<?>`; record-specific branches |
-| `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` | Language level static init; `generate()` accepts `TypeDeclaration<?>`; record-specific branches |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java` | `transform()` + `validatePrefixes()` signatures → `TypeDeclaration<?>` |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteParamTransformer.java` | `transform()` + `validatePrefixes()` → `TypeDeclaration<?>`; add `transformRecordComponents()` |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteTypeParamTransformer.java` | Both `transform()` overloads → `TypeDeclaration<?>` |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteCaseTransformer.java` | `transform()` → `TypeDeclaration<?>` |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteStatementsTransformer.java` | `transform()` → `TypeDeclaration<?>` |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteValueTransformer.java` | `transform()` → `TypeDeclaration<?>` |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/RecordExpansionTest.java` | Replace blocker-documenting tests with 4 working tests |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java` | Add record inline mode test |
+| `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | Language level in `init()`; `findFirst` handles `RecordDeclaration`; internal methods generalized to `TypeDeclaration<?>`; record-specific branches |
+| `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` | Language level static init; `generate()` accepts `TypeDeclaration<?>`; record-specific branches |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java` | `transform()` + `validatePrefixes()` signatures → `TypeDeclaration<?>` |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteParamTransformer.java` | `transform()` + `validatePrefixes()` → `TypeDeclaration<?>`; add `transformRecordComponents()` |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteTypeParamTransformer.java` | Both `transform()` overloads → `TypeDeclaration<?>` |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteCaseTransformer.java` | `transform()` → `TypeDeclaration<?>` |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteStatementsTransformer.java` | `transform()` → `TypeDeclaration<?>` |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteValueTransformer.java` | `transform()` → `TypeDeclaration<?>` |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/RecordExpansionTest.java` | Replace blocker-documenting tests with 4 working tests |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java` | Add record inline mode test |
 
 ---
 
 ## Task 1: Create issue + fix Blocker 1 + write failing tests
 
 **Files:**
-- Test: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/RecordExpansionTest.java`
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Test: `permuplate-tests/src/test/java/org/mvel/permuplate/RecordExpansionTest.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 - [ ] **Step 1.1: Create GitHub issue**
 
@@ -81,16 +81,16 @@ com.github.javaparser.StaticJavaParser.getParserConfiguration()
 Replace the entire content of `RecordExpansionTest.java` with:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
-import static io.quarkiverse.permuplate.ProcessorTestSupport.sourceOf;
+import static org.mvel.permuplate.ProcessorTestSupport.sourceOf;
 
 import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 import org.junit.Test;
 
 /**
@@ -117,7 +117,7 @@ public class RecordExpansionTest {
     public void testBasicRecordPermutation() {
         Compilation compilation = compile("io.example.Point2D",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"4\", className=\"Point${i}D\")\n" +
                 "public record Point2D(double x, double y) {}");
 
@@ -141,8 +141,8 @@ public class RecordExpansionTest {
     public void testRecordWithPermuteDeclrOnComponent() {
         Compilation compilation = compile("io.example.Box2",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteDeclr;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteDeclr;\n" +
                 "@Permute(varName=\"T\", values={\"String\",\"Integer\"}, className=\"${T}Box\")\n" +
                 "public record Box2(\n" +
                 "    @PermuteDeclr(type=\"${T}\") Object value\n" +
@@ -166,8 +166,8 @@ public class RecordExpansionTest {
     public void testRecordWithPermuteTypeParam() {
         Compilation compilation = compile("io.example.Wrapper2",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteTypeParam;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteTypeParam;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"3\", className=\"Wrapper${i}\")\n" +
                 "public record Wrapper2<\n" +
                 "    @PermuteTypeParam(varName=\"k\", from=\"1\", to=\"${i}\",\n" +
@@ -194,9 +194,9 @@ public class RecordExpansionTest {
     public void testRecordWithPermuteParam() {
         Compilation compilation = compile("io.example.Tuple2",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteParam;\n" +
-                "import io.quarkiverse.permuplate.PermuteTypeParam;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteParam;\n" +
+                "import org.mvel.permuplate.PermuteTypeParam;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"4\", className=\"Tuple${i}\")\n" +
                 "public record Tuple2<\n" +
                 "    @PermuteTypeParam(varName=\"k\", from=\"1\", to=\"${i}\",\n" +
@@ -239,8 +239,8 @@ Expected: BUILD SUCCESS (181 existing tests pass; 4 new ones fail — but maven-
 - [ ] **Step 1.5: Stage and commit**
 
 ```bash
-git add permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/RecordExpansionTest.java
+git add permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/RecordExpansionTest.java
 git commit -m "feat: fix Blocker 1 (Java 17 language level) + add record template failing tests
 
 Refs #29.
@@ -257,12 +257,12 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 2: Generalize transformer signatures in permuplate-core
 
 **Files:**
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteCaseTransformer.java`
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteStatementsTransformer.java`
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteValueTransformer.java`
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteTypeParamTransformer.java`
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java`
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteParamTransformer.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteCaseTransformer.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteStatementsTransformer.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteValueTransformer.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteTypeParamTransformer.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteParamTransformer.java`
 
 **Important:** Read each file in full before modifying it. The method body may have `ClassOrInterfaceDeclaration`-specific method calls that need casting.
 
@@ -315,12 +315,12 @@ Note: The Maven build will re-compile `permuplate-core` whose callers in `permup
 - [ ] **Step 2.5: Stage and commit**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java \
-        permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteParamTransformer.java \
-        permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteTypeParamTransformer.java \
-        permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteCaseTransformer.java \
-        permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteStatementsTransformer.java \
-        permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteValueTransformer.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java \
+        permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteParamTransformer.java \
+        permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteTypeParamTransformer.java \
+        permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteCaseTransformer.java \
+        permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteStatementsTransformer.java \
+        permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteValueTransformer.java
 git commit -m "refactor(core): generalize transformer signatures from ClassOrInterfaceDeclaration to TypeDeclaration<?>
 
 Refs #29.
@@ -339,7 +339,7 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 3: Update PermuteProcessor to find and process RecordDeclaration
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 **Read the full file before making changes.** This is the most complex task.
 
@@ -497,7 +497,7 @@ Expected: BUILD SUCCESS. The 4th test (testRecordWithPermuteParam) still fails �
 - [ ] **Step 3.8: Stage and commit**
 
 ```bash
-git add permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java
+git add permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java
 git commit -m "feat(processor): find and process RecordDeclaration alongside ClassOrInterfaceDeclaration
 
 Refs #29.
@@ -518,7 +518,7 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 4: @PermuteParam on record components
 
 **Files:**
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteParamTransformer.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteParamTransformer.java`
 
 Read `PermuteParamTransformer.java` in full before making changes. The existing `transform()` method processes `MethodDeclaration` and `ConstructorDeclaration` parameter lists. For records, `RecordDeclaration.getParameters()` contains the components.
 
@@ -650,7 +650,7 @@ Expected: BUILD SUCCESS, 185+ tests (181 existing + 4 new), 0 failures.
 - [ ] **Step 4.6: Commit**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteParamTransformer.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteParamTransformer.java
 git commit -m "feat(core): add transformRecordComponents() — @PermuteParam on record components
 
 Refs #29.
@@ -669,8 +669,8 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 5: InlineGenerator — inline record support
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
-- Test: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
+- Test: `permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java`
 
 Read `InlineGenerator.java` in full before making changes.
 
@@ -684,9 +684,9 @@ Add to `InlineGenerationTest.java`:
         // inline=true record template generating Tuple3 and Tuple4 as nested siblings
         String parentSrc =
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteParam;\n" +
-                "import io.quarkiverse.permuplate.PermuteTypeParam;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteParam;\n" +
+                "import org.mvel.permuplate.PermuteTypeParam;\n" +
                 "public class Tuples {\n" +
                 "    @Permute(varName=\"i\", from=\"3\", to=\"4\", className=\"Tuple${i}\",\n" +
                 "             inline=true, keepTemplate=false)\n" +
@@ -711,14 +711,14 @@ Add to `InlineGenerationTest.java`:
                         .map(m -> (com.github.javaparser.ast.body.RecordDeclaration) m)
                         .findFirst().orElseThrow();
 
-        io.quarkiverse.permuplate.maven.AnnotationReader reader =
-                new io.quarkiverse.permuplate.maven.AnnotationReader();
-        io.quarkiverse.permuplate.core.PermuteConfig config = reader.readPermuteConfig(template);
+        org.mvel.permuplate.maven.AnnotationReader reader =
+                new org.mvel.permuplate.maven.AnnotationReader();
+        org.mvel.permuplate.core.PermuteConfig config = reader.readPermuteConfig(template);
         java.util.List<java.util.Map<String, Object>> allCombinations =
-                io.quarkiverse.permuplate.core.PermuteConfig.buildAllCombinations(config);
+                org.mvel.permuplate.core.PermuteConfig.buildAllCombinations(config);
 
         com.github.javaparser.ast.CompilationUnit result =
-                new io.quarkiverse.permuplate.maven.InlineGenerator()
+                new org.mvel.permuplate.maven.InlineGenerator()
                         .generate(cu, template, config, allCombinations);
 
         String output = result.toString();
@@ -803,9 +803,9 @@ Expected: BUILD SUCCESS, 186+ tests, 0 failures.
 - [ ] **Step 5.7: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
-        permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/AnnotationReader.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
+        permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/AnnotationReader.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java
 git commit -m "feat(maven-plugin): record template support in InlineGenerator
 
 Refs #29.
@@ -823,7 +823,7 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 
 **Files:**
 - Modify: `CLAUDE.md`
-- Create: `permuplate-apt-examples/src/main/java/io/quarkiverse/permuplate/example/Tuple2Record.java`
+- Create: `permuplate-apt-examples/src/main/java/org/mvel/permuplate/example/Tuple2Record.java`
 
 - [ ] **Step 6.1: Update annotation-ideas.md and CLAUDE.md**
 
@@ -839,14 +839,14 @@ In `CLAUDE.md`, update the non-obvious decisions table — add:
 
 - [ ] **Step 6.2: Create example template**
 
-Create `permuplate-apt-examples/src/main/java/io/quarkiverse/permuplate/example/Tuple2Record.java`:
+Create `permuplate-apt-examples/src/main/java/org/mvel/permuplate/example/Tuple2Record.java`:
 
 ```java
-package io.quarkiverse.permuplate.example;
+package org.mvel.permuplate.example;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteParam;
-import io.quarkiverse.permuplate.PermuteTypeParam;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteParam;
+import org.mvel.permuplate.PermuteTypeParam;
 
 /**
  * Demonstrates @Permute on a record template using @PermuteParam to expand
@@ -896,7 +896,7 @@ Expected: BUILD SUCCESS, all tests passing.
 
 ```bash
 git add docs/annotation-ideas.md CLAUDE.md \
-        permuplate-apt-examples/src/main/java/io/quarkiverse/permuplate/example/Tuple2Record.java
+        permuplate-apt-examples/src/main/java/org/mvel/permuplate/example/Tuple2Record.java
 git commit -m "docs: record support documented; add Tuple2Record example
 
 Closes #29.

@@ -16,18 +16,18 @@
 
 | File | Change |
 |---|---|
-| `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/Permute.java` | Add `String[] values() default {}`, change `from()`/`to()` to `default ""` |
-| `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteVar.java` | Same: `values`, `from`/`to` default `""` |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteConfig.java` | Add `String[] values` field; update `from()` factory; update `buildAllCombinations()` for string-set path |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteVarConfig.java` | Add `String[] values` field |
-| `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | Validate `values` XOR `from`/`to`; skip `evaluateInt` in string-set mode |
-| `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/AnnotationReader.java` | Read `values` from JavaParser AST; make `from`/`to` optional |
-| `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteTemplateIndex.java` | Read `values` via PSI; update `computeGeneratedNames()`; bump version |
-| `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteGeneratedIndex.java` | Same |
-| `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteElementResolver.java` | Update PSI fallback scan for string-set |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/StringSetIterationTest.java` | Create — all APT + InlineGenerator tests |
-| `permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/index/PermuteTemplateIndexTest.java` | Add string-set test |
-| `permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/index/PermuteElementResolverTest.java` | Add string-set fallback scan test |
+| `permuplate-annotations/src/main/java/org/mvel/permuplate/Permute.java` | Add `String[] values() default {}`, change `from()`/`to()` to `default ""` |
+| `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteVar.java` | Same: `values`, `from`/`to` default `""` |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteConfig.java` | Add `String[] values` field; update `from()` factory; update `buildAllCombinations()` for string-set path |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteVarConfig.java` | Add `String[] values` field |
+| `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | Validate `values` XOR `from`/`to`; skip `evaluateInt` in string-set mode |
+| `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/AnnotationReader.java` | Read `values` from JavaParser AST; make `from`/`to` optional |
+| `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteTemplateIndex.java` | Read `values` via PSI; update `computeGeneratedNames()`; bump version |
+| `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteGeneratedIndex.java` | Same |
+| `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteElementResolver.java` | Update PSI fallback scan for string-set |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/StringSetIterationTest.java` | Create — all APT + InlineGenerator tests |
+| `permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/index/PermuteTemplateIndexTest.java` | Add string-set test |
+| `permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/index/PermuteElementResolverTest.java` | Add string-set fallback scan test |
 | `CLAUDE.md` | Update annotation roster; add non-obvious decisions entries |
 
 ---
@@ -35,16 +35,16 @@
 ## Task 1: Update `@Permute` and `@PermuteVar` annotations
 
 **Files:**
-- Modify: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/Permute.java`
-- Modify: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteVar.java`
-- Test: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/StringSetIterationTest.java`
+- Modify: `permuplate-annotations/src/main/java/org/mvel/permuplate/Permute.java`
+- Modify: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteVar.java`
+- Test: `permuplate-tests/src/test/java/org/mvel/permuplate/StringSetIterationTest.java`
 
 - [ ] **Step 1.1: Write the failing test**
 
-Create `permuplate-tests/src/test/java/io/quarkiverse/permuplate/StringSetIterationTest.java`:
+Create `permuplate-tests/src/test/java/org/mvel/permuplate/StringSetIterationTest.java`:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
@@ -52,7 +52,7 @@ import static com.google.testing.compile.CompilationSubject.assertThat;
 import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 import org.junit.Test;
 
 public class StringSetIterationTest {
@@ -75,7 +75,7 @@ public class StringSetIterationTest {
     public void testStringSetGeneratesClassForEachValue() {
         Compilation compilation = compile("io.example.ToTypeFunction",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
                 "@Permute(varName=\"T\", values={\"Byte\",\"Short\",\"Int\"},\n" +
                 "         className=\"To${T}Function\")\n" +
                 "public interface ToTypeFunction {}");
@@ -170,9 +170,9 @@ Expected: BUILD SUCCESS on the annotations module.
 - [ ] **Step 1.7: Commit annotations only**
 
 ```bash
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/Permute.java \
-        permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteVar.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/StringSetIterationTest.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/Permute.java \
+        permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteVar.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/StringSetIterationTest.java
 git commit -m "feat(annotations): add values[] to @Permute and @PermuteVar; make from/to optional
 
 Refs #27.
@@ -189,12 +189,12 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 2: Update PermuteConfig and buildAllCombinations()
 
 **Files:**
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteConfig.java`
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteVarConfig.java` (find this file — it may be a nested class in PermuteConfig.java or a separate file; read it first)
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteConfig.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteVarConfig.java` (find this file — it may be a nested class in PermuteConfig.java or a separate file; read it first)
 
 - [ ] **Step 2.1: Read PermuteConfig.java and PermuteVarConfig.java in full**
 
-Read `/Users/mdproctor/claude/permuplate/permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteConfig.java` in full. Search for `PermuteVarConfig` to find where it is defined (nested class or separate file). Read that definition in full too.
+Read `/Users/mdproctor/claude/permuplate/permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteConfig.java` in full. Search for `PermuteVarConfig` to find where it is defined (nested class or separate file). Read that definition in full too.
 
 - [ ] **Step 2.2: Update PermuteVarConfig to add String[] values**
 
@@ -237,7 +237,7 @@ this.values = values == null ? new String[0] : values;
 
 Update `PermuteConfig.from(Permute permute)` factory to pass the values:
 ```java
-public static PermuteConfig from(io.quarkiverse.permuplate.Permute permute) {
+public static PermuteConfig from(org.mvel.permuplate.Permute permute) {
     return new PermuteConfig(
             permute.varName(),
             permute.from(),             // "" when values is used
@@ -254,7 +254,7 @@ public static PermuteConfig from(io.quarkiverse.permuplate.Permute permute) {
 
 Also update `PermuteVarConfig.from(PermuteVar[])`:
 ```java
-public static PermuteVarConfig[] from(io.quarkiverse.permuplate.PermuteVar[] extraVars) {
+public static PermuteVarConfig[] from(org.mvel.permuplate.PermuteVar[] extraVars) {
     PermuteVarConfig[] result = new PermuteVarConfig[extraVars.length];
     for (int i = 0; i < extraVars.length; i++) {
         result[i] = new PermuteVarConfig(
@@ -347,8 +347,8 @@ Expected: BUILD SUCCESS on the core module.
 - [ ] **Step 2.6: Commit**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteConfig.java \
-        permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteVarConfig.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteConfig.java \
+        permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteVarConfig.java
 git commit -m "feat(core): string-set path in buildAllCombinations(); add values[] to PermuteConfig/PermuteVarConfig
 
 Refs #27.
@@ -365,8 +365,8 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 3: APT processor — validation and string-set support
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
-- Test: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/StringSetIterationTest.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
+- Test: `permuplate-tests/src/test/java/org/mvel/permuplate/StringSetIterationTest.java`
 
 - [ ] **Step 3.1: Write failing tests**
 
@@ -381,8 +381,8 @@ Add to `StringSetIterationTest.java` after `testStringSetGeneratesClassForEachVa
     public void testStringVariableAvailableInJexlExpressions() {
         Compilation compilation = compile("io.example.ToTypeFunction",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteDeclr;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteDeclr;\n" +
                 "@Permute(varName=\"T\", values={\"Byte\",\"Short\"},\n" +
                 "         className=\"To${T}Function\")\n" +
                 "public class ToTypeFunction {\n" +
@@ -407,7 +407,7 @@ Add to `StringSetIterationTest.java` after `testStringSetGeneratesClassForEachVa
     public void testValuesAndFromToMutuallyExclusiveError() {
         Compilation compilation = compile("io.example.ToTypeFunction",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
                 "@Permute(varName=\"T\", values={\"Byte\"}, from=\"1\", to=\"3\",\n" +
                 "         className=\"To${T}Function\")\n" +
                 "public interface ToTypeFunction {}");
@@ -423,7 +423,7 @@ Add to `StringSetIterationTest.java` after `testStringSetGeneratesClassForEachVa
     public void testMissingBothValuesAndFromToIsError() {
         Compilation compilation = compile("io.example.ToTypeFunction",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
                 "@Permute(varName=\"T\", className=\"To${T}Function\")\n" +
                 "public interface ToTypeFunction {}");
 
@@ -438,7 +438,7 @@ Add to `StringSetIterationTest.java` after `testStringSetGeneratesClassForEachVa
     public void testEmptyValuesArrayIsError() {
         Compilation compilation = compile("io.example.ToTypeFunction",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
                 "@Permute(varName=\"T\", values={}, className=\"To${T}Function\")\n" +
                 "public interface ToTypeFunction {}");
 
@@ -472,7 +472,7 @@ Find the section in `processTypePermutation()` where the annotation is read and 
 
         if (hasValues && (hasFrom || hasTo)) {
             AnnotationMirror permuteMirror = findAnnotationMirror(typeElement,
-                    "io.quarkiverse.permuplate.Permute");
+                    "org.mvel.permuplate.Permute");
             AnnotationValue valuesVal = findAnnotationValue(permuteMirror, "values");
             error("@Permute 'values' and 'from'/'to' are mutually exclusive — use one or the other",
                     typeElement, permuteMirror, valuesVal);
@@ -480,7 +480,7 @@ Find the section in `processTypePermutation()` where the annotation is read and 
         }
         if (!hasValues && (!hasFrom || !hasTo)) {
             AnnotationMirror permuteMirror = findAnnotationMirror(typeElement,
-                    "io.quarkiverse.permuplate.Permute");
+                    "org.mvel.permuplate.Permute");
             error("@Permute requires either 'values' (non-empty) or both 'from' and 'to'",
                     typeElement, permuteMirror, null);
             return;
@@ -488,7 +488,7 @@ Find the section in `processTypePermutation()` where the annotation is read and 
         if (hasValues && values.length == 0) {
             // Covered by !hasValues check above, but explicit for clarity
             AnnotationMirror permuteMirror = findAnnotationMirror(typeElement,
-                    "io.quarkiverse.permuplate.Permute");
+                    "org.mvel.permuplate.Permute");
             error("@Permute 'values' must not be empty — provide at least one string",
                     typeElement, permuteMirror, findAnnotationValue(permuteMirror, "values"));
             return;
@@ -502,7 +502,7 @@ Find the section in `processTypePermutation()` where the annotation is read and 
             int toVal = baseCtx.evaluateInt(permute.to());
             if (fromVal > toVal) {
                 AnnotationMirror permuteMirror = findAnnotationMirror(typeElement,
-                        "io.quarkiverse.permuplate.Permute");
+                        "org.mvel.permuplate.Permute");
                 error("@Permute from=" + fromVal + " must be <= to=" + toVal,
                         typeElement, permuteMirror,
                         findAnnotationValue(permuteMirror, "from"));
@@ -536,8 +536,8 @@ Expected: BUILD SUCCESS (174+ tests, 0 failures).
 - [ ] **Step 3.6: Commit**
 
 ```bash
-git add permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/StringSetIterationTest.java
+git add permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/StringSetIterationTest.java
 git commit -m "feat(processor): validate values XOR from/to; string-set generation working
 
 Refs #27.
@@ -556,8 +556,8 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 4: Maven plugin — AnnotationReader reads values
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/AnnotationReader.java`
-- Test: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/StringSetIterationTest.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/AnnotationReader.java`
+- Test: `permuplate-tests/src/test/java/org/mvel/permuplate/StringSetIterationTest.java`
 
 - [ ] **Step 4.1: Write the failing InlineGenerationTest**
 
@@ -573,8 +573,8 @@ Add to `StringSetIterationTest.java`:
     public void testStringSetInInlineMode() throws Exception {
         String parentSrc =
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteDeclr;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteDeclr;\n" +
                 "public class Converters {\n" +
                 "    @Permute(varName=\"T\", values={\"Byte\",\"Short\"},\n" +
                 "             className=\"To${T}Function\", inline=true, keepTemplate=false)\n" +
@@ -594,14 +594,14 @@ Add to `StringSetIterationTest.java`:
                         .map(m -> (com.github.javaparser.ast.body.ClassOrInterfaceDeclaration) m)
                         .findFirst().orElseThrow();
 
-        io.quarkiverse.permuplate.maven.AnnotationReader reader =
-                new io.quarkiverse.permuplate.maven.AnnotationReader();
-        io.quarkiverse.permuplate.core.PermuteConfig config = reader.readPermuteConfig(template);
+        org.mvel.permuplate.maven.AnnotationReader reader =
+                new org.mvel.permuplate.maven.AnnotationReader();
+        org.mvel.permuplate.core.PermuteConfig config = reader.readPermuteConfig(template);
         java.util.List<java.util.Map<String, Object>> allCombinations =
-                io.quarkiverse.permuplate.core.PermuteConfig.buildAllCombinations(config);
+                org.mvel.permuplate.core.PermuteConfig.buildAllCombinations(config);
 
         com.github.javaparser.ast.CompilationUnit result =
-                new io.quarkiverse.permuplate.maven.InlineGenerator()
+                new org.mvel.permuplate.maven.InlineGenerator()
                         .generate(cu, template, config, allCombinations);
 
         String output = result.toString();
@@ -658,11 +658,11 @@ Open `AnnotationReader.java`. Read it in full first to understand `readPermute()
         String from      = values.length > 0 ? "" : optionalStringOrInt(ann, "from");  // optional now
         String to        = values.length > 0 ? "" : optionalStringOrInt(ann, "to");    // optional now
         String[] strings = readStringArray(ann, "strings");
-        io.quarkiverse.permuplate.core.PermuteVarConfig[] extraVars = readExtraVars(ann);
+        org.mvel.permuplate.core.PermuteVarConfig[] extraVars = readExtraVars(ann);
         boolean inline        = readBoolean(ann, "inline",        false);
         boolean keepTemplate  = readBoolean(ann, "keepTemplate",  false);
 
-        return new io.quarkiverse.permuplate.core.PermuteConfig(
+        return new org.mvel.permuplate.core.PermuteConfig(
                 varName, from, to, values, className, strings, extraVars, inline, keepTemplate);
     }
 ```
@@ -672,7 +672,7 @@ Note: Read the file to find the exact method name and pattern — it may be `rea
 **Step 4.3c: Update `readExtraVars()`** to also read `values` from each `@PermuteVar`:
 
 ```java
-    private io.quarkiverse.permuplate.core.PermuteVarConfig[] readExtraVars(
+    private org.mvel.permuplate.core.PermuteVarConfig[] readExtraVars(
             NormalAnnotationExpr ann) {
         // ... existing code to get the extraVars array annotation
         // For each inner @PermuteVar NormalAnnotationExpr:
@@ -680,7 +680,7 @@ Note: Read the file to find the exact method name and pattern — it may be `rea
         String[] values  = readStringArray(innerAnn, "values");  // NEW
         String from      = values.length > 0 ? "" : optionalStringOrInt(innerAnn, "from");
         String to        = values.length > 0 ? "" : optionalStringOrInt(innerAnn, "to");
-        return new io.quarkiverse.permuplate.core.PermuteVarConfig(varName, from, to, values);
+        return new org.mvel.permuplate.core.PermuteVarConfig(varName, from, to, values);
     }
 ```
 
@@ -704,8 +704,8 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 4.6: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/AnnotationReader.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/StringSetIterationTest.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/AnnotationReader.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/StringSetIterationTest.java
 git commit -m "feat(maven-plugin): AnnotationReader reads values[] from @Permute and @PermuteVar
 
 Refs #27.
@@ -721,11 +721,11 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 5: IntelliJ plugin — indexes and element resolver
 
 **Files:**
-- Modify: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteTemplateIndex.java`
-- Modify: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteGeneratedIndex.java`
-- Modify: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteElementResolver.java`
-- Test: `permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/index/PermuteTemplateIndexTest.java`
-- Test: `permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/index/PermuteElementResolverTest.java`
+- Modify: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteTemplateIndex.java`
+- Modify: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteGeneratedIndex.java`
+- Modify: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteElementResolver.java`
+- Test: `permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/index/PermuteTemplateIndexTest.java`
+- Test: `permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/index/PermuteElementResolverTest.java`
 
 - [ ] **Step 5.1: Write failing tests**
 
@@ -740,7 +740,7 @@ In `PermuteTemplateIndexTest.java`, add after the existing tests:
     public void testForwardIndexWithStringSetValues() {
         myFixture.configureByText("ToTypeFunction.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
                 "@Permute(varName=\"T\", values={\"Byte\",\"Short\",\"Int\"},\n" +
                 "         className=\"To${T}Function\")\n" +
                 "public interface ToTypeFunction {}");
@@ -769,7 +769,7 @@ In `PermuteElementResolverTest.java`, add:
     public void testFindTemplateClassViaFallbackPsiScanWithStringSet() {
         myFixture.addFileToProject("ToTypeFunction.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
                 "@Permute(varName=\"T\", values={\"Byte\",\"Short\"},\n" +
                 "         className=\"To${T}Function\")\n" +
                 "public interface ToTypeFunction {}");
@@ -787,8 +787,8 @@ In `PermuteElementResolverTest.java`, add:
 ```bash
 cd /Users/mdproctor/claude/permuplate/permuplate-intellij-plugin
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
-  --tests "io.quarkiverse.permuplate.intellij.index.PermuteTemplateIndexTest.testForwardIndexWithStringSetValues" \
-  --tests "io.quarkiverse.permuplate.intellij.index.PermuteElementResolverTest.testFindTemplateClassViaFallbackPsiScanWithStringSet" \
+  --tests "org.mvel.permuplate.intellij.index.PermuteTemplateIndexTest.testForwardIndexWithStringSetValues" \
+  --tests "org.mvel.permuplate.intellij.index.PermuteElementResolverTest.testFindTemplateClassViaFallbackPsiScanWithStringSet" \
   2>&1 | grep -E "PASSED|FAILED|BUILD" | head -10
 ```
 
@@ -951,8 +951,8 @@ Also replace the existing single-level `fromVal`/`toVal` reads with:
 
 ```bash
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
-  --tests "io.quarkiverse.permuplate.intellij.index.PermuteTemplateIndexTest.testForwardIndexWithStringSetValues" \
-  --tests "io.quarkiverse.permuplate.intellij.index.PermuteElementResolverTest.testFindTemplateClassViaFallbackPsiScanWithStringSet" \
+  --tests "org.mvel.permuplate.intellij.index.PermuteTemplateIndexTest.testForwardIndexWithStringSetValues" \
+  --tests "org.mvel.permuplate.intellij.index.PermuteElementResolverTest.testFindTemplateClassViaFallbackPsiScanWithStringSet" \
   2>&1 | grep -E "PASSED|FAILED|BUILD" | head -10
 ```
 
@@ -970,11 +970,11 @@ Expected: BUILD SUCCESSFUL, 66 tests, 0 failures.
 
 ```bash
 cd /Users/mdproctor/claude/permuplate
-git add permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteTemplateIndex.java \
-        permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteGeneratedIndex.java \
-        permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteElementResolver.java \
-        permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/index/PermuteTemplateIndexTest.java \
-        permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/index/PermuteElementResolverTest.java
+git add permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteTemplateIndex.java \
+        permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteGeneratedIndex.java \
+        permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteElementResolver.java \
+        permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/index/PermuteTemplateIndexTest.java \
+        permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/index/PermuteElementResolverTest.java
 git commit -m "feat(plugin): string-set values[] support in indexes and element resolver
 
 Refs #27.

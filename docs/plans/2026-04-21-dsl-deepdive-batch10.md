@@ -42,17 +42,17 @@ Fast targeted build: `cd permuplate-mvn-examples && /opt/homebrew/bin/mvn test`
 **Goal:** When `@PermuteReturn(className=X)` resolves at arity `i`, auto-rename any `new SeedClass<>(...)` in the method body whose type family matches `X`'s family — eliminating four `@PermuteDeclr TYPE_USE` uses in the DSL.
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
-- New test: `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/ConstructorCoherenceTest.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
+- New test: `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/ConstructorCoherenceTest.java`
 - Modify (post-test): `permuplate-mvn-examples/src/main/permuplate/.../JoinBuilder.java`
 - Modify (post-test): `permuplate-mvn-examples/src/main/permuplate/.../ExtendsRuleMixin.java`
 
 - [ ] **Step 1.1: Write the failing test**
 
-Create `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/ConstructorCoherenceTest.java`:
+Create `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/ConstructorCoherenceTest.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -120,8 +120,8 @@ private static void renameConstructorsToMatchReturn(
     // Skip string-template methods — their bodies contain literals, not AST nodes.
     boolean hasPermuteBody = method.getAnnotations().stream().anyMatch(a -> {
         String n = a.getNameAsString();
-        return n.equals("PermuteBody") || n.equals("io.quarkiverse.permuplate.PermuteBody")
-                || n.equals("PermuteBodies") || n.equals("io.quarkiverse.permuplate.PermuteBodies");
+        return n.equals("PermuteBody") || n.equals("org.mvel.permuplate.PermuteBody")
+                || n.equals("PermuteBodies") || n.equals("org.mvel.permuplate.PermuteBodies");
     });
     if (hasPermuteBody) return;
     if (method.getBody().isEmpty()) return;
@@ -253,7 +253,7 @@ Note: `@PermuteReturn(className="JoinBuilder.Join${j-1}First")` resolves the fam
 
 Check if `PermuteDeclr` is still imported/used in JoinBuilder after removing the four TYPE_USE uses. The import line is:
 ```java
-import io.quarkiverse.permuplate.PermuteDeclr;
+import org.mvel.permuplate.PermuteDeclr;
 ```
 Remove it only if no other `@PermuteDeclr` annotations remain. (ExtendsRuleMixin still uses it on the parameter type `@PermuteDeclr(type="Join${j}Second<...>")` so its import stays.)
 
@@ -269,10 +269,10 @@ Expected: BUILD SUCCESS, all tests pass.
 - [ ] **Step 1.12: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
-        permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java \
-        permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/ExtendsRuleMixin.java \
-        permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/ConstructorCoherenceTest.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
+        permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java \
+        permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/ExtendsRuleMixin.java \
+        permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/ConstructorCoherenceTest.java
 git commit -m "feat: constructor-coherence inference — auto-rename new SeedClass<>() to match @PermuteReturn"
 ```
 
@@ -293,7 +293,7 @@ git commit -m "feat: constructor-coherence inference — auto-rename new SeedCla
 Create `permuplate-mvn-examples/src/test/java/.../NonTemplateMixinTest.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -352,11 +352,11 @@ private void processNonTemplateMixins(List<CompilationUnit> allTemplateCus) thro
         for (TypeDeclaration<?> td : List.copyOf(cu.getTypes())) {
             boolean hasMixin = td.getAnnotations().stream().anyMatch(a -> {
                 String n = a.getNameAsString();
-                return n.equals("PermuteMixin") || n.equals("io.quarkiverse.permuplate.PermuteMixin");
+                return n.equals("PermuteMixin") || n.equals("org.mvel.permuplate.PermuteMixin");
             });
             boolean hasPermute = td.getAnnotations().stream().anyMatch(a -> {
                 String n = a.getNameAsString();
-                return n.equals("Permute") || n.equals("io.quarkiverse.permuplate.Permute");
+                return n.equals("Permute") || n.equals("org.mvel.permuplate.Permute");
             });
             if (!hasMixin || hasPermute) continue;
             if (!(td instanceof ClassOrInterfaceDeclaration coid)) continue;
@@ -375,11 +375,11 @@ private void processNonTemplateMixins(List<CompilationUnit> allTemplateCus) thro
             // Synthesize a single-iteration PermuteConfig that keeps the class name unchanged.
             PermuteConfig syntheticConfig = new PermuteConfig(
                     "i", "1", "1", className,
-                    new String[0], new io.quarkiverse.permuplate.core.PermuteVarConfig[0],
+                    new String[0], new org.mvel.permuplate.core.PermuteVarConfig[0],
                     true, false);
 
             List<java.util.Map<String, Object>> combos =
-                    io.quarkiverse.permuplate.core.PermuteConfig.buildAllCombinations(syntheticConfig);
+                    org.mvel.permuplate.core.PermuteConfig.buildAllCombinations(syntheticConfig);
 
             CompilationUnit outputCu = InlineGenerator.generate(workCu, workTd, syntheticConfig, combos);
 
@@ -472,14 +472,14 @@ Remove unused `Permute` import if present.
 - [ ] **Step 2.7: Delete the old template files from git**
 
 ```bash
-git rm permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/RuleBuilderTemplate.java
-git rm permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/ParametersFirstTemplate.java
+git rm permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/RuleBuilderTemplate.java
+git rm permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/ParametersFirstTemplate.java
 ```
 
 Then add the new files:
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/RuleBuilder.java
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/ParametersFirst.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/RuleBuilder.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/ParametersFirst.java
 ```
 
 - [ ] **Step 2.8: Build and run all tests**
@@ -521,11 +521,11 @@ To:
 - [ ] **Step 2.10: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/PermuteMojo.java \
-        permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteMixin.java \
-        permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/RuleBuilder.java \
-        permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/ParametersFirst.java \
-        permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/NonTemplateMixinTest.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/PermuteMojo.java \
+        permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteMixin.java \
+        permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/RuleBuilder.java \
+        permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/ParametersFirst.java \
+        permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/NonTemplateMixinTest.java
 git commit -m "feat: @PermuteMixin on non-template classes — eliminates dummy @Permute(from=1,to=1)"
 ```
 
@@ -542,10 +542,10 @@ git commit -m "feat: @PermuteMixin on non-template classes — eliminates dummy 
 
 - [ ] **Step 3.1: Create the annotation**
 
-Create `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteNew.java`:
+Create `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteNew.java`:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -586,7 +586,7 @@ public @interface PermuteNew {
 Create `permuplate-mvn-examples/src/test/java/.../PermuteNewTest.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -637,7 +637,7 @@ private static void applyPermuteNew(ClassOrInterfaceDeclaration classDecl, Evalu
         com.github.javaparser.ast.type.ClassOrInterfaceType type = oce.getType();
         type.getAnnotations().stream()
                 .filter(a -> a.getNameAsString().equals("PermuteNew")
-                        || a.getNameAsString().equals("io.quarkiverse.permuplate.PermuteNew"))
+                        || a.getNameAsString().equals("org.mvel.permuplate.PermuteNew"))
                 .findFirst()
                 .ifPresent(ann -> {
                     String classNameExpr = null;
@@ -679,7 +679,7 @@ applyPermuteNew(coid, ctx);
 
 In `stripPermuteAnnotations`, add to the `PERMUPLATE_ANNOTATIONS` set:
 ```java
-"PermuteNew", "io.quarkiverse.permuplate.PermuteNew",
+"PermuteNew", "org.mvel.permuplate.PermuteNew",
 ```
 
 - [ ] **Step 3.6: Build and run all tests**
@@ -694,9 +694,9 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 3.7: Commit**
 
 ```bash
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteNew.java \
-        permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
-        permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/PermuteNewTest.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteNew.java \
+        permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
+        permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/PermuteNewTest.java
 git commit -m "feat: @PermuteNew(className=...) TYPE_USE annotation for explicit constructor renaming"
 ```
 
@@ -719,7 +719,7 @@ git commit -m "feat: @PermuteNew(className=...) TYPE_USE annotation for explicit
 Create `permuplate-mvn-examples/src/test/java/.../VariableFilterExtTest.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -790,16 +790,16 @@ This matches `filterVar` signature: `filterVar(Variable<V1> v1, ..., Variable<V4
 
 - [ ] **Step 4.2: Create `VariableFilterMixin.java`**
 
-Create `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/VariableFilterMixin.java`:
+Create `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/VariableFilterMixin.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
-import io.quarkiverse.permuplate.PermuteDeclr;
-import io.quarkiverse.permuplate.PermuteBody;
-import io.quarkiverse.permuplate.PermuteMethod;
-import io.quarkiverse.permuplate.PermuteParam;
-import io.quarkiverse.permuplate.PermuteTypeParam;
+import org.mvel.permuplate.PermuteDeclr;
+import org.mvel.permuplate.PermuteBody;
+import org.mvel.permuplate.PermuteMethod;
+import org.mvel.permuplate.PermuteParam;
+import org.mvel.permuplate.PermuteTypeParam;
 
 /**
  * Mixin providing typed {@code addVariableFilter} overloads for m=2..6 variables.
@@ -862,14 +862,14 @@ Also **remove** the two existing hand-coded overloads (`addVariableFilter(v1, v2
 - [ ] **Step 4.4: Move `RuleDefinition.java` to `src/main/permuplate/` and add `@PermuteMixin`**
 
 ```bash
-git mv permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleDefinition.java \
-       permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/RuleDefinition.java
+git mv permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleDefinition.java \
+       permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/RuleDefinition.java
 ```
 
 In the moved `RuleDefinition.java`, add the import and annotation at the class declaration:
 
 ```java
-import io.quarkiverse.permuplate.PermuteMixin;
+import org.mvel.permuplate.PermuteMixin;
 
 // ...
 
@@ -907,10 +907,10 @@ Expected: BUILD SUCCESS. `VariableFilterExtTest` passes. All existing tests pass
 - [ ] **Step 4.7: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/VariableFilterMixin.java \
-        permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/RuleDefinition.java \
-        permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java \
-        permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/VariableFilterExtTest.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/VariableFilterMixin.java \
+        permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/RuleDefinition.java \
+        permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java \
+        permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/VariableFilterExtTest.java
 git commit -m "feat: addVariableFilter m=2..6 via @PermuteMixin + filterVar extended to m=6"
 ```
 
@@ -929,7 +929,7 @@ git commit -m "feat: addVariableFilter m=2..6 via @PermuteMixin + filterVar exte
 Create `permuplate-mvn-examples/src/test/java/.../OOPathReflectionTest.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -1027,8 +1027,8 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 5.5: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/RuleDefinition.java \
-        permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/OOPathReflectionTest.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/RuleDefinition.java \
+        permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/OOPathReflectionTest.java
 git commit -m "fix: createEmptyTuple uses reflection — scales with BaseTuple family automatically"
 ```
 
@@ -1046,10 +1046,10 @@ git commit -m "fix: createEmptyTuple uses reflection — scales with BaseTuple f
 
 - [ ] **Step 6.1: Create the annotation**
 
-Create `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteSealedFamily.java`:
+Create `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteSealedFamily.java`:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -1100,7 +1100,7 @@ public @interface PermuteSealedFamily {
 Create `permuplate-mvn-examples/src/test/java/.../SealedFamilyTest.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -1114,7 +1114,7 @@ class SealedFamilyTest {
     @Test
     void joinBuilderSecond_is_sealed_interface() throws Exception {
         Class<?> iface = Class.forName(
-                "io.quarkiverse.permuplate.example.drools.JoinBuilder$JoinBuilderSecond");
+                "org.mvel.permuplate.example.drools.JoinBuilder$JoinBuilderSecond");
         assertThat(iface.isInterface()).isTrue();
         assertThat(iface.isSealed()).isTrue();
         Class<?>[] permitted = iface.getPermittedSubclasses();
@@ -1124,16 +1124,16 @@ class SealedFamilyTest {
     @Test
     void join1Second_implements_joinBuilderSecond() throws Exception {
         Class<?> iface = Class.forName(
-                "io.quarkiverse.permuplate.example.drools.JoinBuilder$JoinBuilderSecond");
+                "org.mvel.permuplate.example.drools.JoinBuilder$JoinBuilderSecond");
         Class<?> cls = Class.forName(
-                "io.quarkiverse.permuplate.example.drools.JoinBuilder$Join1Second");
+                "org.mvel.permuplate.example.drools.JoinBuilder$Join1Second");
         assertThat(iface.isAssignableFrom(cls)).isTrue();
     }
 
     @Test
     void joinBuilderFirst_is_sealed_interface() throws Exception {
         Class<?> iface = Class.forName(
-                "io.quarkiverse.permuplate.example.drools.JoinBuilder$JoinBuilderFirst");
+                "org.mvel.permuplate.example.drools.JoinBuilder$JoinBuilderFirst");
         assertThat(iface.isInterface()).isTrue();
         assertThat(iface.isSealed()).isTrue();
         assertThat(iface.getPermittedSubclasses()).hasSize(6);
@@ -1177,7 +1177,7 @@ private static void applyPermuteSealedFamily(
 
     templateDecl.getAnnotations().stream()
             .filter(a -> a.getNameAsString().equals("PermuteSealedFamily")
-                    || a.getNameAsString().equals("io.quarkiverse.permuplate.PermuteSealedFamily"))
+                    || a.getNameAsString().equals("org.mvel.permuplate.PermuteSealedFamily"))
             .findFirst()
             .ifPresent(ann -> {
                 String interfaceName = null;
@@ -1249,7 +1249,7 @@ applyPermuteSealedFamily(outputCu, outputParent, templateClassDecl,
         generatedNames, config.keepTemplate, templateClassName);
 ```
 
-Also add `"PermuteSealedFamily"` and `"io.quarkiverse.permuplate.PermuteSealedFamily"` to the `PERMUPLATE_ANNOTATIONS` set in `stripPermuteAnnotations`.
+Also add `"PermuteSealedFamily"` and `"org.mvel.permuplate.PermuteSealedFamily"` to the `PERMUPLATE_ANNOTATIONS` set in `stripPermuteAnnotations`.
 
 - [ ] **Step 6.6: Build the project to verify the new annotation compiles**
 
@@ -1311,7 +1311,7 @@ public static non-sealed class Join0First<END, DS, ...>
 
 Add the `PermuteSealedFamily` import:
 ```java
-import io.quarkiverse.permuplate.PermuteSealedFamily;
+import org.mvel.permuplate.PermuteSealedFamily;
 ```
 
 - [ ] **Step 6.8: Build and run all tests including `SealedFamilyTest`**
@@ -1341,10 +1341,10 @@ Expected: BUILD SUCCESS, all tests pass (count should be 305+ with the new tests
 - [ ] **Step 6.11: Commit**
 
 ```bash
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteSealedFamily.java \
-        permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
-        permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java \
-        permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/SealedFamilyTest.java \
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteSealedFamily.java \
+        permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
+        permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java \
+        permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/SealedFamilyTest.java \
         CLAUDE.md
 git commit -m "feat: @PermuteSealedFamily — auto-generate sealed marker interface for generated families"
 ```

@@ -73,6 +73,6 @@ Update `CLAUDE.md` key decisions table to add:
 
 | Action | Path |
 |---|---|
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/StringSetIterationTest.java` |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/StringSetIterationTest.java` |
 | Modify | `README.md` |
 | Modify | `CLAUDE.md` |

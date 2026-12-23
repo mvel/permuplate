@@ -1,7 +1,7 @@
 # Permuplate Drools DSL Sandbox
 
 **Location:** `permuplate-mvn-examples/`  
-**Package:** `io.quarkiverse.permuplate.example.drools`  
+**Package:** `org.mvel.permuplate.example.drools`  
 **Purpose:** A fully functional, type-safe approximation of the Drools RuleBuilder DSL, built
 using Permuplate's annotation-driven permutation. This sandbox validates Permuplate's ability
 to generate the arity-indexed class families that make up the real Drools API.
@@ -785,7 +785,7 @@ not as a source. As a result, `rd.sourceCount()` does not include the params slo
 
 ## Test Classes
 
-All tests are in `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/`.
+All tests are in `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/`.
 118+ tests across 17 test classes (base class `DroolsDslTestBase` excluded from count).
 
 | Class | Coverage |

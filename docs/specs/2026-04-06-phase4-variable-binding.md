@@ -53,7 +53,7 @@ No new Permuplate core changes required.
 ## Variable<T>
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Typed named binding for cross-fact predicates in the rule DSL.

@@ -14,9 +14,9 @@
 
 | File | Action | Purpose |
 |---|---|---|
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteTypeParamTransformer.java` | Modify | Add propagation to `transformMethod()`; add Step 5 to `transform()`; add 3 private helpers |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteTypeParamTest.java` | Modify | Add 5 tests for standalone method `@PermuteTypeParam`: rename, propagation, `@PermuteDeclr` override, guard, APT e2e |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java` | Modify | Add 1 test for `@PermuteMethod` ternary `from` expression suppression |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteTypeParamTransformer.java` | Modify | Add propagation to `transformMethod()`; add Step 5 to `transform()`; add 3 private helpers |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteTypeParamTest.java` | Modify | Add 5 tests for standalone method `@PermuteTypeParam`: rename, propagation, `@PermuteDeclr` override, guard, APT e2e |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java` | Modify | Add 1 test for `@PermuteMethod` ternary `from` expression suppression |
 | `permuplate-mvn-examples/src/main/permuplate/.../drools/JoinBuilder.java` | Modify | Typed `join()` with `@PermuteTypeParam` + `<B>` + `DataSource<B>`; add `filterLatest` sentinel |
 | `permuplate-mvn-examples/src/test/java/.../drools/RuleBuilderTest.java` | Modify | Remove raw-type constants/suppressions/casts; add 5 new tests |
 | `permuplate-mvn-examples/DROOLS-DSL.md` | Modify | Document dual filter pattern, Drools comparison, ternary mechanism |
@@ -27,7 +27,7 @@
 ## Task 1: Write Failing Tests for Standalone Method @PermuteTypeParam
 
 **Files:**
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteTypeParamTest.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteTypeParamTest.java`
 
 These tests will fail until Task 2 implements the transformer changes.
 
@@ -50,8 +50,8 @@ public void testStandaloneMethodTypeParamRenameAndPropagate() {
     JavaFileObject source = JavaFileObjects.forSourceString("io.example.Gatherer1",
             """
             package io.example;
-            import io.quarkiverse.permuplate.Permute;
-            import io.quarkiverse.permuplate.PermuteTypeParam;
+            import org.mvel.permuplate.Permute;
+            import org.mvel.permuplate.PermuteTypeParam;
             @Permute(varName = "i", from = 2, to = 3, className = "Gatherer${i}")
             public class Gatherer1 {
                 @PermuteTypeParam(varName = "m", from = "${i}", to = "${i}", name = "T${m}")
@@ -81,8 +81,8 @@ public void testPropagationIntoNestedGeneric() {
     JavaFileObject source = JavaFileObjects.forSourceString("io.example.Fetcher1",
             """
             package io.example;
-            import io.quarkiverse.permuplate.Permute;
-            import io.quarkiverse.permuplate.PermuteTypeParam;
+            import org.mvel.permuplate.Permute;
+            import org.mvel.permuplate.PermuteTypeParam;
             @Permute(varName = "i", from = 2, to = 3, className = "Fetcher${i}")
             public class Fetcher1 {
                 @PermuteTypeParam(varName = "m", from = "${i}", to = "${i}", name = "T${m}")
@@ -110,9 +110,9 @@ public void testPermuteDeclrOverridesPropagation() {
     JavaFileObject source = JavaFileObjects.forSourceString("io.example.Dual1",
             """
             package io.example;
-            import io.quarkiverse.permuplate.Permute;
-            import io.quarkiverse.permuplate.PermuteDeclr;
-            import io.quarkiverse.permuplate.PermuteTypeParam;
+            import org.mvel.permuplate.Permute;
+            import org.mvel.permuplate.PermuteDeclr;
+            import org.mvel.permuplate.PermuteTypeParam;
             @Permute(varName = "i", from = 2, to = 3, className = "Dual${i}")
             public class Dual1 {
                 @PermuteTypeParam(varName = "m", from = "${i}", to = "${i}", name = "T${m}")
@@ -144,10 +144,10 @@ public void testPermuteMethodGuardPreventsDoubleProcessing() {
     JavaFileObject source = JavaFileObjects.forSourceString("io.example.Guarded1",
             """
             package io.example;
-            import io.quarkiverse.permuplate.Permute;
-            import io.quarkiverse.permuplate.PermuteMethod;
-            import io.quarkiverse.permuplate.PermuteReturn;
-            import io.quarkiverse.permuplate.PermuteTypeParam;
+            import org.mvel.permuplate.Permute;
+            import org.mvel.permuplate.PermuteMethod;
+            import org.mvel.permuplate.PermuteReturn;
+            import org.mvel.permuplate.PermuteTypeParam;
             @Permute(varName = "i", from = 2, to = 2, className = "Guarded${i}")
             public class Guarded1 {
                 // Standalone: Step 5 should process this
@@ -182,9 +182,9 @@ public void testTypedJoinPatternEndToEnd() {
     JavaFileObject source = JavaFileObjects.forSourceString("io.example.Chain0",
             """
             package io.example;
-            import io.quarkiverse.permuplate.Permute;
-            import io.quarkiverse.permuplate.PermuteReturn;
-            import io.quarkiverse.permuplate.PermuteTypeParam;
+            import org.mvel.permuplate.Permute;
+            import org.mvel.permuplate.PermuteReturn;
+            import org.mvel.permuplate.PermuteTypeParam;
             @Permute(varName = "i", from = 1, to = 3, className = "Chain${i}")
             public class Chain0<
                     @PermuteTypeParam(varName = "k", from = "1", to = "${i}", name = "T${k}") T1> {
@@ -233,7 +233,7 @@ Expected: **5 tests fail**. The generated source will contain `<B> void collect(
 ## Task 2: Implement Propagation in transformMethod() and Step 5 in transform()
 
 **Files:**
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteTypeParamTransformer.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteTypeParamTransformer.java`
 
 - [ ] **Step 1: Add missing imports at the top of the file**
 
@@ -285,7 +285,7 @@ private static String replaceTypeIdentifier(String type, String oldName, String 
 private static boolean hasPermuteDeclrAnnotation(Parameter param) {
     return param.getAnnotations().stream().anyMatch(a -> {
         String n = a.getNameAsString();
-        return n.equals("PermuteDeclr") || n.equals("io.quarkiverse.permuplate.PermuteDeclr");
+        return n.equals("PermuteDeclr") || n.equals("org.mvel.permuplate.PermuteDeclr");
     });
 }
 
@@ -299,7 +299,7 @@ private static boolean hasPermuteDeclrAnnotation(Parameter param) {
 private static boolean isPermuteMethodAnnotated(MethodDeclaration method) {
     return method.getAnnotations().stream().anyMatch(a -> {
         String n = a.getNameAsString();
-        return n.equals("PermuteMethod") || n.equals("io.quarkiverse.permuplate.PermuteMethod");
+        return n.equals("PermuteMethod") || n.equals("org.mvel.permuplate.PermuteMethod");
     });
 }
 ```
@@ -392,8 +392,8 @@ Expected: all existing tests still pass.
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteTypeParamTransformer.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteTypeParamTest.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteTypeParamTransformer.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/PermuteTypeParamTest.java
 git commit -m "$(cat <<'EOF'
 feat(core): standalone method @PermuteTypeParam with parameter-type propagation
 
@@ -418,7 +418,7 @@ EOF
 ## Task 4: Add @PermuteMethod Ternary Suppression Test
 
 **Files:**
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java`
 
 JEXL3 supports ternary `?:` operators. The `@PermuteMethod` `from`/`to` attributes are evaluated via `EvaluationContext.evaluateInt()` which uses JEXL3. The test verifies that `${i > 1 ? i : i+1}` produces an empty range at i=1 (method omitted) and a single clone at i≥2.
 
@@ -447,17 +447,17 @@ public void testTernaryFromExpressionSuppressesAtArity1() {
     String parentSource = """
             package com.example;
             public class Selector {
-                @io.quarkiverse.permuplate.Permute(varName = "i", from = 1, to = 3,
+                @org.mvel.permuplate.Permute(varName = "i", from = 1, to = 3,
                         className = "Sel${i}", inline = true, keepTemplate = false)
                 public static class Sel0 {
                     // Suppressed at i=1 (empty range), one clone at i=2,3
-                    @io.quarkiverse.permuplate.PermuteMethod(
+                    @org.mvel.permuplate.PermuteMethod(
                             varName = "x", from = "${i > 1 ? i : i+1}", to = "${i}",
                             name = "extra")
-                    @io.quarkiverse.permuplate.PermuteReturn(
+                    @org.mvel.permuplate.PermuteReturn(
                             className = "Sel${i}", when = "true")
                     public Object extraSentinel(
-                            @io.quarkiverse.permuplate.PermuteDeclr(type = "String")
+                            @org.mvel.permuplate.PermuteDeclr(type = "String")
                             Object param) { return this; }
 
                     // Regular method always present
@@ -494,7 +494,7 @@ Expected: **1 test passes**.
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java
 git commit -m "$(cat <<'EOF'
 test(core): verify @PermuteMethod ternary from expression suppresses at arity 1
 
@@ -513,18 +513,18 @@ EOF
 ## Task 5: Update JoinBuilder.java — Typed join() and Dual filter()
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java`
+- Modify: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java`
 
 - [ ] **Step 1: Add PermuteMethod import**
 
-Add `import io.quarkiverse.permuplate.PermuteMethod;` to the import block. The full import section becomes:
+Add `import org.mvel.permuplate.PermuteMethod;` to the import block. The full import section becomes:
 
 ```java
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteDeclr;
-import io.quarkiverse.permuplate.PermuteMethod;
-import io.quarkiverse.permuplate.PermuteReturn;
-import io.quarkiverse.permuplate.PermuteTypeParam;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteDeclr;
+import org.mvel.permuplate.PermuteMethod;
+import org.mvel.permuplate.PermuteReturn;
+import org.mvel.permuplate.PermuteTypeParam;
 ```
 
 - [ ] **Step 2: Replace the join() method with the typed version**
@@ -610,7 +610,7 @@ public Object filterLatest(
 ## Task 6: Update RuleBuilderTest — Remove Raw Types and Add New Tests
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java`
+- Modify: `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java`
 
 - [ ] **Step 1: Remove the import and the 5 pre-typed source constants**
 
@@ -765,8 +765,8 @@ If the build fails due to a compile error in JoinBuilder.java (e.g. `DataSource<
 
 ```bash
 git add \
-  permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java \
-  permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java
+  permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java \
+  permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java
 git commit -m "$(cat <<'EOF'
 feat(drools-example): typed join() and dual filter() overloads
 

@@ -73,9 +73,9 @@ See [`permuplate-mvn-examples/DROOLS-DSL.md`](permuplate-mvn-examples/DROOLS-DSL
 ```xml
 <dependencies>
     <dependency>
-        <groupId>io.quarkiverse.permuplate</groupId>
-        <artifactId>quarkus-permuplate-annotations</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <groupId>org.mvel.permuplate</groupId>
+        <artifactId>permuplate-annotations</artifactId>
+        <version>1.0.0-alpha1</version>
     </dependency>
 </dependencies>
 
@@ -88,9 +88,9 @@ See [`permuplate-mvn-examples/DROOLS-DSL.md`](permuplate-mvn-examples/DROOLS-DSL
             <configuration>
                 <annotationProcessorPaths>
                     <path>
-                        <groupId>io.quarkiverse.permuplate</groupId>
-                        <artifactId>quarkus-permuplate-processor</artifactId>
-                        <version>1.0.0-SNAPSHOT</version>
+                        <groupId>org.mvel.permuplate</groupId>
+                        <artifactId>permuplate-processor</artifactId>
+                        <version>1.0.0-alpha1</version>
                     </path>
                     <path>
                         <groupId>com.github.javaparser</groupId>
@@ -153,8 +153,8 @@ The simplest setup. Add `permuplate-processor` to `annotationProcessorPaths` and
 ```xml
 <dependencies>
     <dependency>
-        <groupId>io.quarkiverse.permuplate</groupId>
-        <artifactId>quarkus-permuplate-annotations</artifactId>
+        <groupId>org.mvel.permuplate</groupId>
+        <artifactId>permuplate-annotations</artifactId>
         <version>1.0-SNAPSHOT</version>
     </dependency>
 </dependencies>
@@ -167,8 +167,8 @@ The simplest setup. Add `permuplate-processor` to `annotationProcessorPaths` and
             <configuration>
                 <annotationProcessorPaths>
                     <path>
-                        <groupId>io.quarkiverse.permuplate</groupId>
-                        <artifactId>quarkus-permuplate-processor</artifactId>
+                        <groupId>org.mvel.permuplate</groupId>
+                        <artifactId>permuplate-processor</artifactId>
                         <version>1.0-SNAPSHOT</version>
                     </path>
                     <path>
@@ -206,8 +206,8 @@ The Maven plugin runs in the `generate-sources` phase — before `javac` touches
 ```xml
 <dependencies>
     <dependency>
-        <groupId>io.quarkiverse.permuplate</groupId>
-        <artifactId>quarkus-permuplate-annotations</artifactId>
+        <groupId>org.mvel.permuplate</groupId>
+        <artifactId>permuplate-annotations</artifactId>
         <version>1.0-SNAPSHOT</version>
     </dependency>
 </dependencies>
@@ -215,8 +215,8 @@ The Maven plugin runs in the `generate-sources` phase — before `javac` touches
 <build>
     <plugins>
         <plugin>
-            <groupId>io.quarkiverse.permuplate</groupId>
-            <artifactId>quarkus-permuplate-maven-plugin</artifactId>
+            <groupId>org.mvel.permuplate</groupId>
+            <artifactId>permuplate-maven-plugin</artifactId>
             <version>1.0-SNAPSHOT</version>
             <executions>
                 <execution>

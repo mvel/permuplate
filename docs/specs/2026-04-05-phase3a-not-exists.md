@@ -61,7 +61,7 @@ Two hand-written scope builder classes. Nearly identical — separate classes so
 ### NegationScope.java
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Scope builder returned by {@code JoinNSecond.not()}.

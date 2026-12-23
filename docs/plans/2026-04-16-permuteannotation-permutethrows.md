@@ -34,17 +34,17 @@
 ## Task 1: Annotation files + failing tests
 
 **Files:**
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteAnnotation.java`
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteAnnotations.java`
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteThrows.java`
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteThrowsList.java`
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteAnnotationTransformerTest.java`
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteThrowsTransformerTest.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteAnnotation.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteAnnotations.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteThrows.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteThrowsList.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteAnnotationTransformerTest.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteThrowsTransformerTest.java`
 
 - [ ] **Step 1.1: Create PermuteAnnotation.java**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.*;
 
@@ -75,7 +75,7 @@ public @interface PermuteAnnotation {
 - [ ] **Step 1.2: Create PermuteAnnotations.java**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.*;
 
@@ -90,7 +90,7 @@ public @interface PermuteAnnotations {
 - [ ] **Step 1.3: Create PermuteThrows.java**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.*;
 
@@ -120,7 +120,7 @@ public @interface PermuteThrows {
 - [ ] **Step 1.4: Create PermuteThrowsList.java**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.*;
 
@@ -135,16 +135,16 @@ public @interface PermuteThrowsList {
 - [ ] **Step 1.5: Create PermuteAnnotationTransformerTest.java with 5 failing tests**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
-import static io.quarkiverse.permuplate.ProcessorTestSupport.sourceOf;
+import static org.mvel.permuplate.ProcessorTestSupport.sourceOf;
 
 import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 import org.junit.Test;
 
 public class PermuteAnnotationTransformerTest {
@@ -160,8 +160,8 @@ public class PermuteAnnotationTransformerTest {
     public void testAlwaysApplyOnClass() {
         Compilation c = compile("io.example.Callable1",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteAnnotation;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteAnnotation;\n" +
                 "@Permute(varName=\"i\", from=\"2\", to=\"3\", className=\"Callable${i}\")\n" +
                 "@PermuteAnnotation(value=\"@SuppressWarnings(\\\"unchecked\\\")\")\n" +
                 "public interface Callable1 {}");
@@ -177,8 +177,8 @@ public class PermuteAnnotationTransformerTest {
     public void testConditionalOnClass() {
         Compilation c = compile("io.example.Callable1",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteAnnotation;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteAnnotation;\n" +
                 "@Permute(varName=\"i\", from=\"2\", to=\"3\", className=\"Callable${i}\")\n" +
                 "@PermuteAnnotation(when=\"${i == 2}\", value=\"@FunctionalInterface\")\n" +
                 "public interface Callable1 { void call(); }");
@@ -194,8 +194,8 @@ public class PermuteAnnotationTransformerTest {
     public void testJexlInValue() {
         Compilation c = compile("io.example.Callable1",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteAnnotation;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteAnnotation;\n" +
                 "@Permute(varName=\"i\", from=\"2\", to=\"3\", className=\"Callable${i}\")\n" +
                 "@PermuteAnnotation(value=\"@SuppressWarnings(\\\"arity${i}\\\")\")\n" +
                 "public interface Callable1 {}");
@@ -211,8 +211,8 @@ public class PermuteAnnotationTransformerTest {
     public void testMethodLevel() {
         Compilation c = compile("io.example.Join1",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteAnnotation;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteAnnotation;\n" +
                 "@Permute(varName=\"i\", from=\"2\", to=\"3\", className=\"Join${i}\")\n" +
                 "public class Join1 {\n" +
                 "    @PermuteAnnotation(when=\"${i > 2}\", value=\"@Deprecated\")\n" +
@@ -230,8 +230,8 @@ public class PermuteAnnotationTransformerTest {
     public void testFieldLevel() {
         Compilation c = compile("io.example.Join1",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteAnnotation;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteAnnotation;\n" +
                 "@Permute(varName=\"i\", from=\"2\", to=\"3\", className=\"Join${i}\")\n" +
                 "public class Join1 {\n" +
                 "    @PermuteAnnotation(when=\"${i == 3}\", value=\"@Deprecated\")\n" +
@@ -249,16 +249,16 @@ public class PermuteAnnotationTransformerTest {
 - [ ] **Step 1.6: Create PermuteThrowsTransformerTest.java with 3 failing tests**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
-import static io.quarkiverse.permuplate.ProcessorTestSupport.sourceOf;
+import static org.mvel.permuplate.ProcessorTestSupport.sourceOf;
 
 import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 import org.junit.Test;
 
 public class PermuteThrowsTransformerTest {
@@ -274,8 +274,8 @@ public class PermuteThrowsTransformerTest {
     public void testAlwaysAddThrows() {
         Compilation c = compile("io.example.Join1",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteThrows;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteThrows;\n" +
                 "@Permute(varName=\"i\", from=\"2\", to=\"3\", className=\"Join${i}\")\n" +
                 "public class Join1 {\n" +
                 "    @PermuteThrows(value=\"java.io.IOException\")\n" +
@@ -293,8 +293,8 @@ public class PermuteThrowsTransformerTest {
     public void testConditionalThrows() {
         Compilation c = compile("io.example.Join1",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteThrows;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteThrows;\n" +
                 "@Permute(varName=\"i\", from=\"2\", to=\"3\", className=\"Join${i}\")\n" +
                 "public class Join1 {\n" +
                 "    @PermuteThrows(when=\"${i > 2}\", value=\"java.io.IOException\")\n" +
@@ -313,8 +313,8 @@ public class PermuteThrowsTransformerTest {
     public void testMultipleThrows() {
         Compilation c = compile("io.example.Join1",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.Permute;\n" +
-                "import io.quarkiverse.permuplate.PermuteThrows;\n" +
+                "import org.mvel.permuplate.Permute;\n" +
+                "import org.mvel.permuplate.PermuteThrows;\n" +
                 "@Permute(varName=\"i\", from=\"2\", to=\"3\", className=\"Join${i}\")\n" +
                 "public class Join1 {\n" +
                 "    @PermuteThrows(value=\"java.io.IOException\")\n" +
@@ -351,12 +351,12 @@ Expected: FAIL — import not found for `PermuteAnnotation`/`PermuteThrows`.
 - [ ] **Step 1.9: Stage and commit**
 
 ```bash
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteAnnotation.java \
-        permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteAnnotations.java \
-        permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteThrows.java \
-        permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteThrowsList.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteAnnotationTransformerTest.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteThrowsTransformerTest.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteAnnotation.java \
+        permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteAnnotations.java \
+        permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteThrows.java \
+        permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteThrowsList.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/PermuteAnnotationTransformerTest.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/PermuteThrowsTransformerTest.java
 git commit -m "feat(annotations): add @PermuteAnnotation and @PermuteThrows with failing tests
 
 Refs #31, #32, #30.
@@ -369,21 +369,21 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 2: PermuteAnnotationTransformer + pipeline integration
 
 **Files:**
-- Create: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteAnnotationTransformer.java`
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+- Create: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteAnnotationTransformer.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 
 - [ ] **Step 2.1: Create PermuteAnnotationTransformer.java**
 
 ```java
-package io.quarkiverse.permuplate.core;
+package org.mvel.permuplate.core;
 
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.*;
 import com.github.javaparser.ast.expr.*;
 import com.github.javaparser.ast.nodeTypes.NodeWithAnnotations;
-import io.quarkiverse.permuplate.core.EvaluationContext;
+import org.mvel.permuplate.core.EvaluationContext;
 
 import javax.annotation.processing.Messager;
 import javax.tools.Diagnostic;
@@ -400,9 +400,9 @@ import java.util.List;
 public class PermuteAnnotationTransformer {
 
     private static final String SIMPLE     = "PermuteAnnotation";
-    private static final String FQ         = "io.quarkiverse.permuplate.PermuteAnnotation";
+    private static final String FQ         = "org.mvel.permuplate.PermuteAnnotation";
     private static final String SIMPLE_CTR = "PermuteAnnotations";
-    private static final String FQ_CTR     = "io.quarkiverse.permuplate.PermuteAnnotations";
+    private static final String FQ_CTR     = "org.mvel.permuplate.PermuteAnnotations";
 
     public static void transform(TypeDeclaration<?> classDecl,
                                   EvaluationContext ctx,
@@ -504,7 +504,7 @@ Open `PermuteProcessor.java`. Find the call to `PermuteStatementsTransformer.tra
         PermuteStatementsTransformer.transform(classDecl, ctx);
 
         // Conditional annotation and throws additions — run last
-        io.quarkiverse.permuplate.core.PermuteAnnotationTransformer.transform(
+        org.mvel.permuplate.core.PermuteAnnotationTransformer.transform(
                 classDecl, ctx, processingEnv.getMessager());
 ```
 
@@ -518,7 +518,7 @@ Open `InlineGenerator.java`. Find both pipeline branches:
 
 ```java
                 PermuteStatementsTransformer.transform(generated, ctx);
-                io.quarkiverse.permuplate.core.PermuteAnnotationTransformer.transform(
+                org.mvel.permuplate.core.PermuteAnnotationTransformer.transform(
                         generated, ctx, null);
 ```
 
@@ -526,7 +526,7 @@ Open `InlineGenerator.java`. Find both pipeline branches:
 
 ```java
                 PermuteValueTransformer.transform(generated, ctx);
-                io.quarkiverse.permuplate.core.PermuteAnnotationTransformer.transform(
+                org.mvel.permuplate.core.PermuteAnnotationTransformer.transform(
                         generated, ctx, null);
 ```
 
@@ -549,9 +549,9 @@ Expected: 5/5 PASS.
 - [ ] **Step 2.6: Stage and commit**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteAnnotationTransformer.java \
-        permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-        permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteAnnotationTransformer.java \
+        permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+        permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
 git commit -m "feat(core): PermuteAnnotationTransformer — conditional annotations on generated elements
 
 Refs #31, #30.
@@ -568,20 +568,20 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 3: PermuteThrowsTransformer + pipeline integration
 
 **Files:**
-- Create: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteThrowsTransformer.java`
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+- Create: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteThrowsTransformer.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 
 - [ ] **Step 3.1: Create PermuteThrowsTransformer.java**
 
 ```java
-package io.quarkiverse.permuplate.core;
+package org.mvel.permuplate.core;
 
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.body.*;
 import com.github.javaparser.ast.expr.*;
 import com.github.javaparser.ast.type.ReferenceType;
-import io.quarkiverse.permuplate.core.EvaluationContext;
+import org.mvel.permuplate.core.EvaluationContext;
 
 import javax.annotation.processing.Messager;
 import javax.tools.Diagnostic;
@@ -597,9 +597,9 @@ import java.util.List;
 public class PermuteThrowsTransformer {
 
     private static final String SIMPLE     = "PermuteThrows";
-    private static final String FQ         = "io.quarkiverse.permuplate.PermuteThrows";
+    private static final String FQ         = "org.mvel.permuplate.PermuteThrows";
     private static final String SIMPLE_CTR = "PermuteThrowsList";
-    private static final String FQ_CTR     = "io.quarkiverse.permuplate.PermuteThrowsList";
+    private static final String FQ_CTR     = "org.mvel.permuplate.PermuteThrowsList";
 
     public static void transform(TypeDeclaration<?> classDecl,
                                   EvaluationContext ctx,
@@ -689,9 +689,9 @@ public class PermuteThrowsTransformer {
 After the `PermuteAnnotationTransformer` call added in Task 2, add:
 
 ```java
-        io.quarkiverse.permuplate.core.PermuteAnnotationTransformer.transform(
+        org.mvel.permuplate.core.PermuteAnnotationTransformer.transform(
                 classDecl, ctx, processingEnv.getMessager());
-        io.quarkiverse.permuplate.core.PermuteThrowsTransformer.transform(
+        org.mvel.permuplate.core.PermuteThrowsTransformer.transform(
                 classDecl, ctx, processingEnv.getMessager());
 ```
 
@@ -700,7 +700,7 @@ After the `PermuteAnnotationTransformer` call added in Task 2, add:
 In both the COID and record branches, after the `PermuteAnnotationTransformer` call added in Task 2, add:
 
 ```java
-                io.quarkiverse.permuplate.core.PermuteThrowsTransformer.transform(
+                org.mvel.permuplate.core.PermuteThrowsTransformer.transform(
                         generated, ctx, null);
 ```
 
@@ -725,9 +725,9 @@ Expected: 201 tests (193 existing + 8 new), 0 failures.
 - [ ] **Step 3.6: Stage and commit**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteThrowsTransformer.java \
-        permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-        permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteThrowsTransformer.java \
+        permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+        permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
 git commit -m "feat(core): PermuteThrowsTransformer — conditional throws clause additions
 
 Refs #32, #30.
@@ -744,8 +744,8 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 4: IntelliJ inspections
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/inspection/PermuteAnnotationValueInspection.java`
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/inspection/PermuteThrowsTypeInspection.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/inspection/PermuteAnnotationValueInspection.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/inspection/PermuteThrowsTypeInspection.java`
 - Modify: `permuplate-intellij-plugin/src/main/resources/META-INF/plugin.xml`
 
 Read `AnnotationStringInspection.java` and `plugin.xml` in full before implementing — they show the exact inspection registration pattern.
@@ -753,7 +753,7 @@ Read `AnnotationStringInspection.java` and `plugin.xml` in full before implement
 - [ ] **Step 4.1: Create PermuteAnnotationValueInspection.java**
 
 ```java
-package io.quarkiverse.permuplate.intellij.inspection;
+package org.mvel.permuplate.intellij.inspection;
 
 import com.github.javaparser.StaticJavaParser;
 import com.intellij.codeInspection.*;
@@ -781,7 +781,7 @@ public class PermuteAnnotationValueInspection extends LocalInspectionTool {
             public void visitAnnotation(@NotNull PsiAnnotation annotation) {
                 String fqn = annotation.getQualifiedName();
                 if (fqn == null) return;
-                if (!fqn.equals("io.quarkiverse.permuplate.PermuteAnnotation")
+                if (!fqn.equals("org.mvel.permuplate.PermuteAnnotation")
                         && !fqn.endsWith(".PermuteAnnotation")) return;
 
                 PsiAnnotationMemberValue valueAttr = annotation.findAttributeValue("value");
@@ -806,7 +806,7 @@ public class PermuteAnnotationValueInspection extends LocalInspectionTool {
 - [ ] **Step 4.2: Create PermuteThrowsTypeInspection.java**
 
 ```java
-package io.quarkiverse.permuplate.intellij.inspection;
+package org.mvel.permuplate.intellij.inspection;
 
 import com.github.javaparser.StaticJavaParser;
 import com.intellij.codeInspection.*;
@@ -834,7 +834,7 @@ public class PermuteThrowsTypeInspection extends LocalInspectionTool {
             public void visitAnnotation(@NotNull PsiAnnotation annotation) {
                 String fqn = annotation.getQualifiedName();
                 if (fqn == null) return;
-                if (!fqn.equals("io.quarkiverse.permuplate.PermuteThrows")
+                if (!fqn.equals("org.mvel.permuplate.PermuteThrows")
                         && !fqn.endsWith(".PermuteThrows")) return;
 
                 PsiAnnotationMemberValue valueAttr = annotation.findAttributeValue("value");
@@ -865,14 +865,14 @@ Open `permuplate-intellij-plugin/src/main/resources/META-INF/plugin.xml`. Find t
                  groupName="Permuplate"
                  enabledByDefault="true"
                  level="WARNING"
-                 implementationClass="io.quarkiverse.permuplate.intellij.inspection.PermuteAnnotationValueInspection"/>
+                 implementationClass="org.mvel.permuplate.intellij.inspection.PermuteAnnotationValueInspection"/>
 
 <localInspection language="JAVA"
                  displayName="@PermuteThrows value type"
                  groupName="Permuplate"
                  enabledByDefault="true"
                  level="WARNING"
-                 implementationClass="io.quarkiverse.permuplate.intellij.inspection.PermuteThrowsTypeInspection"/>
+                 implementationClass="org.mvel.permuplate.intellij.inspection.PermuteThrowsTypeInspection"/>
 ```
 
 - [ ] **Step 4.4: Run IntelliJ plugin tests**
@@ -888,8 +888,8 @@ Expected: BUILD SUCCESSFUL (existing tests still pass; no new plugin tests requi
 
 ```bash
 cd /Users/mdproctor/claude/permuplate
-git add permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/inspection/PermuteAnnotationValueInspection.java \
-        permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/inspection/PermuteThrowsTypeInspection.java \
+git add permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/inspection/PermuteAnnotationValueInspection.java \
+        permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/inspection/PermuteThrowsTypeInspection.java \
         permuplate-intellij-plugin/src/main/resources/META-INF/plugin.xml
 git commit -m "feat(plugin): add @PermuteAnnotation and @PermuteThrows IntelliJ inspections
 

@@ -14,12 +14,12 @@
 
 | File | Action | Responsibility |
 |---|---|---|
-| `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleExtendsPoint.java` | **Create** | Container for `RuleExtendsPoint2..RuleExtendsPoint7` static inner classes |
-| `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleDefinition.java` | Modify | Add package-private `copyInto()` |
-| `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleBuilder.java` | Modify | Add six `extendsRule()` overloads |
-| `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java` | Modify | Add `extensionPoint()` to `Join0Second` |
-| `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleBuilderExamples.java` | Modify | Add `extendsExample()` |
-| `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/ExtensionPointTest.java` | **Create** | 7 tests in a dedicated test class |
+| `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleExtendsPoint.java` | **Create** | Container for `RuleExtendsPoint2..RuleExtendsPoint7` static inner classes |
+| `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleDefinition.java` | Modify | Add package-private `copyInto()` |
+| `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleBuilder.java` | Modify | Add six `extendsRule()` overloads |
+| `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java` | Modify | Add `extensionPoint()` to `Join0Second` |
+| `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleBuilderExamples.java` | Modify | Add `extendsExample()` |
+| `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/ExtensionPointTest.java` | **Create** | 7 tests in a dedicated test class |
 
 **Build commands:**
 - Full build (required after template changes): `/opt/homebrew/bin/mvn clean install`
@@ -37,13 +37,13 @@
 ## Task 1: RuleExtendsPoint + RuleDefinition.copyInto()
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleExtendsPoint.java`
-- Modify: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleDefinition.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleExtendsPoint.java`
+- Modify: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleDefinition.java`
 
 - [ ] **Step 1.1: Create `RuleExtendsPoint.java`**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Container for typed extension point handles produced by JoinNSecond.extensionPoint().
@@ -130,8 +130,8 @@ Expected: `OK`
 - [ ] **Step 1.4: Commit:**
 
 ```bash
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleExtendsPoint.java
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleDefinition.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleExtendsPoint.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleDefinition.java
 git commit -m "feat(drools): add RuleExtendsPoint classes and RuleDefinition.copyInto()"
 ```
 
@@ -140,8 +140,8 @@ git commit -m "feat(drools): add RuleExtendsPoint classes and RuleDefinition.cop
 ## Task 2: extensionPoint() on JoinBuilder template + extendsRule() on RuleBuilder
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java`
-- Modify: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleBuilder.java`
+- Modify: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java`
+- Modify: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleBuilder.java`
 
 - [ ] **Step 2.1: Add `extensionPoint()` to `Join0Second` in the template**
 
@@ -233,8 +233,8 @@ Expected: BUILD SUCCESS. The generated `Join1Second` through `Join6Second` now e
 - [ ] **Step 2.4: Commit:**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleBuilder.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleBuilder.java
 git commit -m "feat(drools): add extensionPoint() to JoinSecond template and extendsRule() to RuleBuilder"
 ```
 
@@ -243,12 +243,12 @@ git commit -m "feat(drools): add extensionPoint() to JoinSecond template and ext
 ## Task 3: ExtensionPointTest — basic extends tests (1, 2, 3, 4)
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/ExtensionPointTest.java`
+- Create: `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/ExtensionPointTest.java`
 
 - [ ] **Step 3.1: Create `ExtensionPointTest.java` with tests 1–4:**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -372,7 +372,7 @@ Expected: 4 tests PASS.
 - [ ] **Step 3.3: Commit:**
 
 ```bash
-git add permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/ExtensionPointTest.java
+git add permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/ExtensionPointTest.java
 git commit -m "test(drools): add ExtensionPointTest — basic extends (filter, join, two-base-joins, fan-out)"
 ```
 
@@ -381,7 +381,7 @@ git commit -m "test(drools): add ExtensionPointTest — basic extends (filter, j
 ## Task 4: ExtensionPointTest — chaining and scope inheritance (tests 5, 6, 7)
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/ExtensionPointTest.java`
+- Modify: `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/ExtensionPointTest.java`
 
 - [ ] **Step 4.1: Add the three remaining tests to `ExtensionPointTest.java`**
 
@@ -477,7 +477,7 @@ Expected: 36 tests PASS.
 - [ ] **Step 4.4: Commit:**
 
 ```bash
-git add permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/ExtensionPointTest.java
+git add permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/ExtensionPointTest.java
 git commit -m "test(drools): add extend-of-extend, not/exists scope inheritance tests"
 ```
 
@@ -486,7 +486,7 @@ git commit -m "test(drools): add extend-of-extend, not/exists scope inheritance 
 ## Task 5: RuleBuilderExamples + full build verification
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleBuilderExamples.java`
+- Modify: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleBuilderExamples.java`
 
 - [ ] **Step 5.1: Add `extendsExample()` to `RuleBuilderExamples.java`**
 
@@ -529,6 +529,6 @@ Expected: BUILD SUCCESS. All tests across all modules pass.
 - [ ] **Step 5.3: Commit:**
 
 ```bash
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleBuilderExamples.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleBuilderExamples.java
 git commit -m "docs(drools): add extendsExample() to RuleBuilderExamples"
 ```

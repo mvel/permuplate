@@ -14,18 +14,18 @@
 
 | File | Action | Responsibility |
 |---|---|---|
-| `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | **Modify** | All three new features + helper utilities |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteExtendsExpansionTest.java` | **Create** | Tests for extends clause expansion (Task 1) |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/ImplicitInferenceTest.java` | **Create** | Tests for implicit return type inference (Task 3) |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java` | **Modify** | Add j-based expansion test (Task 4) |
+| `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | **Modify** | All three new features + helper utilities |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteExtendsExpansionTest.java` | **Create** | Tests for extends clause expansion (Task 1) |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/ImplicitInferenceTest.java` | **Create** | Tests for implicit return type inference (Task 3) |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java` | **Modify** | Add j-based expansion test (Task 4) |
 
 ---
 
 ## Task 1: Extends clause expansion
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteExtendsExpansionTest.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteExtendsExpansionTest.java`
 
 When Permuplate generates `Step3First` from `Step2First extends Step2Second<T1>`, the extends clause must update to `Step3Second<T1, T2, T3>`. Currently it stays as `Step2Second<T1>` — wrong.
 
@@ -38,11 +38,11 @@ When Permuplate generates `Step3First` from `Step2First extends Step2Second<T1>`
 - [ ] **Step 1: Create the test file**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
-import static io.quarkiverse.permuplate.ProcessorTestSupport.sourceOf;
+import static org.mvel.permuplate.ProcessorTestSupport.sourceOf;
 
 import org.junit.Test;
 
@@ -50,7 +50,7 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 /**
  * Tests for extends clause expansion in APT mode.
@@ -70,8 +70,8 @@ public class PermuteExtendsExpansionTest {
                 "io.permuplate.example.Step2Second",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteTypeParam;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteTypeParam;
                         @Permute(varName="i", from=3, to=3, className="Step${i}Second")
                         public class Step2Second<@PermuteTypeParam(varName="j", from="1", to="${i}", name="T${j}") T1> {}
                         """);
@@ -79,8 +79,8 @@ public class PermuteExtendsExpansionTest {
                 "io.permuplate.example.Step2First",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteTypeParam;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteTypeParam;
                         @Permute(varName="i", from=3, to=3, className="Step${i}First")
                         public class Step2First<@PermuteTypeParam(varName="j", from="1", to="${i}", name="T${j}") T1>
                                 extends Step2Second<T1> {}
@@ -111,8 +111,8 @@ public class PermuteExtendsExpansionTest {
                 "io.permuplate.example.Alpha2Second",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteTypeParam;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteTypeParam;
                         @Permute(varName="i", from=3, to=3, className="Alpha${i}Second")
                         public class Alpha2Second<A, @PermuteTypeParam(varName="j", from="2", to="${i+1}", name="${alpha(j)}") B>
                                 extends Object {}
@@ -121,8 +121,8 @@ public class PermuteExtendsExpansionTest {
                 "io.permuplate.example.Alpha2First",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteTypeParam;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteTypeParam;
                         @Permute(varName="i", from=3, to=3, className="Alpha${i}First")
                         public class Alpha2First<A, @PermuteTypeParam(varName="j", from="2", to="${i+1}", name="${alpha(j)}") B>
                                 extends Alpha2Second<A, B> {}
@@ -148,8 +148,8 @@ public class PermuteExtendsExpansionTest {
                 "io.permuplate.example.Widget2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteTypeParam;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteTypeParam;
                         @Permute(varName="i", from=3, to=3, className="Widget${i}")
                         public class Widget2<@PermuteTypeParam(varName="j", from="1", to="${i}", name="T${j}") T1>
                                 extends java.util.ArrayList<T1> {}
@@ -344,8 +344,8 @@ Expected: BUILD SUCCESS, all tests pass
 - [ ] **Step 8: Commit**
 
 ```bash
-git add permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteExtendsExpansionTest.java
+git add permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteExtendsExpansionTest.java
 git commit -m "feat(processor): port extends clause expansion from InlineGenerator to APT"
 ```
 
@@ -354,7 +354,7 @@ git commit -m "feat(processor): port extends clause expansion from InlineGenerat
 ## Task 2: Global generated-names set
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 The implicit inference (Task 3) needs to know ALL class names generated across ALL @Permute templates in the current round — not just the current template's set. Build this once at the start of `process()`.
 
@@ -391,7 +391,7 @@ Expected: BUILD SUCCESS (no behaviour change yet)
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java
+git add permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java
 git commit -m "feat(processor): build global generated-names set per round for cross-template inference"
 ```
 
@@ -400,8 +400,8 @@ git commit -m "feat(processor): build global generated-names set per round for c
 ## Task 3: Implicit return type inference
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/ImplicitInferenceTest.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/ImplicitInferenceTest.java`
 
 Methods with no `@PermuteReturn` whose return type is a generated class containing undeclared T+number type args (the "growing tip") are automatically updated. The tip expands and the embedded class number increments. Uses `globalGeneratedNames` built in Task 2.
 
@@ -410,11 +410,11 @@ Only fires for T+number naming — alpha naming requires explicit `@PermuteRetur
 - [ ] **Step 1: Write the failing test**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
-import static io.quarkiverse.permuplate.ProcessorTestSupport.sourceOf;
+import static org.mvel.permuplate.ProcessorTestSupport.sourceOf;
 
 import org.junit.Test;
 
@@ -422,7 +422,7 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 /**
  * Tests for implicit return type inference in APT mode.
@@ -441,8 +441,8 @@ public class ImplicitInferenceTest {
                 "io.permuplate.example.Chain2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteTypeParam;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteTypeParam;
                         @Permute(varName="i", from=3, to=4, className="Chain${i}")
                         public class Chain2<T1, @PermuteTypeParam(varName="j", from="2", to="${i}", name="T${j}") T2> {
                             // No @PermuteReturn — should be inferred automatically.
@@ -477,9 +477,9 @@ public class ImplicitInferenceTest {
                 "io.permuplate.example.Explicit2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteTypeParam;
-                        import io.quarkiverse.permuplate.PermuteReturn;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteTypeParam;
+                        import org.mvel.permuplate.PermuteReturn;
                         @Permute(varName="i", from=3, to=3, className="Explicit${i}")
                         public class Explicit2<T1, @PermuteTypeParam(varName="j", from="2", to="${i}", name="T${j}") T2> {
                             @PermuteReturn(className="Explicit${i}", typeArgVarName="j", typeArgFrom="1", typeArgTo="${i}", typeArgName="T${j}")
@@ -598,7 +598,7 @@ private static java.util.Set<String> collectExplicitReturnMethods(
     java.util.Set<String> keys = new java.util.HashSet<>();
     classDecl.getMethods().forEach(m -> m.getAnnotations().stream()
             .filter(a -> a.getNameAsString().equals("PermuteReturn")
-                    || a.getNameAsString().equals("io.quarkiverse.permuplate.PermuteReturn"))
+                    || a.getNameAsString().equals("org.mvel.permuplate.PermuteReturn"))
             .findFirst()
             .ifPresent(a -> keys.add(m.getNameAsString() + m.getParameters().toString())));
     return keys;
@@ -716,8 +716,8 @@ Expected: BUILD SUCCESS
 - [ ] **Step 8: Commit**
 
 ```bash
-git add permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/ImplicitInferenceTest.java
+git add permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/ImplicitInferenceTest.java
 git commit -m "feat(processor): implicit return type inference for T+number growing tips in APT mode"
 ```
 
@@ -726,8 +726,8 @@ git commit -m "feat(processor): implicit return type inference for T+number grow
 ## Task 4: J-based `@PermuteMethod` type expansion
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java`
 
 When `@PermuteMethod` generates overloads for inner variable `j`, methods that don't have explicit `@PermuteReturn` but whose return/param types contain undeclared T+number vars should have those types expanded by `j-1`. For `j=1` this is a no-op. For `j=2` the tip grows by one, etc.
 
@@ -746,9 +746,9 @@ public void testPermuteMethodJBasedTypeExpansion() {
             "io.permuplate.example.JExpand2",
             """
                     package io.permuplate.example;
-                    import io.quarkiverse.permuplate.Permute;
-                    import io.quarkiverse.permuplate.PermuteTypeParam;
-                    import io.quarkiverse.permuplate.PermuteMethod;
+                    import org.mvel.permuplate.Permute;
+                    import org.mvel.permuplate.PermuteTypeParam;
+                    import org.mvel.permuplate.PermuteMethod;
                     @Permute(varName="i", from=2, to=2, className="JExpand${i}")
                     public class JExpand2<T1, @PermuteTypeParam(varName="k", from="2", to="${i}", name="T${k}") T2> {
                         @PermuteMethod(varName="j", from=1, to=3)
@@ -865,7 +865,7 @@ In `applyPermuteMethodApt()`, the inner j-loop currently does (after `applyPermu
 
 ```java
                 // Apply @PermuteDeclr on parameters with innerCtx
-                io.quarkiverse.permuplate.core.PermuteDeclrTransformer
+                org.mvel.permuplate.core.PermuteDeclrTransformer
                         .processMethodParamDeclr(clone, innerCtx);
 ```
 
@@ -897,7 +897,7 @@ Replace the above with:
                     // only expand if no @PermuteReturn annotation remains.
                     boolean hadExplicitReturn = clone.getAnnotations().stream().noneMatch(
                             a -> a.getNameAsString().equals("PermuteReturn")
-                                    || a.getNameAsString().equals("io.quarkiverse.permuplate.PermuteReturn"));
+                                    || a.getNameAsString().equals("org.mvel.permuplate.PermuteReturn"));
                     if (hadExplicitReturn) {
                         expandMethodTypesForJ(clone, declaredTPs, j);
                     }
@@ -929,8 +929,8 @@ Expected: BUILD SUCCESS
 - [ ] **Step 8: Commit**
 
 ```bash
-git add permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java
+git add permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java
 git commit -m "feat(processor): j-based @PermuteMethod type expansion for T+number growing tips"
 ```
 

@@ -17,14 +17,14 @@
 ### Task 1: Add `inline` and `keepTemplate` to `@Permute`
 
 **Files:**
-- Modify: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/Permute.java`
+- Modify: `permuplate-annotations/src/main/java/org/mvel/permuplate/Permute.java`
 
 - [ ] **Add the two new attributes and update Javadoc**
 
 Replace the entire file content:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -151,11 +151,11 @@ Expected: BUILD SUCCESS
 ### Task 2: APT validation for `inline = true`
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 - [ ] **Add inline validation tests first** (in `DegenerateInputTest.java`)
 
-Add to `permuplate-tests/src/test/java/io/quarkiverse/permuplate/DegenerateInputTest.java`:
+Add to `permuplate-tests/src/test/java/org/mvel/permuplate/DegenerateInputTest.java`:
 
 ```java
 // -------------------------------------------------------------------------
@@ -288,9 +288,9 @@ git commit -m "feat: add inline and keepTemplate to @Permute; APT validates and 
 
 **Files:**
 - Create: `permuplate-core/pom.xml`
-- Create: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteConfig.java`
-- Create: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteVarConfig.java`
-- Move (copy then delete): `EvaluationContext.java`, `PermuteDeclrTransformer.java`, `PermuteParamTransformer.java` from `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/` to `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/`
+- Create: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteConfig.java`
+- Create: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteVarConfig.java`
+- Move (copy then delete): `EvaluationContext.java`, `PermuteDeclrTransformer.java`, `PermuteParamTransformer.java` from `permuplate-processor/src/main/java/org/mvel/permuplate/processor/` to `permuplate-core/src/main/java/org/mvel/permuplate/core/`
 
 - [ ] **Create `permuplate-core/pom.xml`**
 
@@ -302,19 +302,19 @@ git commit -m "feat: add inline and keepTemplate to @Permute; APT validates and 
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.quarkiverse.permuplate</groupId>
-        <artifactId>quarkus-permuplate-parent</artifactId>
+        <groupId>org.mvel.permuplate</groupId>
+        <artifactId>permuplate-parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>quarkus-permuplate-core</artifactId>
+    <artifactId>permuplate-core</artifactId>
     <name>Permuplate :: Core</name>
     <description>Shared transformation engine used by both the APT processor and Maven plugin.</description>
 
     <dependencies>
         <dependency>
-            <groupId>io.quarkiverse.permuplate</groupId>
-            <artifactId>quarkus-permuplate-annotations</artifactId>
+            <groupId>org.mvel.permuplate</groupId>
+            <artifactId>permuplate-annotations</artifactId>
         </dependency>
         <dependency>
             <groupId>com.github.javaparser</groupId>
@@ -346,7 +346,7 @@ git commit -m "feat: add inline and keepTemplate to @Permute; APT validates and 
 - [ ] **Create `PermuteConfig.java`** — data class mirroring the `@Permute` annotation so core logic works without javac
 
 ```java
-package io.quarkiverse.permuplate.core;
+package org.mvel.permuplate.core;
 
 /**
  * Data representation of a {@code @Permute} annotation, usable without javac's
@@ -380,7 +380,7 @@ public final class PermuteConfig {
     }
 
     /** Constructs from the javac annotation proxy (APT path). */
-    public static PermuteConfig from(io.quarkiverse.permuplate.Permute permute) {
+    public static PermuteConfig from(org.mvel.permuplate.Permute permute) {
         PermuteVarConfig[] extraVars = new PermuteVarConfig[permute.extraVars().length];
         for (int i = 0; i < permute.extraVars().length; i++) {
             extraVars[i] = PermuteVarConfig.from(permute.extraVars()[i]);
@@ -395,7 +395,7 @@ public final class PermuteConfig {
 - [ ] **Create `PermuteVarConfig.java`**
 
 ```java
-package io.quarkiverse.permuplate.core;
+package org.mvel.permuplate.core;
 
 /**
  * Data representation of a {@code @PermuteVar} annotation.
@@ -414,7 +414,7 @@ public final class PermuteVarConfig {
     }
 
     /** Constructs from the javac annotation proxy (APT path). */
-    public static PermuteVarConfig from(io.quarkiverse.permuplate.PermuteVar extra) {
+    public static PermuteVarConfig from(org.mvel.permuplate.PermuteVar extra) {
         return new PermuteVarConfig(extra.varName(), extra.from(), extra.to());
     }
 }
@@ -422,7 +422,7 @@ public final class PermuteVarConfig {
 
 - [ ] **Move the three transformer files to `permuplate-core`**
 
-Copy these files, updating the package declaration from `io.quarkiverse.permuplate.processor` to `io.quarkiverse.permuplate.core`:
+Copy these files, updating the package declaration from `org.mvel.permuplate.processor` to `org.mvel.permuplate.core`:
 
 - `permuplate-processor/.../processor/EvaluationContext.java` → `permuplate-core/.../core/EvaluationContext.java`
 - `permuplate-processor/.../processor/PermuteDeclrTransformer.java` → `permuplate-core/.../core/PermuteDeclrTransformer.java`
@@ -430,11 +430,11 @@ Copy these files, updating the package declaration from `io.quarkiverse.permupla
 
 In each moved file, change:
 ```java
-package io.quarkiverse.permuplate.processor;
+package org.mvel.permuplate.processor;
 ```
 to:
 ```java
-package io.quarkiverse.permuplate.core;
+package org.mvel.permuplate.core;
 ```
 
 No other changes needed in the transformer files.
@@ -465,18 +465,18 @@ Expected: BUILD SUCCESS
 
 **Files:**
 - Modify: `permuplate-processor/pom.xml`
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
-- Delete: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/EvaluationContext.java`
-- Delete: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteDeclrTransformer.java`
-- Delete: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteParamTransformer.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
+- Delete: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/EvaluationContext.java`
+- Delete: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteDeclrTransformer.java`
+- Delete: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteParamTransformer.java`
 
 - [ ] **Add `permuplate-core` dependency to `permuplate-processor/pom.xml`**
 
 Add inside `<dependencies>`:
 ```xml
 <dependency>
-    <groupId>io.quarkiverse.permuplate</groupId>
-    <artifactId>quarkus-permuplate-core</artifactId>
+    <groupId>org.mvel.permuplate</groupId>
+    <artifactId>permuplate-core</artifactId>
 </dependency>
 ```
 
@@ -484,11 +484,11 @@ Add inside `<dependencies>`:
 
 In `PermuteProcessor.java`:
 
-1. Replace `import io.quarkiverse.permuplate.processor.EvaluationContext;` with `import io.quarkiverse.permuplate.core.EvaluationContext;`
-2. Replace `import io.quarkiverse.permuplate.processor.PermuteDeclrTransformer;` with `import io.quarkiverse.permuplate.core.PermuteDeclrTransformer;`
-3. Replace `import io.quarkiverse.permuplate.processor.PermuteParamTransformer;` with `import io.quarkiverse.permuplate.core.PermuteParamTransformer;`
-4. Add `import io.quarkiverse.permuplate.core.PermuteConfig;`
-5. Add `import io.quarkiverse.permuplate.core.PermuteVarConfig;`
+1. Replace `import org.mvel.permuplate.processor.EvaluationContext;` with `import org.mvel.permuplate.core.EvaluationContext;`
+2. Replace `import org.mvel.permuplate.processor.PermuteDeclrTransformer;` with `import org.mvel.permuplate.core.PermuteDeclrTransformer;`
+3. Replace `import org.mvel.permuplate.processor.PermuteParamTransformer;` with `import org.mvel.permuplate.core.PermuteParamTransformer;`
+4. Add `import org.mvel.permuplate.core.PermuteConfig;`
+5. Add `import org.mvel.permuplate.core.PermuteVarConfig;`
 
 Replace `buildAllCombinations(Permute permute)` with a version that takes `PermuteConfig`:
 
@@ -531,9 +531,9 @@ Update `validateStrings` and `validateExtraVars` to take `PermuteConfig` instead
 - [ ] **Delete the three moved files from processor**
 
 ```bash
-rm permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/EvaluationContext.java
-rm permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteDeclrTransformer.java
-rm permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteParamTransformer.java
+rm permuplate-processor/src/main/java/org/mvel/permuplate/processor/EvaluationContext.java
+rm permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteDeclrTransformer.java
+rm permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteParamTransformer.java
 ```
 
 - [ ] **Build and verify all tests pass**
@@ -558,7 +558,7 @@ git commit -m "refactor: extract shared transformation logic to permuplate-core"
 
 **Files:**
 - Create: `permuplate-maven-plugin/pom.xml`
-- Create: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/PermuteMojo.java`
+- Create: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/PermuteMojo.java`
 
 - [ ] **Create `permuplate-maven-plugin/pom.xml`**
 
@@ -570,12 +570,12 @@ git commit -m "refactor: extract shared transformation logic to permuplate-core"
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.quarkiverse.permuplate</groupId>
-        <artifactId>quarkus-permuplate-parent</artifactId>
+        <groupId>org.mvel.permuplate</groupId>
+        <artifactId>permuplate-parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>quarkus-permuplate-maven-plugin</artifactId>
+    <artifactId>permuplate-maven-plugin</artifactId>
     <packaging>maven-plugin</packaging>
     <name>Permuplate :: Maven Plugin</name>
     <description>
@@ -586,8 +586,8 @@ git commit -m "refactor: extract shared transformation logic to permuplate-core"
 
     <dependencies>
         <dependency>
-            <groupId>io.quarkiverse.permuplate</groupId>
-            <artifactId>quarkus-permuplate-core</artifactId>
+            <groupId>org.mvel.permuplate</groupId>
+            <artifactId>permuplate-core</artifactId>
         </dependency>
         <dependency>
             <groupId>org.apache.maven</groupId>
@@ -663,7 +663,7 @@ Also add `maven-plugin-api` and related to `<dependencyManagement>`:
 - [ ] **Create `PermuteMojo.java` skeleton**
 
 ```java
-package io.quarkiverse.permuplate.maven;
+package org.mvel.permuplate.maven;
 
 import java.io.File;
 import java.io.IOException;
@@ -691,8 +691,8 @@ import org.apache.maven.project.MavenProject;
  *
  * <pre>{@code
  * <plugin>
- *     <groupId>io.quarkiverse.permuplate</groupId>
- *     <artifactId>quarkus-permuplate-maven-plugin</artifactId>
+ *     <groupId>org.mvel.permuplate</groupId>
+ *     <artifactId>permuplate-maven-plugin</artifactId>
  *     <executions>
  *         <execution>
  *             <goals><goal>generate</goal></goals>
@@ -760,14 +760,14 @@ Expected: BUILD SUCCESS
 Non-inline generation replicates what the APT does, using JavaParser to scan source files directly.
 
 **Files:**
-- Create: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/SourceScanner.java`
-- Create: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/AnnotationReader.java`
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/PermuteMojo.java`
+- Create: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/SourceScanner.java`
+- Create: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/AnnotationReader.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/PermuteMojo.java`
 
 - [ ] **Create `AnnotationReader.java`** — reads `@Permute` values from a JavaParser `AnnotationExpr`
 
 ```java
-package io.quarkiverse.permuplate.maven;
+package org.mvel.permuplate.maven;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -778,9 +778,9 @@ import com.github.javaparser.ast.expr.Expression;
 import com.github.javaparser.ast.expr.MemberValuePair;
 import com.github.javaparser.ast.expr.NormalAnnotationExpr;
 
-import io.quarkiverse.permuplate.core.PermuteConfig;
-import io.quarkiverse.permuplate.core.PermuteDeclrTransformer;
-import io.quarkiverse.permuplate.core.PermuteVarConfig;
+import org.mvel.permuplate.core.PermuteConfig;
+import org.mvel.permuplate.core.PermuteDeclrTransformer;
+import org.mvel.permuplate.core.PermuteVarConfig;
 
 /**
  * Reads {@code @Permute} and {@code @PermuteVar} annotation attribute values
@@ -903,7 +903,7 @@ public class AnnotationReader {
 - [ ] **Create `SourceScanner.java`** — walks a directory, parses Java files, finds `@Permute`
 
 ```java
-package io.quarkiverse.permuplate.maven;
+package org.mvel.permuplate.maven;
 
 import java.io.File;
 import java.io.IOException;
@@ -937,7 +937,7 @@ public class SourceScanner {
     /**
      * Scans {@code directory} recursively for {@code .java} files. Returns all
      * classes and methods annotated with {@code @Permute} or
-     * {@code @io.quarkiverse.permuplate.Permute}.
+     * {@code @org.mvel.permuplate.Permute}.
      */
     public static ScanResult scan(File directory) throws IOException {
         List<AnnotatedType> types = new ArrayList<>();
@@ -974,7 +974,7 @@ public class SourceScanner {
                 .filter(a -> {
                     String name = a.getNameAsString();
                     return name.equals("Permute") ||
-                           name.equals("io.quarkiverse.permuplate.Permute");
+                           name.equals("org.mvel.permuplate.Permute");
                 })
                 .findFirst();
     }
@@ -1071,7 +1071,7 @@ private void validateConfig(PermuteConfig config, String location) throws MojoEx
     // Validate extraVars
     java.util.Set<String> seen = new java.util.HashSet<>();
     seen.add(config.varName);
-    for (io.quarkiverse.permuplate.core.PermuteVarConfig extra : config.extraVars) {
+    for (org.mvel.permuplate.core.PermuteVarConfig extra : config.extraVars) {
         if (extra.from > extra.to) throw new MojoExecutionException(location +
                 ": @PermuteVar \"" + extra.varName + "\" has invalid range: from=" +
                 extra.from + " > to=" + extra.to);
@@ -1115,7 +1115,7 @@ private void generateTopLevel(SourceScanner.AnnotatedType entry, PermuteConfig c
 
         classDecl.getAnnotations().removeIf(a -> {
             String n = a.getNameAsString();
-            return n.equals("Permute") || n.equals("io.quarkiverse.permuplate.Permute");
+            return n.equals("Permute") || n.equals("org.mvel.permuplate.Permute");
         });
 
         com.github.javaparser.ast.CompilationUnit generatedCu =
@@ -1123,7 +1123,7 @@ private void generateTopLevel(SourceScanner.AnnotatedType entry, PermuteConfig c
         entry.cu().getPackageDeclaration().ifPresent(p ->
                 generatedCu.setPackageDeclaration(p.clone()));
         entry.cu().getImports().forEach(imp -> {
-            if (!imp.getNameAsString().startsWith("io.quarkiverse.permuplate"))
+            if (!imp.getNameAsString().startsWith("org.mvel.permuplate"))
                 generatedCu.addImport(imp.clone());
         });
         generatedCu.addType(classDecl);
@@ -1170,7 +1170,7 @@ private void generateMethodPermutation(SourceScanner.AnnotatedMethod entry, Perm
         com.github.javaparser.ast.body.MethodDeclaration clone = entry.method().clone();
         clone.getAnnotations().removeIf(a -> {
             String n = a.getNameAsString();
-            return n.equals("Permute") || n.equals("io.quarkiverse.permuplate.Permute");
+            return n.equals("Permute") || n.equals("org.mvel.permuplate.Permute");
         });
         com.github.javaparser.ast.body.ClassOrInterfaceDeclaration wrapper =
                 new com.github.javaparser.ast.body.ClassOrInterfaceDeclaration(
@@ -1189,7 +1189,7 @@ private void generateMethodPermutation(SourceScanner.AnnotatedMethod entry, Perm
             com.github.javaparser.ast.Modifier.Keyword.PUBLIC, true);
     generatedClass.getAnnotations().removeIf(a -> {
         String n = a.getNameAsString();
-        return n.equals("Permute") || n.equals("io.quarkiverse.permuplate.Permute");
+        return n.equals("Permute") || n.equals("org.mvel.permuplate.Permute");
     });
     generatedClass.setMembers(new com.github.javaparser.ast.NodeList<>());
     methods.forEach(m -> generatedClass.addMember(m));
@@ -1199,7 +1199,7 @@ private void generateMethodPermutation(SourceScanner.AnnotatedMethod entry, Perm
     entry.cu().getPackageDeclaration().ifPresent(p ->
             generatedCu.setPackageDeclaration(p.clone()));
     entry.cu().getImports().forEach(imp -> {
-        if (!imp.getNameAsString().startsWith("io.quarkiverse.permuplate"))
+        if (!imp.getNameAsString().startsWith("org.mvel.permuplate"))
             generatedCu.addImport(imp.clone());
     });
     generatedCu.addType(generatedClass);
@@ -1227,7 +1227,7 @@ private static List<java.util.Map<String, Object>> buildAllCombinations(PermuteC
         vars.put(config.varName, i);
         result.add(vars);
     }
-    for (io.quarkiverse.permuplate.core.PermuteVarConfig extra : config.extraVars) {
+    for (org.mvel.permuplate.core.PermuteVarConfig extra : config.extraVars) {
         List<java.util.Map<String, Object>> expanded = new ArrayList<>();
         for (java.util.Map<String, Object> base : result) {
             for (int v = extra.from; v <= extra.to; v++) {
@@ -1252,7 +1252,7 @@ Note: `PermuteDeclrTransformer.transform()` and `PermuteParamTransformer.transfo
 
 - [ ] **Update transformers to null-check messager**
 
-In `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java` and `PermuteParamTransformer.java`, find every occurrence of `messager.printMessage(` and change it to:
+In `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java` and `PermuteParamTransformer.java`, find every occurrence of `messager.printMessage(` and change it to:
 
 ```java
 if (messager != null) messager.printMessage(
@@ -1286,12 +1286,12 @@ Expected: BUILD SUCCESS
 ### Task 7: Implement inline generation in `PermuteMojo`
 
 **Files:**
-- Create: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+- Create: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 
 - [ ] **Create `InlineGenerator.java`**
 
 ```java
-package io.quarkiverse.permuplate.maven;
+package org.mvel.permuplate.maven;
 
 import java.util.List;
 import java.util.Map;
@@ -1301,10 +1301,10 @@ import com.github.javaparser.ast.NodeList;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.TypeDeclaration;
 
-import io.quarkiverse.permuplate.core.EvaluationContext;
-import io.quarkiverse.permuplate.core.PermuteConfig;
-import io.quarkiverse.permuplate.core.PermuteDeclrTransformer;
-import io.quarkiverse.permuplate.core.PermuteParamTransformer;
+import org.mvel.permuplate.core.EvaluationContext;
+import org.mvel.permuplate.core.PermuteConfig;
+import org.mvel.permuplate.core.PermuteDeclrTransformer;
+import org.mvel.permuplate.core.PermuteParamTransformer;
 
 /**
  * Generates an augmented parent {@link CompilationUnit} that contains all permuted
@@ -1358,7 +1358,7 @@ public class InlineGenerator {
             // Strip @Permute from the retained template
             templateCopy.getAnnotations().removeIf(a -> {
                 String n = a.getNameAsString();
-                return n.equals("Permute") || n.equals("io.quarkiverse.permuplate.Permute");
+                return n.equals("Permute") || n.equals("org.mvel.permuplate.Permute");
             });
             outputParent.addMember(templateCopy);
         }
@@ -1381,7 +1381,7 @@ public class InlineGenerator {
             // Strip @Permute
             generated.getAnnotations().removeIf(a -> {
                 String n = a.getNameAsString();
-                return n.equals("Permute") || n.equals("io.quarkiverse.permuplate.Permute");
+                return n.equals("Permute") || n.equals("org.mvel.permuplate.Permute");
             });
 
             outputParent.addMember(generated);
@@ -1389,7 +1389,7 @@ public class InlineGenerator {
 
         // Strip all permuplate imports from the output
         outputCu.getImports().removeIf(imp ->
-                imp.getNameAsString().startsWith("io.quarkiverse.permuplate"));
+                imp.getNameAsString().startsWith("org.mvel.permuplate"));
 
         return outputCu;
     }
@@ -1465,12 +1465,12 @@ mv /Users/mdproctor/claude/permuplate/permuplate-example \
 
 Change:
 ```xml
-<artifactId>quarkus-permuplate-example</artifactId>
+<artifactId>permuplate-example</artifactId>
 <name>Permuplate :: Example</name>
 ```
 To:
 ```xml
-<artifactId>quarkus-permuplate-apt-examples</artifactId>
+<artifactId>permuplate-apt-examples</artifactId>
 <name>Permuplate :: APT Examples</name>
 <description>
     Examples demonstrating Permuplate using the annotation processor (APT).
@@ -1483,9 +1483,9 @@ To:
 
 Change `<module>permuplate-example</module>` to `<module>permuplate-apt-examples</module>`.
 
-- [ ] **Update `dependencyManagement` in root pom.xml** if it references `quarkus-permuplate-example`:
+- [ ] **Update `dependencyManagement` in root pom.xml** if it references `permuplate-example`:
 
-Search for and update any reference from `quarkus-permuplate-example` to `quarkus-permuplate-apt-examples`.
+Search for and update any reference from `permuplate-example` to `permuplate-apt-examples`.
 
 - [ ] **Build everything**
 
@@ -1501,8 +1501,8 @@ Expected: BUILD SUCCESS
 
 **Files:**
 - Create: `permuplate-mvn-examples/pom.xml`
-- Create: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/Handlers.java`
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/package-info.java`
+- Create: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/Handlers.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/package-info.java`
 
 - [ ] **Create `permuplate-mvn-examples/pom.xml`**
 
@@ -1514,12 +1514,12 @@ Expected: BUILD SUCCESS
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.quarkiverse.permuplate</groupId>
-        <artifactId>quarkus-permuplate-parent</artifactId>
+        <groupId>org.mvel.permuplate</groupId>
+        <artifactId>permuplate-parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>quarkus-permuplate-mvn-examples</artifactId>
+    <artifactId>permuplate-mvn-examples</artifactId>
     <name>Permuplate :: Maven Plugin Examples</name>
     <description>
         Examples demonstrating Permuplate using the Maven plugin. Includes inline
@@ -1529,8 +1529,8 @@ Expected: BUILD SUCCESS
 
     <dependencies>
         <dependency>
-            <groupId>io.quarkiverse.permuplate</groupId>
-            <artifactId>quarkus-permuplate-annotations</artifactId>
+            <groupId>org.mvel.permuplate</groupId>
+            <artifactId>permuplate-annotations</artifactId>
         </dependency>
     </dependencies>
 
@@ -1543,8 +1543,8 @@ Expected: BUILD SUCCESS
                 in annotationProcessorPaths) when using this plugin.
             -->
             <plugin>
-                <groupId>io.quarkiverse.permuplate</groupId>
-                <artifactId>quarkus-permuplate-maven-plugin</artifactId>
+                <groupId>org.mvel.permuplate</groupId>
+                <artifactId>permuplate-maven-plugin</artifactId>
                 <version>${project.version}</version>
                 <executions>
                     <execution>
@@ -1573,16 +1573,16 @@ Expected: BUILD SUCCESS
 
 - [ ] **Create the Handlers template**
 
-Create directory: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/`
+Create directory: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/`
 
 File: `Handlers.java`:
 
 ```java
-package io.quarkiverse.permuplate.example;
+package org.mvel.permuplate.example;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteDeclr;
-import io.quarkiverse.permuplate.PermuteParam;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteDeclr;
+import org.mvel.permuplate.PermuteParam;
 
 /**
  * Demonstrates inline permutation: {@code Handler1} through {@code Handler5}
@@ -1653,7 +1653,7 @@ public class Handlers {
 
 ```bash
 /opt/homebrew/bin/mvn install -pl permuplate-mvn-examples -am -q && \
-ls permuplate-mvn-examples/target/generated-sources/permuplate/io/quarkiverse/permuplate/example/
+ls permuplate-mvn-examples/target/generated-sources/permuplate/org/mvel/permuplate/example/
 ```
 
 Expected: `Handlers.java` (containing Handler1–Handler5 nested classes)
@@ -1661,7 +1661,7 @@ Expected: `Handlers.java` (containing Handler1–Handler5 nested classes)
 - [ ] **Verify generated content**
 
 ```bash
-grep -n "class Handler" permuplate-mvn-examples/target/generated-sources/permuplate/io/quarkiverse/permuplate/example/Handlers.java
+grep -n "class Handler" permuplate-mvn-examples/target/generated-sources/permuplate/org/mvel/permuplate/example/Handlers.java
 ```
 
 Expected output:
@@ -1685,7 +1685,7 @@ git commit -m "feat: rename to permuplate-apt-examples; add permuplate-mvn-examp
 ### Task 10: Add tests for inline generation in `permuplate-tests`
 
 **Files:**
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java`
 
 The Maven plugin cannot be tested via `compile-testing` (that only works with APT). Instead we test the core `InlineGenerator` class directly by:
 1. Parsing a template string with JavaParser
@@ -1697,13 +1697,13 @@ The Maven plugin cannot be tested via `compile-testing` (that only works with AP
 In `permuplate-tests/pom.xml`, inside `<dependencies>`:
 ```xml
 <dependency>
-    <groupId>io.quarkiverse.permuplate</groupId>
-    <artifactId>quarkus-permuplate-core</artifactId>
+    <groupId>org.mvel.permuplate</groupId>
+    <artifactId>permuplate-core</artifactId>
     <scope>test</scope>
 </dependency>
 <dependency>
-    <groupId>io.quarkiverse.permuplate</groupId>
-    <artifactId>quarkus-permuplate-maven-plugin</artifactId>
+    <groupId>org.mvel.permuplate</groupId>
+    <artifactId>permuplate-maven-plugin</artifactId>
     <scope>test</scope>
 </dependency>
 ```
@@ -1711,7 +1711,7 @@ In `permuplate-tests/pom.xml`, inside `<dependencies>`:
 - [ ] **Create `InlineGenerationTest.java`**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -1724,9 +1724,9 @@ import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 
-import io.quarkiverse.permuplate.core.PermuteConfig;
-import io.quarkiverse.permuplate.core.PermuteVarConfig;
-import io.quarkiverse.permuplate.maven.InlineGenerator;
+import org.mvel.permuplate.core.PermuteConfig;
+import org.mvel.permuplate.core.PermuteVarConfig;
+import org.mvel.permuplate.maven.InlineGenerator;
 
 /**
  * Tests for {@link InlineGenerator}: verifies that inline permutation produces
@@ -1870,7 +1870,7 @@ public class InlineGenerationTest {
     public void testAnnotationReaderParsesBasicPermute() throws Exception {
         CompilationUnit cu = StaticJavaParser.parse("""
                 package com.example;
-                import io.quarkiverse.permuplate.Permute;
+                import org.mvel.permuplate.Permute;
                 public class Outer {
                     @Permute(varName = "i", from = 3, to = 5,
                              className = "Foo${i}", inline = true, keepTemplate = true)
@@ -1883,7 +1883,7 @@ public class InlineGenerationTest {
                 .orElseThrow()
                 .getAnnotationByName("Permute").orElseThrow();
 
-        PermuteConfig config = io.quarkiverse.permuplate.maven.AnnotationReader.readPermute(ann);
+        PermuteConfig config = org.mvel.permuplate.maven.AnnotationReader.readPermute(ann);
 
         assertThat(config.varName).isEqualTo("i");
         assertThat(config.from).isEqualTo(3);
@@ -1926,8 +1926,8 @@ git commit -m "test: add InlineGenerationTest for InlineGenerator and Annotation
 - Modify: `README.md`
 - Modify: `OVERVIEW.md`
 - Modify: `CLAUDE.md`
-- Modify: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteDeclr.java` (Javadoc reference to inline)
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/EvaluationContext.java` (package note)
+- Modify: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteDeclr.java` (Javadoc reference to inline)
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/EvaluationContext.java` (package note)
 
 - [ ] **Add "APT vs Maven Plugin" section to README**
 
@@ -1955,8 +1955,8 @@ top-level `.java` file.
 ```xml
 <dependencies>
     <dependency>
-        <groupId>io.quarkiverse.permuplate</groupId>
-        <artifactId>quarkus-permuplate-annotations</artifactId>
+        <groupId>org.mvel.permuplate</groupId>
+        <artifactId>permuplate-annotations</artifactId>
         <version>VERSION</version>
     </dependency>
 </dependencies>
@@ -1969,8 +1969,8 @@ top-level `.java` file.
             <configuration>
                 <annotationProcessorPaths>
                     <path>
-                        <groupId>io.quarkiverse.permuplate</groupId>
-                        <artifactId>quarkus-permuplate-processor</artifactId>
+                        <groupId>org.mvel.permuplate</groupId>
+                        <artifactId>permuplate-processor</artifactId>
                         <version>VERSION</version>
                     </path>
                     <path>
@@ -2011,8 +2011,8 @@ permuted classes can be written as nested siblings inside the parent class.
 ```xml
 <dependencies>
     <dependency>
-        <groupId>io.quarkiverse.permuplate</groupId>
-        <artifactId>quarkus-permuplate-annotations</artifactId>
+        <groupId>org.mvel.permuplate</groupId>
+        <artifactId>permuplate-annotations</artifactId>
         <version>VERSION</version>
     </dependency>
 </dependencies>
@@ -2020,8 +2020,8 @@ permuted classes can be written as nested siblings inside the parent class.
 <build>
     <plugins>
         <plugin>
-            <groupId>io.quarkiverse.permuplate</groupId>
-            <artifactId>quarkus-permuplate-maven-plugin</artifactId>
+            <groupId>org.mvel.permuplate</groupId>
+            <artifactId>permuplate-maven-plugin</artifactId>
             <version>VERSION</version>
             <executions>
                 <execution>

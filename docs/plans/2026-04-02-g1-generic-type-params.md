@@ -14,23 +14,23 @@
 
 | File | Change |
 |---|---|
-| `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteTypeParam.java` | **Create** — new annotation |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteTypeParamTransformer.java` | **Create** — expansion logic (explicit + implicit + R1/R3/R4 validation) |
-| `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | **Modify** — call transformer in `generatePermutation()` after rename |
-| `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` | **Modify** — call transformer in `generate()` after rename; add to `stripPermuteAnnotations` |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteTypeParamTest.java` | **Create** — all G1 test cases |
+| `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteTypeParam.java` | **Create** — new annotation |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteTypeParamTransformer.java` | **Create** — expansion logic (explicit + implicit + R1/R3/R4 validation) |
+| `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | **Modify** — call transformer in `generatePermutation()` after rename |
+| `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` | **Modify** — call transformer in `generate()` after rename; add to `stripPermuteAnnotations` |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteTypeParamTest.java` | **Create** — all G1 test cases |
 
 ---
 
 ## Task 1: Create `@PermuteTypeParam` annotation
 
 **Files:**
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteTypeParam.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteTypeParam.java`
 
 - [ ] **Step 1: Create the annotation**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -92,7 +92,7 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteTypeParam.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteTypeParam.java
 git commit -m "feat(g1): add @PermuteTypeParam annotation"
 ```
 
@@ -101,18 +101,18 @@ git commit -m "feat(g1): add @PermuteTypeParam annotation"
 ## Task 2: Write failing tests for explicit type parameter expansion
 
 **Files:**
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteTypeParamTest.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteTypeParamTest.java`
 
 These tests will fail until Task 3 is complete.
 
 - [ ] **Step 1: Create the test class**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
-import static io.quarkiverse.permuplate.ProcessorTestSupport.sourceOf;
+import static org.mvel.permuplate.ProcessorTestSupport.sourceOf;
 
 import org.junit.Test;
 
@@ -120,7 +120,7 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 /**
  * Tests for @PermuteTypeParam — explicit and implicit type parameter expansion.
@@ -139,11 +139,11 @@ public class PermuteTypeParamTest {
         // @PermuteTypeParam(varName="j", from="1", to="${i}", name="T${j}") on T1
         // For i=3 → Condition3<T1, T2, T3>
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.Condition1",
+                "org.mvel.permuplate.example.Condition1",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteTypeParam;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteTypeParam;
                 @Permute(varName="i", from=3, to=3, className="Condition${i}")
                 public interface Condition1<@PermuteTypeParam(varName="j", from="1", to="${i}", name="T${j}") T1> {
                     boolean test(T1 fact);
@@ -156,7 +156,7 @@ public class PermuteTypeParamTest {
 
         assertThat(compilation).succeeded();
         String src = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.Condition3")
+                .generatedSourceFile("org.mvel.permuplate.example.Condition3")
                 .orElseThrow());
         assertThat(src).contains("Condition3<T1, T2, T3>");
         assertThat(src).doesNotContain("@PermuteTypeParam");
@@ -171,11 +171,11 @@ public class PermuteTypeParamTest {
     public void testExplicitExpansionWithBounds() {
         // T1 extends Comparable<T1> → T1 extends Comparable<T1>, T2 extends Comparable<T2>, ...
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.SortedCondition1",
+                "org.mvel.permuplate.example.SortedCondition1",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteTypeParam;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteTypeParam;
                 @Permute(varName="i", from=3, to=3, className="SortedCondition${i}")
                 public interface SortedCondition1<@PermuteTypeParam(varName="j", from="1", to="${i}", name="T${j}") T1 extends Comparable<T1>> {
                     boolean test(T1 fact);
@@ -188,7 +188,7 @@ public class PermuteTypeParamTest {
 
         assertThat(compilation).succeeded();
         String src = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.SortedCondition3")
+                .generatedSourceFile("org.mvel.permuplate.example.SortedCondition3")
                 .orElseThrow());
         assertThat(src).contains("T1 extends Comparable<T1>");
         assertThat(src).contains("T2 extends Comparable<T2>");
@@ -203,11 +203,11 @@ public class PermuteTypeParamTest {
     public void testExplicitExpansionRange() {
         // from=2 to=4 generates Condition2<T1,T2>, Condition3<T1,T2,T3>, Condition4<T1,T2,T3,T4>
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.RangeCondition1",
+                "org.mvel.permuplate.example.RangeCondition1",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteTypeParam;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteTypeParam;
                 @Permute(varName="i", from=2, to=4, className="RangeCondition${i}")
                 public interface RangeCondition1<@PermuteTypeParam(varName="j", from="1", to="${i}", name="T${j}") T1> {
                     boolean test(T1 fact);
@@ -220,11 +220,11 @@ public class PermuteTypeParamTest {
 
         assertThat(compilation).succeeded();
         assertThat(sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.RangeCondition2")
+                .generatedSourceFile("org.mvel.permuplate.example.RangeCondition2")
                 .orElseThrow()))
                 .contains("RangeCondition2<T1, T2>");
         assertThat(sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.RangeCondition4")
+                .generatedSourceFile("org.mvel.permuplate.example.RangeCondition4")
                 .orElseThrow()))
                 .contains("RangeCondition4<T1, T2, T3, T4>");
     }
@@ -238,11 +238,11 @@ public class PermuteTypeParamTest {
         // No @PermuteTypeParam — triggered by @PermuteParam with type="T${j}"
         // For i=3 → Consumer3<T1, T2, T3> with accept(T1 arg1, T2 arg2, T3 arg3)
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.Consumer1",
+                "org.mvel.permuplate.example.Consumer1",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteParam;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteParam;
                 @Permute(varName="i", from=3, to=3, className="Consumer${i}")
                 public interface Consumer1<T1> {
                     void accept(
@@ -256,7 +256,7 @@ public class PermuteTypeParamTest {
 
         assertThat(compilation).succeeded();
         String src = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.Consumer3")
+                .generatedSourceFile("org.mvel.permuplate.example.Consumer3")
                 .orElseThrow());
         assertThat(src).contains("Consumer3<T1, T2, T3>");
         assertThat(src).contains("void accept(T1 arg1, T2 arg2, T3 arg3)");
@@ -268,11 +268,11 @@ public class PermuteTypeParamTest {
     public void testImplicitExpansionWithBounds() {
         // T1 extends Comparable<T1> with implicit expansion
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.BoundedConsumer1",
+                "org.mvel.permuplate.example.BoundedConsumer1",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteParam;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteParam;
                 @Permute(varName="i", from=3, to=3, className="BoundedConsumer${i}")
                 public interface BoundedConsumer1<T1 extends Comparable<T1>> {
                     void accept(
@@ -286,7 +286,7 @@ public class PermuteTypeParamTest {
 
         assertThat(compilation).succeeded();
         String src = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.BoundedConsumer3")
+                .generatedSourceFile("org.mvel.permuplate.example.BoundedConsumer3")
                 .orElseThrow());
         assertThat(src).contains("T1 extends Comparable<T1>");
         assertThat(src).contains("T2 extends Comparable<T2>");
@@ -298,11 +298,11 @@ public class PermuteTypeParamTest {
     public void testImplicitExpansionFixedTypeParamSurvives() {
         // Fixed type param R (return type) must pass through unchanged
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.Transformer1",
+                "org.mvel.permuplate.example.Transformer1",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteParam;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteParam;
                 @Permute(varName="i", from=3, to=3, className="Transformer${i}")
                 public interface Transformer1<T1, R> {
                     R apply(
@@ -316,7 +316,7 @@ public class PermuteTypeParamTest {
 
         assertThat(compilation).succeeded();
         String src = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.Transformer3")
+                .generatedSourceFile("org.mvel.permuplate.example.Transformer3")
                 .orElseThrow());
         // T1, T2, T3 expanded; R stays fixed
         assertThat(src).contains("Transformer3<T1, T2, T3, R>");
@@ -331,11 +331,11 @@ public class PermuteTypeParamTest {
     public void testR1ReturnTypeReferencesExpandingParam() {
         // Mapper1: apply() returns T1 (the expanding param) — R1 error
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.Mapper1",
+                "org.mvel.permuplate.example.Mapper1",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteParam;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteParam;
                 @Permute(varName="i", from=3, to=3, className="Mapper${i}")
                 public interface Mapper1<T1> {
                     T1 apply(
@@ -360,11 +360,11 @@ public class PermuteTypeParamTest {
     public void testR3NamePrefixMismatch() {
         // name="X${j}" but sentinel is T1 — leading literal "X" not prefix of "T1"
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.BadPrefix1",
+                "org.mvel.permuplate.example.BadPrefix1",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteTypeParam;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteTypeParam;
                 @Permute(varName="i", from=3, to=3, className="BadPrefix${i}")
                 public interface BadPrefix1<@PermuteTypeParam(varName="j", from="1", to="${i}", name="X${j}") T1> {
                     boolean test(T1 fact);
@@ -386,11 +386,11 @@ public class PermuteTypeParamTest {
     @Test
     public void testR4FromGreaterThanTo() {
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.BadRange1",
+                "org.mvel.permuplate.example.BadRange1",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteTypeParam;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteTypeParam;
                 @Permute(varName="i", from=3, to=3, className="BadRange${i}")
                 public interface BadRange1<@PermuteTypeParam(varName="j", from="5", to="2", name="T${j}") T1> {
                     boolean test(T1 fact);
@@ -418,7 +418,7 @@ Expected: BUILD FAILURE — `PermuteTypeParam` not found on classpath (annotatio
 - [ ] **Step 3: Commit the failing tests**
 
 ```bash
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteTypeParamTest.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteTypeParamTest.java
 git commit -m "test(g1): add failing PermuteTypeParamTest (TDD)"
 ```
 
@@ -427,12 +427,12 @@ git commit -m "test(g1): add failing PermuteTypeParamTest (TDD)"
 ## Task 3: Implement `PermuteTypeParamTransformer`
 
 **Files:**
-- Create: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteTypeParamTransformer.java`
+- Create: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteTypeParamTransformer.java`
 
 - [ ] **Step 1: Create the transformer**
 
 ```java
-package io.quarkiverse.permuplate.core;
+package org.mvel.permuplate.core;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -476,9 +476,9 @@ import com.github.javaparser.ast.type.TypeParameter;
 public class PermuteTypeParamTransformer {
 
     private static final String ANNOTATION_SIMPLE = "PermuteTypeParam";
-    private static final String ANNOTATION_FQ = "io.quarkiverse.permuplate.PermuteTypeParam";
+    private static final String ANNOTATION_FQ = "org.mvel.permuplate.PermuteTypeParam";
     private static final String PARAM_ANNOTATION_SIMPLE = "PermuteParam";
-    private static final String PARAM_ANNOTATION_FQ = "io.quarkiverse.permuplate.PermuteParam";
+    private static final String PARAM_ANNOTATION_FQ = "org.mvel.permuplate.PermuteParam";
 
     /**
      * Expands class type parameters and validates constraints.
@@ -762,7 +762,7 @@ public class PermuteTypeParamTransformer {
     private static boolean hasAnnotation(NodeList<AnnotationExpr> annotations, String simpleName) {
         for (AnnotationExpr ann : annotations) {
             String n = ann.getNameAsString();
-            if (n.equals(simpleName) || n.equals("io.quarkiverse.permuplate." + simpleName)) return true;
+            if (n.equals(simpleName) || n.equals("org.mvel.permuplate." + simpleName)) return true;
         }
         return false;
     }
@@ -811,7 +811,7 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 3: Commit the transformer**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteTypeParamTransformer.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteTypeParamTransformer.java
 git commit -m "feat(g1): implement PermuteTypeParamTransformer (explicit + implicit expansion)"
 ```
 
@@ -820,8 +820,8 @@ git commit -m "feat(g1): implement PermuteTypeParamTransformer (explicit + impli
 ## Task 4: Integrate transformer into the pipeline
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 
 ### PermuteProcessor changes
 
@@ -829,7 +829,7 @@ git commit -m "feat(g1): implement PermuteTypeParamTransformer (explicit + impli
 
 Find the imports block in `PermuteProcessor.java` and add:
 ```java
-import io.quarkiverse.permuplate.core.PermuteTypeParamTransformer;
+import org.mvel.permuplate.core.PermuteTypeParamTransformer;
 ```
 
 - [ ] **Step 2: Call the transformer in `generatePermutation()`**
@@ -857,7 +857,7 @@ In `generatePermutation()`, find:
         // 6. Remove @Permute from the class
         classDecl.getAnnotations().removeIf(a -> {
             String name = a.getNameAsString();
-            return name.equals("Permute") || name.equals("io.quarkiverse.permuplate.Permute");
+            return name.equals("Permute") || name.equals("org.mvel.permuplate.Permute");
         });
 ```
 
@@ -871,7 +871,7 @@ However, verify that TypeParameter annotations don't leak by checking `PermuteTy
 
 Find the imports block in `InlineGenerator.java` and add:
 ```java
-import io.quarkiverse.permuplate.core.PermuteTypeParamTransformer;
+import org.mvel.permuplate.core.PermuteTypeParamTransformer;
 ```
 
 - [ ] **Step 5: Call the transformer in `generate()`**
@@ -894,18 +894,18 @@ Replace with:
 In `InlineGenerator.stripPermuteAnnotations()`, find:
 ```java
         Set<String> PERMUPLATE_ANNOTATIONS = Set.of(
-                "Permute", "io.quarkiverse.permuplate.Permute",
-                "PermuteDeclr", "io.quarkiverse.permuplate.PermuteDeclr",
-                "PermuteParam", "io.quarkiverse.permuplate.PermuteParam");
+                "Permute", "org.mvel.permuplate.Permute",
+                "PermuteDeclr", "org.mvel.permuplate.PermuteDeclr",
+                "PermuteParam", "org.mvel.permuplate.PermuteParam");
 ```
 
 Replace with:
 ```java
         Set<String> PERMUPLATE_ANNOTATIONS = Set.of(
-                "Permute", "io.quarkiverse.permuplate.Permute",
-                "PermuteDeclr", "io.quarkiverse.permuplate.PermuteDeclr",
-                "PermuteParam", "io.quarkiverse.permuplate.PermuteParam",
-                "PermuteTypeParam", "io.quarkiverse.permuplate.PermuteTypeParam");
+                "Permute", "org.mvel.permuplate.Permute",
+                "PermuteDeclr", "org.mvel.permuplate.PermuteDeclr",
+                "PermuteParam", "org.mvel.permuplate.PermuteParam",
+                "PermuteTypeParam", "org.mvel.permuplate.PermuteTypeParam");
 ```
 
 - [ ] **Step 7: Run the full test suite — all Task 2 tests should now pass**
@@ -924,8 +924,8 @@ If the count is off, check which test failed:
 - [ ] **Step 8: Commit**
 
 ```bash
-git add permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-        permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
+git add permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+        permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
 git commit -m "feat(g1): integrate PermuteTypeParamTransformer into APT and Maven plugin pipelines"
 ```
 
@@ -934,7 +934,7 @@ git commit -m "feat(g1): integrate PermuteTypeParamTransformer into APT and Mave
 ## Task 5: Update `@SupportedAnnotationTypes` and strip `@PermuteTypeParam` from generated output
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 - [ ] **Step 1: Check that @PermuteTypeParam doesn't appear in generated source**
 
@@ -979,7 +979,7 @@ Add a comment before it:
 ```
 
 ```bash
-git add permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java
+git add permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java
 git commit -m "docs(g1): clarify @PermuteTypeParam cleanup in processor pipeline comment"
 ```
 

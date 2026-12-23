@@ -6,7 +6,7 @@
 
 **Architecture:** Six groups of changes: (1) support types (`BaseTuple`, `PathContext`, `Function2`, `OOPathStep`); (2) `RuleOOPathBuilder` with `Path2..Path6` builder classes; (3) `RuleDefinition` OOPath pipeline and correlated execution; (4) test domain records; (5) `Join0Second` template with `path2()..path6()` methods; (6) tests and full build. No Permuplate core changes.
 
-**Tech Stack:** Java 21, JavaParser (Permuplate template processing), Maven (`/opt/homebrew/bin/mvn`). All new files in `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/`.
+**Tech Stack:** Java 21, JavaParser (Permuplate template processing), Maven (`/opt/homebrew/bin/mvn`). All new files in `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/`.
 
 ---
 
@@ -30,15 +30,15 @@
 ## Task 1: Support Types — BaseTuple, PathContext, Function2, OOPathStep
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/BaseTuple.java`
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/PathContext.java`
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/Function2.java`
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/OOPathStep.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/BaseTuple.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/PathContext.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/Function2.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/OOPathStep.java`
 
 - [ ] **Step 1: Create BaseTuple.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Abstract base for the typed tuple hierarchy used by OOPath traversal.
@@ -221,7 +221,7 @@ public abstract class BaseTuple {
 - [ ] **Step 2: Create PathContext.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Holds the tuple being assembled during an OOPath traversal.
@@ -259,7 +259,7 @@ public class PathContext<T extends BaseTuple> {
 - [ ] **Step 3: Create Function2.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Two-input function matching Drools' custom {@code Function2<A,B,C>} type.
@@ -278,7 +278,7 @@ public interface Function2<A, B, C> {
 - [ ] **Step 4: Create OOPathStep.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * One type-erased traversal step in an OOPath pipeline.
@@ -315,10 +315,10 @@ Expected: `BUILD SUCCESS`
 
 ```bash
 git add \
-  permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/BaseTuple.java \
-  permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/PathContext.java \
-  permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/Function2.java \
-  permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/OOPathStep.java
+  permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/BaseTuple.java \
+  permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/PathContext.java \
+  permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/Function2.java \
+  permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/OOPathStep.java
 git commit -m "$(cat <<'EOF'
 feat(drools-example): add OOPath support types — BaseTuple, PathContext, Function2, OOPathStep
 
@@ -341,12 +341,12 @@ EOF
 ## Task 2: RuleOOPathBuilder — Path2..Path6
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleOOPathBuilder.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleOOPathBuilder.java`
 
 - [ ] **Step 1: Create RuleOOPathBuilder.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.List;
 
@@ -523,7 +523,7 @@ Expected: `BUILD SUCCESS`
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleOOPathBuilder.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleOOPathBuilder.java
 git commit -m "$(cat <<'EOF'
 feat(drools-example): add RuleOOPathBuilder with Path2..Path6 builders
 
@@ -544,7 +544,7 @@ EOF
 ## Task 3: RuleDefinition — OOPath Pipeline and Correlated Execution
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleDefinition.java`
+- Modify: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleDefinition.java`
 
 Read the file first. Add three new fields, one new public method, and three private methods. Update `matchedTuples()` to call `applyOOPath()` after the existing pipeline.
 
@@ -685,7 +685,7 @@ Expected: `BUILD SUCCESS`
 - [ ] **Step 6: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleDefinition.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleDefinition.java
 git commit -m "$(cat <<'EOF'
 feat(drools-example): add OOPath pipeline and correlated execution to RuleDefinition
 
@@ -710,16 +710,16 @@ EOF
 ## Task 4: Test Domain Records and Ctx Update
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/Library.java`
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/Room.java`
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/Book.java`
-- Modify: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/Ctx.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/Library.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/Room.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/Book.java`
+- Modify: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/Ctx.java`
 
 - [ ] **Step 1: Create Library.java, Room.java, Book.java**
 
 ```java
 // Library.java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.List;
 
@@ -728,7 +728,7 @@ public record Library(String name, List<Room> rooms) {}
 
 ```java
 // Room.java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.List;
 
@@ -737,7 +737,7 @@ public record Room(String name, List<Book> books) {}
 
 ```java
 // Book.java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 public record Book(String title, boolean published) {}
 ```
@@ -747,7 +747,7 @@ public record Book(String title, boolean published) {}
 Replace the entire file:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 public record Ctx(
         DataSource<Person> persons,
@@ -771,10 +771,10 @@ Expected: `BUILD SUCCESS` (RuleBuilderTest setUp() will fail at runtime when it 
 
 ```bash
 git add \
-  permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/Library.java \
-  permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/Room.java \
-  permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/Book.java \
-  permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/Ctx.java
+  permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/Library.java \
+  permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/Room.java \
+  permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/Book.java \
+  permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/Ctx.java
 git commit -m "$(cat <<'EOF'
 feat(drools-example): add Library/Room/Book domain records and libraries to Ctx
 
@@ -793,7 +793,7 @@ EOF
 ## Task 5: JoinBuilder Template — path2()..path6() Methods
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java`
+- Modify: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java`
 
 Read the file first. Add five new methods to `Join0Second`, after the `exists()` method and before the closing `}` of `Join0Second`.
 
@@ -917,7 +917,7 @@ public <B> Object path6() {
 Expected: **compile succeeds** for the Permuplate generation. Tests will fail because `Ctx` constructor in `setUp()` needs updating (6th arg). Check the generated output if the build fails for a different reason:
 
 ```bash
-cat permuplate-mvn-examples/target/generated-sources/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java | grep -A 3 "path2()"
+cat permuplate-mvn-examples/target/generated-sources/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java | grep -A 3 "path2()"
 ```
 
 For i=1, verify you see: `public <B> Path2<Join2First<END, DS, A, Tuple2<A, B>>, Tuple1<A>, A, B> path2()`
@@ -929,7 +929,7 @@ If the typeArgs expression is wrong, adjust the JEXL string. The key is: `typeAr
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
 git commit -m "$(cat <<'EOF'
 feat(drools-example): add path2()..path6() to Join0Second template
 
@@ -955,7 +955,7 @@ EOF
 ## Task 6: Tests and Full Build
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java`
+- Modify: `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java`
 
 Read the file first. Two changes: (1) fix `setUp()` to pass the 6th library source to `Ctx`; (2) add 5 OOPath tests.
 
@@ -1133,7 +1133,7 @@ If `testPath2TraversesOneLevel` fails with wrong count, verify the libraries Dat
 - [ ] **Step 4: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java
+git add permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java
 git commit -m "$(cat <<'EOF'
 test(drools-example): add 5 OOPath tests + library domain in setUp()
 

@@ -40,8 +40,8 @@ Also, `PermuteCaseTransformer` only handles `SwitchStmt`. Templates using a swit
 
 | Action | Path |
 |---|---|
-| Modify | `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteCaseTransformer.java` |
-| Create | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteCaseArrowTest.java` |
+| Modify | `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteCaseTransformer.java` |
+| Create | `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteCaseArrowTest.java` |
 
 ### Tests
 
@@ -101,8 +101,8 @@ if (processingEnv.getSourceVersion().compareTo(SourceVersion.RELEASE_21) < 0) {
 
 | Action | Path |
 |---|---|
-| Modify | `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` |
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/DegenerateInputTest.java` |
+| Modify | `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/DegenerateInputTest.java` |
 
 ### Tests
 

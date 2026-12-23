@@ -9,7 +9,7 @@
 **Tech Stack:** Java 17 records, Maven plugin (`permuplate-maven-plugin`), JUnit 4, JavaParser (via Permuplate). Build: `/opt/homebrew/bin/mvn clean install` from worktree root.
 
 **Key facts:**
-- Package: `io.quarkiverse.permuplate.example.drools`  
+- Package: `org.mvel.permuplate.example.drools`  
 - Max arity: 6 fact types → Consumer/Predicate generate to `to=7` (DS + 6 facts = 7 params)
 - Templates in `src/main/permuplate/` because all use `keepTemplate=true`
 - `join()` returns `rd.asNext()` — unchecked cast via Java type erasure (safe for fluent chain)
@@ -70,42 +70,42 @@ Also add `<build><testSourceDirectory>` if not already present (Maven standard l
 
 - [ ] **Step 2: Create the 5 domain records**
 
-Create each in `src/main/java/io/quarkiverse/permuplate/example/drools/`:
+Create each in `src/main/java/org/mvel/permuplate/example/drools/`:
 
 ```java
 // Person.java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 public record Person(String name, int age) {}
 ```
 
 ```java
 // Account.java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 public record Account(String id, double balance) {}
 ```
 
 ```java
 // Order.java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 public record Order(String id, double amount) {}
 ```
 
 ```java
 // Product.java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 public record Product(String id, double price) {}
 ```
 
 ```java
 // Transaction.java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 public record Transaction(String id, double amount) {}
 ```
 
 - [ ] **Step 3: Create `DataSource.java`**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -141,7 +141,7 @@ public class DataSource<T> {
 - [ ] **Step 4: Create `Ctx.java`**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 public record Ctx(
         DataSource<Person>      persons,
@@ -164,7 +164,7 @@ Expected: `BUILD SUCCESS`
 
 ```bash
 git add permuplate-mvn-examples/pom.xml \
-        permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/
+        permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/
 git commit -m "feat(drools): add domain types, DataSource, Ctx and test dependency"
 ```
 
@@ -177,7 +177,7 @@ git commit -m "feat(drools): add domain types, DataSource, Ctx and test dependen
 - [ ] **Step 1: Create `RuleDefinition.java`**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -357,7 +357,7 @@ Expected: `BUILD SUCCESS`
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleDefinition.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleDefinition.java
 git commit -m "feat(drools): add RuleDefinition — cross-product evaluator + test assertion API"
 ```
 
@@ -373,14 +373,14 @@ Consumer and Predicate generate to `to=7` (not 6!) because `Join6Second.fn()` ne
 
 - [ ] **Step 1: Create `Consumer1.java`**
 
-Create `src/main/permuplate/io/quarkiverse/permuplate/example/drools/Consumer1.java`:
+Create `src/main/permuplate/org/mvel/permuplate/example/drools/Consumer1.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteParam;
-import io.quarkiverse.permuplate.PermuteTypeParam;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteParam;
+import org.mvel.permuplate.PermuteTypeParam;
 
 /**
  * Template generating Consumer2 through Consumer7.
@@ -402,14 +402,14 @@ public interface Consumer1<DS,
 
 - [ ] **Step 2: Create `Predicate1.java`**
 
-Create `src/main/permuplate/io/quarkiverse/permuplate/example/drools/Predicate1.java`:
+Create `src/main/permuplate/org/mvel/permuplate/example/drools/Predicate1.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteParam;
-import io.quarkiverse.permuplate.PermuteTypeParam;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteParam;
+import org.mvel.permuplate.PermuteTypeParam;
 
 /**
  * Template generating Predicate2 through Predicate7.
@@ -432,7 +432,7 @@ public interface Predicate1<DS,
 
 ```bash
 /opt/homebrew/bin/mvn clean generate-sources --no-transfer-progress -pl permuplate-mvn-examples -am 2>&1 | tail -10
-ls permuplate-mvn-examples/target/generated-sources/permuplate/io/quarkiverse/permuplate/example/drools/
+ls permuplate-mvn-examples/target/generated-sources/permuplate/org/mvel/permuplate/example/drools/
 ```
 
 Expected: `Consumer2.java Consumer3.java ... Consumer7.java Predicate2.java ... Predicate7.java`
@@ -448,7 +448,7 @@ Expected: `BUILD SUCCESS`
 - [ ] **Step 4: Spot-check Consumer3 source**
 
 ```bash
-cat permuplate-mvn-examples/target/generated-sources/permuplate/io/quarkiverse/permuplate/example/drools/Consumer3.java
+cat permuplate-mvn-examples/target/generated-sources/permuplate/org/mvel/permuplate/example/drools/Consumer3.java
 ```
 
 Expected to contain: `Consumer3<DS, A, B, C>` and `void accept(DS ctx, A a, B b, C c)`
@@ -456,7 +456,7 @@ Expected to contain: `Consumer3<DS, A, B, C>` and `void accept(DS ctx, A a, B b,
 - [ ] **Step 5: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/
 git commit -m "feat(drools): add Consumer1 + Predicate1 templates — generates Consumer2..7, Predicate2..7"
 ```
 
@@ -475,18 +475,18 @@ This is the core of the DSL chain. Key design points:
 
 - [ ] **Step 1: Create `Join0Second.java`**
 
-Create `src/main/permuplate/io/quarkiverse/permuplate/example/drools/Join0Second.java`:
+Create `src/main/permuplate/org/mvel/permuplate/example/drools/Join0Second.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.function.Function;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteMethod;
-import io.quarkiverse.permuplate.PermuteDeclr;
-import io.quarkiverse.permuplate.PermuteReturn;
-import io.quarkiverse.permuplate.PermuteTypeParam;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteMethod;
+import org.mvel.permuplate.PermuteDeclr;
+import org.mvel.permuplate.PermuteReturn;
+import org.mvel.permuplate.PermuteTypeParam;
 
 /**
  * Template generating Join1Second through Join6Second — the "gateway" classes
@@ -545,15 +545,15 @@ public class Join0Second<DS,
 
 - [ ] **Step 2: Create `Join0First.java`**
 
-Create `src/main/permuplate/io/quarkiverse/permuplate/example/drools/Join0First.java`:
+Create `src/main/permuplate/org/mvel/permuplate/example/drools/Join0First.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteDeclr;
-import io.quarkiverse.permuplate.PermuteReturn;
-import io.quarkiverse.permuplate.PermuteTypeParam;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteDeclr;
+import org.mvel.permuplate.PermuteReturn;
+import org.mvel.permuplate.PermuteTypeParam;
 
 /**
  * Template generating Join1First through Join6First — the "full" classes that
@@ -595,10 +595,10 @@ public class Join0First<DS,
 
 - [ ] **Step 3: Create `RuleBuilder.java`**
 
-Create `src/main/java/io/quarkiverse/permuplate/example/drools/RuleBuilder.java`:
+Create `src/main/java/org/mvel/permuplate/example/drools/RuleBuilder.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.function.Function;
 
@@ -659,7 +659,7 @@ public class RuleBuilder<DS> {
 Actually this gets complex with inner class generics. Simplest working version — combine into one method:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import java.util.function.Function;
 
@@ -690,7 +690,7 @@ var rule = builder.from("adults", ctx -> ctx.persons())
 
 ```bash
 /opt/homebrew/bin/mvn clean generate-sources --no-transfer-progress -pl permuplate-mvn-examples -am 2>&1 | tail -10
-ls permuplate-mvn-examples/target/generated-sources/permuplate/io/quarkiverse/permuplate/example/drools/
+ls permuplate-mvn-examples/target/generated-sources/permuplate/org/mvel/permuplate/example/drools/
 ```
 
 Expected: `Join1First.java Join2First.java ... Join6First.java Join1Second.java ... Join6Second.java Consumer2.java ... Consumer7.java Predicate2.java ... Predicate7.java`
@@ -710,10 +710,10 @@ Expected: `BUILD SUCCESS`. If there are compilation errors, check:
 
 ```bash
 # Verify Join2First extends Join2Second and has filter()
-grep -A3 "class Join2First" permuplate-mvn-examples/target/generated-sources/permuplate/io/quarkiverse/permuplate/example/drools/Join2First.java
+grep -A3 "class Join2First" permuplate-mvn-examples/target/generated-sources/permuplate/org/mvel/permuplate/example/drools/Join2First.java
 
 # Verify Join6Second has no join() method (leaf node)
-grep "join\|fn\|filter" permuplate-mvn-examples/target/generated-sources/permuplate/io/quarkiverse/permuplate/example/drools/Join6Second.java
+grep "join\|fn\|filter" permuplate-mvn-examples/target/generated-sources/permuplate/org/mvel/permuplate/example/drools/Join6Second.java
 ```
 
 Expected for Join2First: `class Join2First<DS, A, B> extends Join2Second<DS, A, B>`  
@@ -722,9 +722,9 @@ Expected for Join6Second: contains `fn(` but NOT `join(`
 - [ ] **Step 7: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/Join0Second.java \
-        permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/Join0First.java \
-        permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleBuilder.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/Join0Second.java \
+        permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/Join0First.java \
+        permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleBuilder.java
 git commit -m "feat(drools): add Join0Second + Join0First templates + RuleBuilder — full DSL chain generated"
 ```
 
@@ -736,10 +736,10 @@ git commit -m "feat(drools): add Join0Second + Join0First templates + RuleBuilde
 
 - [ ] **Step 1: Create the test class**
 
-Create `src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java`:
+Create `src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -994,7 +994,7 @@ Expected: `BUILD SUCCESS`, all existing 129 tests still pass plus the new drools
 - [ ] **Step 4: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java
+git add permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java
 git commit -m "test(drools): add RuleBuilderTest covering arities 1-6, structural + behavioural assertions"
 ```
 

@@ -5,7 +5,7 @@
 **Scope:** Nine items in dependency order. Items C1 and C2 are engine changes; all others are DSL-side changes enabled by them.
 
 **Working directory:** `/Users/mdproctor/claude/permuplate`  
-**DSL templates:** `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/`
+**DSL templates:** `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/`
 
 ---
 
@@ -19,14 +19,14 @@
 
 In `InlineGenerator.applyPermuteMethod()` (Maven plugin) and the equivalent APT path in `PermuteProcessor`, after processing `@PermuteDeclr` on each clone, also apply `PermuteBodyTransformer.transform(clone, innerCtx)`. This means `@PermuteBody` on a `@PermuteMethod`-annotated template method has access to the inner loop variable.
 
-**File:** `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`  
+**File:** `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`  
 **Method:** `applyPermuteMethod()` — add `PermuteBodyTransformer.transform(clone, innerCtx)` after the existing `PermuteDeclrTransformer` call on each clone.
 
-Also apply in APT: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` — the `@PermuteMethod` handling loop.
+Also apply in APT: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` — the `@PermuteMethod` handling loop.
 
 ### Test
 
-New test in `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java`:  
+New test in `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java`:  
 Template with `@PermuteMethod(varName="n", from="2", to="3", name="method${n}")` + `@PermuteBody(body="{ return ${n}; }")`. Assert generated `method2()` returns `2` and `method3()` returns `3`.
 
 ### Acceptance
@@ -109,7 +109,7 @@ If feasible: `not()` and `exists()` generated correctly in all Join classes. Sav
 
 In `PermuteDeclrTransformer.transformNewExpressions()`, when a `ObjectCreationExpr` has a scoped type (e.g. `JoinBuilder.Join1First`), check both the type's own annotations AND `type.getScope().getAnnotations()`. When the scope annotation contains a `type` that includes a `.` (qualified name), reconstruct by splitting on the last `.` — left part is the scope, right part is the simple name — and set both `type.getName()` and `type.getScope()` appropriately.
 
-**File:** `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java`
+**File:** `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java`
 
 ### Test
 
@@ -217,9 +217,9 @@ Both are inline templates — the base class is a regular (non-template) class i
 Add `boolean alwaysEmit() default false` to the `@PermuteReturn` annotation. When `alwaysEmit=true`, boundary omission is skipped — equivalent to `when="true"` but self-documenting. The transformer checks `alwaysEmit` first; if true, skip the boundary check. `when` continues to work for backward compatibility.
 
 **Files:**
-- `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteReturn.java` — add `alwaysEmit()`
-- `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` — check `alwaysEmit` in `@PermuteReturn` handling
-- `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` — same
+- `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteReturn.java` — add `alwaysEmit()`
+- `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` — check `alwaysEmit` in `@PermuteReturn` handling
+- `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` — same
 
 ### DSL update
 
@@ -245,7 +245,7 @@ Add two functions to `EvaluationContext.PermuplateStringFunctions`:
 
 Also register as JEXL lambdas in `JEXL_FUNCTIONS` (same pattern as `alpha` and `lower`).
 
-**File:** `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/EvaluationContext.java`
+**File:** `permuplate-core/src/main/java/org/mvel/permuplate/core/EvaluationContext.java`
 
 ### Acceptance
 

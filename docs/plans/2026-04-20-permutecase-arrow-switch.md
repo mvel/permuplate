@@ -14,9 +14,9 @@
 
 | Action | Path | Responsibility |
 |---|---|---|
-| Modify | `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteCaseTransformer.java` | Add arrow-switch detection and generation |
-| Create | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteCaseArrowTest.java` | 8 TDD tests covering all branches |
-| Create | `permuplate-apt-examples/src/main/java/io/quarkiverse/permuplate/example/ArrowDispatch2.java` | APT example |
+| Modify | `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteCaseTransformer.java` | Add arrow-switch detection and generation |
+| Create | `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteCaseArrowTest.java` | 8 TDD tests covering all branches |
+| Create | `permuplate-apt-examples/src/main/java/org/mvel/permuplate/example/ArrowDispatch2.java` | APT example |
 | Modify | `README.md` | Add arrow-switch note to @PermuteCase section |
 | Modify | `CLAUDE.md` | Key decision entry |
 
@@ -25,16 +25,16 @@
 ### Task 1: Write all failing tests (TDD first)
 
 **Files:**
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteCaseArrowTest.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteCaseArrowTest.java`
 
 - [ ] **Step 1: Create the test file with 8 tests**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
-import static io.quarkiverse.permuplate.ProcessorTestSupport.sourceOf;
+import static org.mvel.permuplate.ProcessorTestSupport.sourceOf;
 
 import org.junit.Test;
 
@@ -42,7 +42,7 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 /**
  * TDD tests for @PermuteCase arrow-switch support.
@@ -64,8 +64,8 @@ public class PermuteCaseArrowTest {
                 "io.permuplate.example.Stmt2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteCase;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteCase;
                         @Permute(varName="i", from="3", to="3", className="Stmt${i}")
                         public class Stmt2 {
                             @PermuteCase(varName="k", from="1", to="${i-1}",
@@ -110,8 +110,8 @@ public class PermuteCaseArrowTest {
                 "io.permuplate.example.Expr2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteCase;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteCase;
                         @Permute(varName="i", from="3", to="3", className="Expr${i}")
                         public class Expr2 {
                             @PermuteCase(varName="k", from="1", to="${i-1}",
@@ -150,8 +150,8 @@ public class PermuteCaseArrowTest {
                 "io.permuplate.example.EmptyArrow2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteCase;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteCase;
                         @Permute(varName="i", from="2", to="2", className="EmptyArrow${i}")
                         public class EmptyArrow2 {
                             @PermuteCase(varName="k", from="3", to="${i}",
@@ -189,8 +189,8 @@ public class PermuteCaseArrowTest {
                 "io.permuplate.example.AutoSemi2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteCase;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteCase;
                         @Permute(varName="i", from="3", to="3", className="AutoSemi${i}")
                         public class AutoSemi2 {
                             @PermuteCase(varName="k", from="1", to="${i-1}",
@@ -225,8 +225,8 @@ public class PermuteCaseArrowTest {
                 "io.permuplate.example.BlockArm2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteCase;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteCase;
                         @Permute(varName="i", from="3", to="3", className="BlockArm${i}")
                         public class BlockArm2 {
                             @PermuteCase(varName="k", from="1", to="${i-1}",
@@ -265,8 +265,8 @@ public class PermuteCaseArrowTest {
                 "io.permuplate.example.StringArrow2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteCase;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteCase;
                         @Permute(varName="i", from="3", to="3", className="StringArrow${i}")
                         public class StringArrow2 {
                             @PermuteCase(varName="k", from="1", to="${i-1}",
@@ -302,8 +302,8 @@ public class PermuteCaseArrowTest {
                 "io.permuplate.example.ColonReg2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteCase;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteCase;
                         @Permute(varName="i", from="3", to="3", className="ColonReg${i}")
                         public class ColonReg2 {
                             @PermuteCase(varName="k", from="1", to="${i-1}",
@@ -343,8 +343,8 @@ public class PermuteCaseArrowTest {
                 "io.permuplate.example.ArrowE2E2",
                 """
                         package io.permuplate.example;
-                        import io.quarkiverse.permuplate.Permute;
-                        import io.quarkiverse.permuplate.PermuteCase;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteCase;
                         @Permute(varName="i", from="3", to="5", className="ArrowE2E${i}")
                         public class ArrowE2E2 {
                             @PermuteCase(varName="k", from="1", to="${i-1}",
@@ -400,7 +400,7 @@ Expected: most tests fail (generated source still uses colon form or SwitchExpr 
 ### Task 2: Implement arrow-switch support in `PermuteCaseTransformer`
 
 **Files:**
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteCaseTransformer.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteCaseTransformer.java`
 
 - [ ] **Step 1: Add SwitchExpr import**
 
@@ -415,7 +415,7 @@ import com.github.javaparser.ast.expr.SwitchExpr;
 Replace the entire content of `PermuteCaseTransformer.java` with:
 
 ```java
-package io.quarkiverse.permuplate.core;
+package org.mvel.permuplate.core;
 
 import java.util.Optional;
 
@@ -451,7 +451,7 @@ import com.github.javaparser.ast.stmt.SwitchStmt;
 public class PermuteCaseTransformer {
 
     private static final String ANNOTATION_SIMPLE = "PermuteCase";
-    private static final String ANNOTATION_FQ = "io.quarkiverse.permuplate.PermuteCase";
+    private static final String ANNOTATION_FQ = "org.mvel.permuplate.PermuteCase";
 
     public static void transform(TypeDeclaration<?> classDecl, EvaluationContext ctx) {
         classDecl.findAll(MethodDeclaration.class).forEach(method -> {
@@ -630,8 +630,8 @@ Expected: all tests pass.
 
 ```bash
 git add \
-    permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteCaseTransformer.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteCaseArrowTest.java
+    permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteCaseTransformer.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/PermuteCaseArrowTest.java
 git commit -m "feat: @PermuteCase supports arrow-switch form and SwitchExpr (closes #76)"
 ```
 
@@ -640,15 +640,15 @@ git commit -m "feat: @PermuteCase supports arrow-switch form and SwitchExpr (clo
 ### Task 3: APT example
 
 **Files:**
-- Create: `permuplate-apt-examples/src/main/java/io/quarkiverse/permuplate/example/ArrowDispatch2.java`
+- Create: `permuplate-apt-examples/src/main/java/org/mvel/permuplate/example/ArrowDispatch2.java`
 
 - [ ] **Step 1: Create the example**
 
 ```java
-package io.quarkiverse.permuplate.example;
+package org.mvel.permuplate.example;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteCase;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteCase;
 
 /**
  * Demonstrates {@code @PermuteCase} with Java 21+ arrow-switch expressions.
@@ -698,7 +698,7 @@ Expected: `case 1 ->` present (arrow form).
 - [ ] **Step 4: Stage and commit**
 
 ```bash
-git add permuplate-apt-examples/src/main/java/io/quarkiverse/permuplate/example/ArrowDispatch2.java
+git add permuplate-apt-examples/src/main/java/org/mvel/permuplate/example/ArrowDispatch2.java
 git commit -m "example: ArrowDispatch demonstrates @PermuteCase with Java 21 arrow-switch"
 ```
 

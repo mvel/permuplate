@@ -60,7 +60,7 @@ Single file containing six static inner classes. Number = DS + fact count (match
 vol2 naming: `RuleExtendsPoint2<DS,A>` = 1 fact, `RuleExtendsPoint3<DS,A,B>` = 2 facts):
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Container for typed extension point handles produced by JoinNSecond.extensionPoint().
@@ -243,7 +243,7 @@ It does not return `this` and cannot be followed by `.filter()` or `.join()`.
 ## ExtensionPointTest (new test class)
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import static com.google.common.truth.Truth.assertThat;
 import org.junit.Before;

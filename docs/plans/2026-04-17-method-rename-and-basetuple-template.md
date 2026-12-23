@@ -24,19 +24,19 @@ The delegation-to-super refactoring of `BaseTuple` is already done (each `Tuple2
 
 | Action | File |
 |--------|------|
-| Modify | `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteDeclr.java` |
-| Modify | `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java` |
-| Create | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/example/GetterRename2.java` |
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteDeclrTest.java` |
-| Modify | `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/BaseTuple.java` |
-| Create | `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/BaseTuple.java` |
+| Modify | `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteDeclr.java` |
+| Modify | `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java` |
+| Create | `permuplate-tests/src/test/java/org/mvel/permuplate/example/GetterRename2.java` |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteDeclrTest.java` |
+| Modify | `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/BaseTuple.java` |
+| Create | `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/BaseTuple.java` |
 
 ---
 
 ## Task 1 — Add `ElementType.METHOD` to `@PermuteDeclr`
 
 **Files:**
-- Modify: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteDeclr.java`
+- Modify: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteDeclr.java`
 
 - [ ] **Step 1: Add METHOD to @Target**
 
@@ -69,7 +69,7 @@ Expected: `BUILD SUCCESS`
 ## Task 2 — Implement `transformMethods()` in `PermuteDeclrTransformer`
 
 **Files:**
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java`
 
 - [ ] **Step 1: Add `transformMethods()` call to `transform()`**
 
@@ -168,8 +168,8 @@ Expected: `BUILD SUCCESS`
 ## Task 3 — Write and run the test for `@PermuteDeclr` on methods
 
 **Files:**
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/example/GetterRename2.java`
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteDeclrTest.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/example/GetterRename2.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteDeclrTest.java`
 
 - [ ] **Step 1: Write the failing test**
 
@@ -215,11 +215,11 @@ public void testPermuteDeclrOnMethodRenamesNameAndReturnType() {
 - [ ] **Step 2: Create the template `GetterRename2.java`**
 
 ```java
-package io.quarkiverse.permuplate.example;
+package org.mvel.permuplate.example;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteDeclr;
-import io.quarkiverse.permuplate.PermuteTypeParam;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteDeclr;
+import org.mvel.permuplate.PermuteTypeParam;
 
 @Permute(varName = "i", from = "3", to = "4", className = "GetterRename${i}")
 public class GetterRename2<
@@ -259,10 +259,10 @@ Expected: `BUILD SUCCESS` with all tests passing.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteDeclr.java \
-        permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/example/GetterRename2.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteDeclrTest.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteDeclr.java \
+        permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/example/GetterRename2.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/PermuteDeclrTest.java
 git commit -m "feat: @PermuteDeclr on methods — rename method name and return type per permutation"
 ```
 
@@ -271,7 +271,7 @@ git commit -m "feat: @PermuteDeclr on methods — rename method name and return 
 ## Task 4 — Restructure `BaseTuple`: abstract → concrete, add `unchecked()` helper
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/BaseTuple.java`
+- Modify: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/BaseTuple.java`
 
 The current `BaseTuple.get()` and `set()` are `abstract`. The template `Tuple1` (which extends `BaseTuple`) would call `return super.get(index)` — a compile error against an abstract method. Making them concrete (default-throw) allows `Tuple1`'s `get/set` to safely call `super.get/set` for out-of-range indices.
 
@@ -323,25 +323,25 @@ Expected: `BUILD SUCCESS` — all 74 mvn-examples tests pass.
 ## Task 5 — Create the `BaseTuple` inline template
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/BaseTuple.java`
-- Modify: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/BaseTuple.java` (remove Tuple2..6)
+- Create: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/BaseTuple.java`
+- Modify: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/BaseTuple.java` (remove Tuple2..6)
 
 The Maven plugin reads from `src/main/permuplate/`, generates augmented output to `target/generated-sources/permuplate/`. The outer class `BaseTuple` and non-template inner classes (`Tuple0`, `Tuple1`) are preserved via `keepTemplate=true`. The template `Tuple1` generates `Tuple2..6` as siblings inside `BaseTuple`.
 
 - [ ] **Step 1: Create the template file**
 
-Create `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/BaseTuple.java`:
+Create `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/BaseTuple.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteDeclr;
-import io.quarkiverse.permuplate.PermuteExtends;
-import io.quarkiverse.permuplate.PermuteParam;
-import io.quarkiverse.permuplate.PermuteStatements;
-import io.quarkiverse.permuplate.PermuteTypeParam;
-import io.quarkiverse.permuplate.PermuteValue;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteDeclr;
+import org.mvel.permuplate.PermuteExtends;
+import org.mvel.permuplate.PermuteParam;
+import org.mvel.permuplate.PermuteStatements;
+import org.mvel.permuplate.PermuteTypeParam;
+import org.mvel.permuplate.PermuteValue;
 
 /**
  * Abstract base for the typed tuple hierarchy used by OOPath traversal.
@@ -509,11 +509,11 @@ set():       int idx = 1; if (index == 1) { b = unchecked(t); return; } super.se
 Extends:     extends Tuple1<A>
 ```
 
-**Note on `@PermuteConst` import:** `@PermuteConst` is used inside method bodies on local variables. Ensure it is imported (`import io.quarkiverse.permuplate.PermuteConst;`). Add it to the import block in the template file.
+**Note on `@PermuteConst` import:** `@PermuteConst` is used inside method bodies on local variables. Ensure it is imported (`import org.mvel.permuplate.PermuteConst;`). Add it to the import block in the template file.
 
 - [ ] **Step 2: Remove Tuple2..Tuple6 from the hand-written BaseTuple**
 
-In `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/BaseTuple.java`, delete all inner class declarations from `Tuple2` through `Tuple6` (the closing brace of `Tuple6` through just before the final `}` of the file). Keep `Tuple0` and `Tuple1`. The template will generate Tuple2..6.
+In `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/BaseTuple.java`, delete all inner class declarations from `Tuple2` through `Tuple6` (the closing brace of `Tuple6` through just before the final `}` of the file). Keep `Tuple0` and `Tuple1`. The template will generate Tuple2..6.
 
 Also add the `unchecked()` helper and change `get/set` from abstract to concrete (this was done in Task 4, but confirm it's in this file too if that file is still the main source).
 
@@ -524,7 +524,7 @@ So: **move** `BaseTuple.java` entirely to `src/main/permuplate/`. The complete f
 - [ ] **Step 3: Delete the hand-written `src/main/java` version**
 
 ```bash
-rm permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/BaseTuple.java
+rm permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/BaseTuple.java
 ```
 
 - [ ] **Step 4: Build and verify generated output**
@@ -536,7 +536,7 @@ rm permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drool
 Check the generated file:
 ```bash
 grep "public static class" \
-  permuplate-mvn-examples/target/generated-sources/permuplate/io/quarkiverse/permuplate/example/drools/BaseTuple.java
+  permuplate-mvn-examples/target/generated-sources/permuplate/org/mvel/permuplate/example/drools/BaseTuple.java
 ```
 
 Expected output:
@@ -553,7 +553,7 @@ Expected output:
 Also check a getter:
 ```bash
 grep "getB\|getC\|setB\|setC" \
-  permuplate-mvn-examples/target/generated-sources/permuplate/io/quarkiverse/permuplate/example/drools/BaseTuple.java | head -8
+  permuplate-mvn-examples/target/generated-sources/permuplate/org/mvel/permuplate/example/drools/BaseTuple.java | head -8
 ```
 
 Expected (Tuple2 and Tuple3):
@@ -599,11 +599,11 @@ gh issue create --title "BaseTuple: full Permuplate template — Tuple2..6 gener
 
 Commit everything:
 ```bash
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteDeclr.java \
-        permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/example/GetterRename2.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteDeclrTest.java \
-        permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/BaseTuple.java \
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteDeclr.java \
+        permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/example/GetterRename2.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/PermuteDeclrTest.java \
+        permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/BaseTuple.java \
         CLAUDE.md
 git commit -m "feat: @PermuteDeclr on methods + BaseTuple fully templated (Tuple2..6 generated)
 
@@ -625,7 +625,7 @@ git push
 
 **Potential issues to watch:**
 1. `extractTwoParams` — currently enforces non-empty `type`. Check whether passing `type=""` for void setters causes an error; if so, relax the validation in `PermuteDeclrTransformer`.
-2. `@PermuteConst` import — the template uses `@PermuteConst` on local variables. Ensure the import `io.quarkiverse.permuplate.PermuteConst` is present in the template file.
+2. `@PermuteConst` import — the template uses `@PermuteConst` on local variables. Ensure the import `org.mvel.permuplate.PermuteConst` is present in the template file.
 3. `@PermuteExtends` — inline mode only. Verify that `PermuteExtends` is properly imported in the template and that the plugin processes it for inner class templates (confirmed by `RuleExtendsPoint` which uses the same pattern).
 4. Setter body `this.a = a` — with `renameAllUsages` FieldAccessExpr fix, `this.a` → `this.b`. The parameter `a` (NameExpr) → `b`. Then `@PermuteDeclr` on param also renames `a→b` (no-op since already renamed). Final: `this.b = b` ✓
 5. `@PermuteValue index=1` on full ctor — body is `{ this.a = a; this.size = 1; }`, index 0 = `this.a = a`, index 1 = `this.size = 1`. @PermuteValue replaces RHS of stmt 1 → `this.size = i`. ✓

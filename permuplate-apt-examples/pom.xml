@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.quarkiverse.permuplate</groupId>
-        <artifactId>quarkus-permuplate-parent</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <groupId>org.mvel.permuplate</groupId>
+        <artifactId>permuplate-parent</artifactId>
+        <version>1.0.0-alpha1</version>
     </parent>
 
-    <artifactId>quarkus-permuplate-apt-examples</artifactId>
+    <artifactId>permuplate-apt-examples</artifactId>
     <name>Permuplate :: APT Examples</name>
     <description>Examples demonstrating Permuplate using the APT annotation processor. All generated classes are separate top-level files. For inline generation (nested classes inside a parent), see permuplate-mvn-examples.</description>
 
@@ -22,8 +22,8 @@
 
     <dependencies>
         <dependency>
-            <groupId>io.quarkiverse.permuplate</groupId>
-            <artifactId>quarkus-permuplate-annotations</artifactId>
+            <groupId>org.mvel.permuplate</groupId>
+            <artifactId>permuplate-annotations</artifactId>
         </dependency>
     </dependencies>
 
@@ -40,19 +40,19 @@
                     -->
                     <annotationProcessorPaths>
                         <path>
-                            <groupId>io.quarkiverse.permuplate</groupId>
-                            <artifactId>quarkus-permuplate-processor</artifactId>
+                            <groupId>org.mvel.permuplate</groupId>
+                            <artifactId>permuplate-processor</artifactId>
                             <version>${project.version}</version>
                         </path>
                         <!-- Transitive deps of the processor must be listed explicitly here -->
                         <path>
-                            <groupId>io.quarkiverse.permuplate</groupId>
-                            <artifactId>quarkus-permuplate-core</artifactId>
+                            <groupId>org.mvel.permuplate</groupId>
+                            <artifactId>permuplate-core</artifactId>
                             <version>${project.version}</version>
                         </path>
                         <path>
-                            <groupId>io.quarkiverse.permuplate</groupId>
-                            <artifactId>quarkus-permuplate-ide-support</artifactId>
+                            <groupId>org.mvel.permuplate</groupId>
+                            <artifactId>permuplate-ide-support</artifactId>
                             <version>${project.version}</version>
                         </path>
                         <path>

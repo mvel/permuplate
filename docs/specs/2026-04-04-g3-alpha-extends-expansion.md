@@ -169,7 +169,7 @@ public void testExtendsClauseAlphaNaming() {
             package com.example;
             public class Parent {
                 public static class Join0First<DS,
-                        @io.quarkiverse.permuplate.PermuteTypeParam(
+                        @org.mvel.permuplate.PermuteTypeParam(
                             varName="k", from="1", to="${i}", name="${alpha(k)}") A>
                         extends Join0Second<DS, A> {
                     public void filter() {}

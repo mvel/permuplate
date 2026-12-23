@@ -14,8 +14,8 @@
 
 | Action | Path | Responsibility |
 |---|---|---|
-| Modify | `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | Add `hasPermuteSwitchArm()` helper + source-level check |
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/DegenerateInputTest.java` | 2 new tests: below-21 error, at-21 success |
+| Modify | `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | Add `hasPermuteSwitchArm()` helper + source-level check |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/DegenerateInputTest.java` | 2 new tests: below-21 error, at-21 success |
 | Modify | `CLAUDE.md` | Key decision entry |
 
 ---
@@ -23,7 +23,7 @@
 ### Task 1: Write failing tests (TDD first)
 
 **Files:**
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/DegenerateInputTest.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/DegenerateInputTest.java`
 
 - [ ] **Step 1: Add two tests to `DegenerateInputTest.java`**
 
@@ -52,7 +52,7 @@ public void testPermuteSwitchArmBelowJava21EmitsError() {
                     """
                     package %s;
                     import %s;
-                    import io.quarkiverse.permuplate.PermuteSwitchArm;
+                    import org.mvel.permuplate.PermuteSwitchArm;
                     @Permute(varName = "i", from = "3", to = "3", className = "SwitchArmSource${i}")
                     public class SwitchArmSource2 {
                         @PermuteSwitchArm(varName = "k", from = "1", to = "1",
@@ -82,7 +82,7 @@ public void testPermuteSwitchArmAtJava21DoesNotError() {
                     """
                     package %s;
                     import %s;
-                    import io.quarkiverse.permuplate.PermuteSwitchArm;
+                    import org.mvel.permuplate.PermuteSwitchArm;
                     @Permute(varName = "i", from = "3", to = "3", className = "SwitchArmOk${i}")
                     public class SwitchArmOk2 {
                         @PermuteSwitchArm(varName = "k", from = "1", to = "1",
@@ -118,7 +118,7 @@ Expected: `testPermuteSwitchArmBelowJava21EmitsError` fails (compilation current
 ### Task 2: Implement the source-level check in `PermuteProcessor`
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 - [ ] **Step 1: Find the insertion point**
 
@@ -154,7 +154,7 @@ private static boolean hasPermuteSwitchArm(TypeDeclaration<?> classDecl) {
                     .anyMatch(a -> {
                         String n = a.getNameAsString();
                         return n.equals("PermuteSwitchArm")
-                            || n.equals("io.quarkiverse.permuplate.PermuteSwitchArm");
+                            || n.equals("org.mvel.permuplate.PermuteSwitchArm");
                     }));
 }
 ```
@@ -218,8 +218,8 @@ Expected: all tests pass.
 
 ```bash
 git add \
-    permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/DegenerateInputTest.java
+    permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/DegenerateInputTest.java
 git commit -m "feat: @PermuteSwitchArm emits clear error when APT source level is below Java 21 (closes #77)"
 ```
 

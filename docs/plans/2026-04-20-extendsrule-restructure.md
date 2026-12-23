@@ -30,7 +30,7 @@
 
 ```bash
 grep -n "return this\|@PermuteReturn\|@PermuteSelf\|public Object\|extendsRule" \
-    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/RuleBuilder.java \
+    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/RuleBuilder.java \
     | head -40
 ```
 
@@ -43,7 +43,7 @@ Identify:
 
 ```bash
 grep -n "return this\|@PermuteReturn\|@PermuteSelf\|public Object\|extendsRule\|ruleName" \
-    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/ParametersFirst.java \
+    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/ParametersFirst.java \
     | head -40
 ```
 
@@ -57,7 +57,7 @@ Decision rule:
 ```bash
 # Count Object-returning methods in RuleBuilder template
 grep -c "public Object" \
-    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/RuleBuilder.java
+    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/RuleBuilder.java
 ```
 
 ---
@@ -235,8 +235,8 @@ Expected: BUILD SUCCESS.
 
 ```bash
 git add \
-    permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/RuleBuilder.java \
-    permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/ParametersFirst.java \
+    permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/RuleBuilder.java \
+    permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/ParametersFirst.java \
     docs/adr/ADR-0005-extendsrule-duplication.md
 git commit -m "refactor: apply @PermuteSelf/@PermuteDefaultReturn to entry points; add ADR-0005 for extendsRule duplication (closes #85)"
 ```

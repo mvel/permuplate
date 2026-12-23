@@ -5,8 +5,8 @@ plugins {
     id("org.jetbrains.intellij.platform") version "2.2.0"
 }
 
-group = "io.quarkiverse.permuplate"
-version = "1.0.0-SNAPSHOT"
+group = "org.mvel.permuplate"
+version = "1.0.0-alpha1"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -24,7 +24,7 @@ dependencies {
     // Algorithm library — bundled into plugin zip.
     // Requires: /opt/homebrew/bin/mvn -pl permuplate-ide-support package -am
     // Run from permuplate root before building this module.
-    implementation(files("../permuplate-ide-support/target/quarkus-permuplate-ide-support-1.0.0-SNAPSHOT.jar"))
+    implementation(files("../permuplate-ide-support/target/permuplate-ide-support-1.0.0-alpha1.jar"))
 
     // JavaParser — used by PermuteAnnotationValueInspection and PermuteThrowsTypeInspection
     // to validate annotation/type syntax after stubbing JEXL expressions.
@@ -47,15 +47,15 @@ dependencies {
 
     // Annotation types available in test fixtures
     testImplementation(files(
-        "../permuplate-annotations/target/quarkus-permuplate-annotations-1.0.0-SNAPSHOT.jar"
+        "../permuplate-annotations/target/permuplate-annotations-1.0.0-alpha1.jar"
     ))
 }
 
 intellijPlatform {
     pluginConfiguration {
-        id = "io.quarkiverse.permuplate"
+        id = "org.mvel.permuplate"
         name = "Permuplate"
-        version = "1.0.0-SNAPSHOT"
+        version = "1.0.0-alpha1"
         description = "IDE support for Permuplate annotation-driven code generation"
         ideaVersion {
             sinceBuild = "232"       // 2023.2 minimum

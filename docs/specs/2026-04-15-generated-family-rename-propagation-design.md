@@ -35,7 +35,7 @@ atomically in one undo step. No new extension points, no new files.
 
 ### Affected file
 
-`src/main/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessor.java`
+`src/main/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessor.java`
 
 ### New helper: `addGeneratedFamilyRenames()`
 

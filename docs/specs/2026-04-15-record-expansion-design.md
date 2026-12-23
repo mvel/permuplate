@@ -123,17 +123,17 @@ This is what makes `record Tuple2<A>(A a)` expand to `record Tuple3<A,B,C>(A a, 
 
 | File | Change |
 |---|---|
-| `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | Language level init; `findFirst` handles `RecordDeclaration`; `generatePermutation` signature → `TypeDeclaration<?>`; four record-specific branches |
-| `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` | Language level init; same structural changes |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java` | Signature: `ClassOrInterfaceDeclaration` → `TypeDeclaration<?>` |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteParamTransformer.java` | Signature change + `transformRecordComponents()` |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteCaseTransformer.java` | Signature change |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteStatementsTransformer.java` | Signature change |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteValueTransformer.java` | Signature change |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteTypeParamTransformer.java` | Signature change |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteReturnTransformer.java` | Signature change |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteMethodTransformer.java` | Signature change |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/RecordExpansionTest.java` | Replace blocker-documenting tests with working tests |
+| `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | Language level init; `findFirst` handles `RecordDeclaration`; `generatePermutation` signature → `TypeDeclaration<?>`; four record-specific branches |
+| `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` | Language level init; same structural changes |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java` | Signature: `ClassOrInterfaceDeclaration` → `TypeDeclaration<?>` |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteParamTransformer.java` | Signature change + `transformRecordComponents()` |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteCaseTransformer.java` | Signature change |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteStatementsTransformer.java` | Signature change |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteValueTransformer.java` | Signature change |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteTypeParamTransformer.java` | Signature change |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteReturnTransformer.java` | Signature change |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteMethodTransformer.java` | Signature change |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/RecordExpansionTest.java` | Replace blocker-documenting tests with working tests |
 
 ---
 

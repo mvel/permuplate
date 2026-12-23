@@ -13,12 +13,12 @@
 ### Task 1: Create `@PermuteVar` annotation
 
 **Files:**
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteVar.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteVar.java`
 
 - [ ] **Write `PermuteVar.java`**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -72,14 +72,14 @@ Expected: BUILD SUCCESS
 ### Task 2: Add `extraVars` to `@Permute` and update its Javadoc
 
 **Files:**
-- Modify: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/Permute.java`
+- Modify: `permuplate-annotations/src/main/java/org/mvel/permuplate/Permute.java`
 
 - [ ] **Add `extraVars` attribute and update Javadoc**
 
 Replace the full file with:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -215,7 +215,7 @@ Expected: BUILD SUCCESS
 ### Task 3: Update `PermuteProcessor` — cross-product, prefix fix, validation
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 This task contains four related sub-changes that must be done together since they interact.
 
@@ -338,7 +338,7 @@ for (Map<String, Object> vars : buildAllCombinations(permute)) {
 
 Also add the required import at the top of PermuteProcessor:
 ```java
-import io.quarkiverse.permuplate.PermuteVar;
+import org.mvel.permuplate.PermuteVar;
 ```
 
 #### 3c — Add `validateExtraVars` and extend `validateStrings`
@@ -444,16 +444,16 @@ git commit -m "feat: add @PermuteVar and extraVars cross-product to @Permute"
 ### Task 4: Create `BiCallable1x1.java` practical example in example module
 
 **Files:**
-- Create: `permuplate-example/src/main/java/io/quarkiverse/permuplate/example/BiCallable1x1.java`
+- Create: `permuplate-example/src/main/java/org/mvel/permuplate/example/BiCallable1x1.java`
 
 - [ ] **Write `BiCallable1x1.java`**
 
 ```java
-package io.quarkiverse.permuplate.example;
+package org.mvel.permuplate.example;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteParam;
-import io.quarkiverse.permuplate.PermuteVar;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteParam;
+import org.mvel.permuplate.PermuteVar;
 
 /**
  * Template that generates a family of two-sided functional interfaces using
@@ -504,20 +504,20 @@ Expected: BUILD SUCCESS, and `permuplate-example/target/generated-sources/annota
 ### Task 5: Create `Combo2x2.java` test template
 
 **Files:**
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/example/Combo2x2.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/example/Combo2x2.java`
 
 - [ ] **Write `Combo2x2.java`**
 
 ```java
-package io.quarkiverse.permuplate.example;
+package org.mvel.permuplate.example;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteParam;
-import io.quarkiverse.permuplate.PermuteVar;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteParam;
+import org.mvel.permuplate.PermuteVar;
 
 @Permute(varName = "i", from = 2, to = 3,
         className = "Combo${i}x${k}",
@@ -539,12 +539,12 @@ public class Combo2x2 {
 ### Task 6: Add cross-product test to `PermuteTest`
 
 **Files:**
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteTest.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteTest.java`
 
 - [ ] **Add import for `Combo2x2`**
 
 ```java
-import io.quarkiverse.permuplate.example.Combo2x2;
+import org.mvel.permuplate.example.Combo2x2;
 ```
 
 - [ ] **Add test method**
@@ -626,7 +626,7 @@ private static java.util.List<Object> readResultsField(Object instance) {
 ### Task 7: Add degenerate tests for `extraVars` validation
 
 **Files:**
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/DegenerateInputTest.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/DegenerateInputTest.java`
 
 - [ ] **Add four degenerate tests**
 
@@ -730,7 +730,7 @@ private static final String PERMUTE_VAR_FQN = PermuteVar.class.getName();
 
 And add the import:
 ```java
-import io.quarkiverse.permuplate.PermuteVar;
+import org.mvel.permuplate.PermuteVar;
 ```
 
 - [ ] **Run the tests**
@@ -753,18 +753,18 @@ git commit -m "test: add cross-product and extraVars validation tests"
 ### Task 8: Add `BiCallable` structural test to `ExampleTest`
 
 **Files:**
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/ExampleTest.java`
-- Add: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/example/BiCallable1x1.java` (copy of example module template for test compilation)
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/ExampleTest.java`
+- Add: `permuplate-tests/src/test/java/org/mvel/permuplate/example/BiCallable1x1.java` (copy of example module template for test compilation)
 
 The test module needs its own copy of `BiCallable1x1.java` since it compiles sources independently via compile-testing (`templateSource` reads from `src/test/java/`).
 
 - [ ] **Create `BiCallable1x1.java` in the test module** (identical to the example module version):
 
 ```
-permuplate-tests/src/test/java/io/quarkiverse/permuplate/example/BiCallable1x1.java
+permuplate-tests/src/test/java/org/mvel/permuplate/example/BiCallable1x1.java
 ```
 
-Copy verbatim from `permuplate-example/src/main/java/io/quarkiverse/permuplate/example/BiCallable1x1.java`. The annotation processor does NOT run on the test module's own sources (only inside compile-testing), so this file compiles without generating any classes — it just makes `templateSource(BiCallable1x1.class)` work at test time.
+Copy verbatim from `permuplate-example/src/main/java/org/mvel/permuplate/example/BiCallable1x1.java`. The annotation processor does NOT run on the test module's own sources (only inside compile-testing), so this file compiles without generating any classes — it just makes `templateSource(BiCallable1x1.class)` work at test time.
 
 - [ ] **Add test in `ExampleTest`** (the tests module has its own `BiCallable1x1.java`)
 
@@ -829,8 +829,8 @@ public void testBiCallableGeneratesNineInterfacesViaExtraVars() {
 Add `Compiler`, `PermuteProcessor`, and `BiCallable1x1` imports to `ExampleTest`:
 ```java
 import com.google.testing.compile.Compiler;
-import io.quarkiverse.permuplate.example.BiCallable1x1;
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.example.BiCallable1x1;
+import org.mvel.permuplate.processor.PermuteProcessor;
 ```
 
 - [ ] **Run tests**

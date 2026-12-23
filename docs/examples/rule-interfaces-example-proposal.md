@@ -36,12 +36,12 @@ permuplate-mvn-examples/src/main/java/.../
 ## Template Design
 
 ```java
-// src/main/permuplate/io/quarkiverse/permuplate/example/RuleInterfaces.java
+// src/main/permuplate/org/mvel/permuplate/example/RuleInterfaces.java
 
-package io.quarkiverse.permuplate.example;
+package org.mvel.permuplate.example;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteParam;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteParam;
 
 /**
  * Template that generates two families of functional interfaces for use in

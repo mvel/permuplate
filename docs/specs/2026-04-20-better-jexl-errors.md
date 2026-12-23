@@ -118,5 +118,5 @@ Add to `DegenerateInputTest.java`:
 
 | Action | Path |
 |---|---|
-| Modify | `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` |
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/DegenerateInputTest.java` |
+| Modify | `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/DegenerateInputTest.java` |

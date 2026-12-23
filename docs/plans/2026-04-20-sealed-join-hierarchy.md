@@ -28,7 +28,7 @@
 - [ ] **Step 1: Locate and read the file**
 
 ```bash
-cat /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java \
+cat /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java \
     | head -80
 ```
 
@@ -42,7 +42,7 @@ Identify:
 
 ```bash
 grep -n "sealed\|permits\|expandSealedPermits" \
-    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
+    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
 ```
 
 Confirm that no sealed declarations exist yet. Also check the generated output to see the pattern used by the 2026-04-18 sealed permits expansion:
@@ -62,7 +62,7 @@ grep -rn "sealed\|permits" \
 Read the relevant portion of `InlineGenerator`:
 ```bash
 grep -n "expandSealedPermits\|sealed\|permits" \
-    /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
+    /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
     | head -20
 ```
 
@@ -119,9 +119,9 @@ find /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/test -name "
 Create the test at the same package location as existing tests:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
-import io.quarkiverse.permuplate.example.drools.JoinBuilder;
+import org.mvel.permuplate.example.drools.JoinBuilder;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -248,7 +248,7 @@ Above the sealed interface declarations, add a Javadoc comment explaining the pu
 
 ```bash
 git add \
-    permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java \
-    permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/SealedHierarchyTest.java
+    permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java \
+    permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/SealedHierarchyTest.java
 git commit -m "feat: seal JoinFirst/JoinSecond families for Java 21 pattern dispatch (closes #84)"
 ```

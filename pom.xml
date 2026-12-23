@@ -4,15 +4,9 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <parent>
-        <groupId>io.quarkiverse</groupId>
-        <artifactId>quarkiverse-parent</artifactId>
-        <version>21</version>
-    </parent>
-
-    <groupId>io.quarkiverse.permuplate</groupId>
-    <artifactId>quarkus-permuplate-parent</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <groupId>org.mvel.permuplate</groupId>
+    <artifactId>permuplate-parent</artifactId>
+    <version>1.0.0-alpha1</version>
     <packaging>pom</packaging>
 
     <modules>
@@ -47,23 +41,23 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>io.quarkiverse.permuplate</groupId>
-                <artifactId>quarkus-permuplate-annotations</artifactId>
+                <groupId>org.mvel.permuplate</groupId>
+                <artifactId>permuplate-annotations</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.quarkiverse.permuplate</groupId>
-                <artifactId>quarkus-permuplate-core</artifactId>
+                <groupId>org.mvel.permuplate</groupId>
+                <artifactId>permuplate-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.quarkiverse.permuplate</groupId>
-                <artifactId>quarkus-permuplate-processor</artifactId>
+                <groupId>org.mvel.permuplate</groupId>
+                <artifactId>permuplate-processor</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.quarkiverse.permuplate</groupId>
-                <artifactId>quarkus-permuplate-maven-plugin</artifactId>
+                <groupId>org.mvel.permuplate</groupId>
+                <artifactId>permuplate-maven-plugin</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -97,13 +91,13 @@
                 <version>${junit.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.quarkiverse.permuplate</groupId>
-                <artifactId>quarkus-permuplate-ide-support</artifactId>
+                <groupId>org.mvel.permuplate</groupId>
+                <artifactId>permuplate-ide-support</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.quarkiverse.permuplate</groupId>
-                <artifactId>quarkus-permuplate-test-support</artifactId>
+                <groupId>org.mvel.permuplate</groupId>
+                <artifactId>permuplate-test-support</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -145,4 +139,11 @@
             </plugins>
         </pluginManagement>
     </build>
+
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <url>https://maven.pkg.github.com/mvel/permuplate</url>
+        </repository>
+    </distributionManagement>
 </project>

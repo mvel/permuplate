@@ -16,15 +16,15 @@
 
 | File | Change |
 |---|---|
-| `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessor.java` | Add `addGeneratedFamilyRenames()` private helper; call from `prepareRenaming()` |
-| `permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessorTest.java` | Add 6 new tests (5 unit + 1 integration) |
+| `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessor.java` | Add `addGeneratedFamilyRenames()` private helper; call from `prepareRenaming()` |
+| `permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessorTest.java` | Add 6 new tests (5 unit + 1 integration) |
 
 ---
 
 ## Task 1: Failing test — method rename propagates to generated siblings
 
 **Files:**
-- Test: `permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessorTest.java`
+- Test: `permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessorTest.java`
 
 - [ ] **Step 1.1: Write the failing test**
 
@@ -39,7 +39,7 @@ public void testMethodRenameInTemplateAddsGeneratedSiblingsToAllRenames() {
     // Template: Join2 with @Permute generating Join3 and Join4
     myFixture.addFileToProject("Join2.java",
             "package io.example;\n" +
-            "import io.quarkiverse.permuplate.Permute;\n" +
+            "import org.mvel.permuplate.Permute;\n" +
             "@Permute(varName=\"i\", from=\"3\", to=\"4\", className=\"Join${i}\")\n" +
             "public class Join2 {\n" +
             "    public void join() {}\n" +
@@ -88,7 +88,7 @@ public void testMethodRenameInTemplateAddsGeneratedSiblingsToAllRenames() {
 ```bash
 cd permuplate-intellij-plugin
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
-  --tests "io.quarkiverse.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testMethodRenameInTemplateAddsGeneratedSiblingsToAllRenames"
+  --tests "org.mvel.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testMethodRenameInTemplateAddsGeneratedSiblingsToAllRenames"
 ```
 
 Expected: FAIL — `allRenames` is empty because `addGeneratedFamilyRenames()` doesn't exist yet.
@@ -98,7 +98,7 @@ Expected: FAIL — `allRenames` is empty because `addGeneratedFamilyRenames()` d
 ## Task 2: Implement `addGeneratedFamilyRenames()` for methods
 
 **Files:**
-- Modify: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessor.java`
+- Modify: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessor.java`
 
 - [ ] **Step 2.1: Add imports**
 
@@ -107,8 +107,8 @@ At the top of `AnnotationStringRenameProcessor.java`, add:
 ```java
 import com.intellij.openapi.project.Project;
 import com.intellij.psi.search.GlobalSearchScope;
-import io.quarkiverse.permuplate.intellij.index.PermuteFileDetector;
-import io.quarkiverse.permuplate.intellij.index.PermuteTemplateData;
+import org.mvel.permuplate.intellij.index.PermuteFileDetector;
+import org.mvel.permuplate.intellij.index.PermuteTemplateData;
 ```
 
 (Some may already be present — add only what's missing.)
@@ -153,7 +153,7 @@ Add this method to `AnnotationStringRenameProcessor`, after the `collectMemberAn
         if (element instanceof PsiMethod method) {
             for (PsiAnnotation ann : method.getModifierList().getAnnotations()) {
                 String fqn = ann.getQualifiedName();
-                if (fqn != null && (fqn.equals("io.quarkiverse.permuplate.PermuteMethod")
+                if (fqn != null && (fqn.equals("org.mvel.permuplate.PermuteMethod")
                         || fqn.endsWith(".PermuteMethod"))) {
                     return;
                 }
@@ -197,7 +197,7 @@ Add this method to `AnnotationStringRenameProcessor`, after the `collectMemberAn
 
 ```bash
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
-  --tests "io.quarkiverse.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testMethodRenameInTemplateAddsGeneratedSiblingsToAllRenames"
+  --tests "org.mvel.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testMethodRenameInTemplateAddsGeneratedSiblingsToAllRenames"
 ```
 
 Expected: PASS.
@@ -213,8 +213,8 @@ Expected: BUILD SUCCESSFUL, 59 tests, 0 failures.
 - [ ] **Step 2.6: Commit**
 
 ```bash
-git add permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessor.java \
-        permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessorTest.java
+git add permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessor.java \
+        permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessorTest.java
 git commit -m "feat(plugin): propagate method rename to generated sibling classes
 
 Closes part of #25.
@@ -242,7 +242,7 @@ Add after the method rename test:
 public void testFieldRenameInTemplateAddsGeneratedSiblingsToAllRenames() {
     myFixture.addFileToProject("Join2.java",
             "package io.example;\n" +
-            "import io.quarkiverse.permuplate.Permute;\n" +
+            "import org.mvel.permuplate.Permute;\n" +
             "@Permute(varName=\"i\", from=\"3\", to=\"4\", className=\"Join${i}\")\n" +
             "public class Join2 {\n" +
             "    public Object c2;\n" +
@@ -289,7 +289,7 @@ public void testFieldRenameInTemplateAddsGeneratedSiblingsToAllRenames() {
 
 ```bash
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
-  --tests "io.quarkiverse.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testFieldRenameInTemplateAddsGeneratedSiblingsToAllRenames"
+  --tests "org.mvel.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testFieldRenameInTemplateAddsGeneratedSiblingsToAllRenames"
 ```
 
 Expected: PASS — the `PsiField` branch in `addGeneratedFamilyRenames()` was already written in Task 2.
@@ -297,7 +297,7 @@ Expected: PASS — the `PsiField` branch in `addGeneratedFamilyRenames()` was al
 - [ ] **Step 3.3: Commit**
 
 ```bash
-git add permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessorTest.java
+git add permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessorTest.java
 git commit -m "test(plugin): add field rename propagation test
 
 Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
@@ -319,7 +319,7 @@ public void testMethodAbsentInBoundaryOmittedClassIsSkipped() {
     // Join4 exists as a generated class but does NOT have a join() method (boundary omission)
     myFixture.addFileToProject("Join2.java",
             "package io.example;\n" +
-            "import io.quarkiverse.permuplate.Permute;\n" +
+            "import org.mvel.permuplate.Permute;\n" +
             "@Permute(varName=\"i\", from=\"3\", to=\"4\", className=\"Join${i}\")\n" +
             "public class Join2 {\n" +
             "    public void join() {}\n" +
@@ -383,7 +383,7 @@ public void testRenameInNonTemplateClassProducesNoFamilyRenames() {
 public void testPermuteMethodAnnotatedSentinelIsSkipped() {
     myFixture.addFileToProject("Join2.java",
             "package io.example;\n" +
-            "import io.quarkiverse.permuplate.*;\n" +
+            "import org.mvel.permuplate.*;\n" +
             "@Permute(varName=\"i\", from=\"3\", to=\"4\", className=\"Join${i}\")\n" +
             "public class Join2 {\n" +
             "    @PermuteMethod(varName=\"j\", from=\"1\", name=\"join${j}\")\n" +
@@ -422,9 +422,9 @@ public void testPermuteMethodAnnotatedSentinelIsSkipped() {
 
 ```bash
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
-  --tests "io.quarkiverse.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testMethodAbsentInBoundaryOmittedClassIsSkipped" \
-  --tests "io.quarkiverse.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testRenameInNonTemplateClassProducesNoFamilyRenames" \
-  --tests "io.quarkiverse.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testPermuteMethodAnnotatedSentinelIsSkipped"
+  --tests "org.mvel.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testMethodAbsentInBoundaryOmittedClassIsSkipped" \
+  --tests "org.mvel.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testRenameInNonTemplateClassProducesNoFamilyRenames" \
+  --tests "org.mvel.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testPermuteMethodAnnotatedSentinelIsSkipped"
 ```
 
 Expected: all PASS — the implementation in Task 2 already handles all three cases correctly.
@@ -434,7 +434,7 @@ If any fail, diagnose and fix in `addGeneratedFamilyRenames()` before proceeding
 - [ ] **Step 4.3: Commit**
 
 ```bash
-git add permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessorTest.java
+git add permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessorTest.java
 git commit -m "test(plugin): add edge case tests for generated family rename propagation
 
 - boundary omission: method absent in leaf class skipped gracefully
@@ -460,7 +460,7 @@ public void testEndToEndMethodRenameUpdatesGeneratedFileAndCallSite() {
     // Template
     PsiFile templateFile = myFixture.addFileToProject("Join2.java",
             "package io.example;\n" +
-            "import io.quarkiverse.permuplate.Permute;\n" +
+            "import org.mvel.permuplate.Permute;\n" +
             "@Permute(varName=\"i\", from=\"3\", to=\"3\", className=\"Join${i}\")\n" +
             "public class Join2 {\n" +
             "    public void join() {}\n" +
@@ -499,7 +499,7 @@ public void testEndToEndMethodRenameUpdatesGeneratedFileAndCallSite() {
 
 ```bash
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
-  --tests "io.quarkiverse.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testEndToEndMethodRenameUpdatesGeneratedFileAndCallSite"
+  --tests "org.mvel.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testEndToEndMethodRenameUpdatesGeneratedFileAndCallSite"
 ```
 
 Expected: PASS — the implementation in Task 2 already handles this.
@@ -515,7 +515,7 @@ Expected: BUILD SUCCESSFUL, 64 tests, 0 failures (58 existing + 6 new).
 - [ ] **Step 5.4: Commit and close issue**
 
 ```bash
-git add permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessorTest.java
+git add permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessorTest.java
 git commit -m "test(plugin): add end-to-end integration test for atomic family rename
 
 Closes #25.

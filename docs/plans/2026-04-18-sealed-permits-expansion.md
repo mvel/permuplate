@@ -40,22 +40,22 @@ The template class name (`ExprTemplate`) is used as the placeholder in `permits`
 
 | Action | Path | Responsibility |
 |---|---|---|
-| Modify | `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` | Add `expandSealedPermits()` call after class generation |
-| Create | `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/SealedExprTemplate.java` | Working example (in permuplate-mvn-examples) |
-| Create | `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/SealedExprParent.java` | Parent class with sealed interface |
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java` | Add regression test |
+| Modify | `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` | Add `expandSealedPermits()` call after class generation |
+| Create | `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/SealedExprTemplate.java` | Working example (in permuplate-mvn-examples) |
+| Create | `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/SealedExprParent.java` | Parent class with sealed interface |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java` | Add regression test |
 
 ---
 
 ### Task 1: Write the failing test
 
 **Files:**
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java`
 
 - [ ] **Step 1: Read the existing `InlineGenerationTest` to understand the test pattern**
 
 ```bash
-cat permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java
+cat permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java
 ```
 
 Tests here use `InlineGenerator.generate()` directly. Look at how `parentCu` and template source are constructed.
@@ -79,7 +79,7 @@ public void testSealedPermitsExpandedForTemplate() {
 
     CompilationUnit templateCu = StaticJavaParser.parse("""
             package io.permuplate.test;
-            import io.quarkiverse.permuplate.Permute;
+            import org.mvel.permuplate.Permute;
             public class Shape {
                 @Permute(varName="i", from="1", to="3", className="Expr${i}", inline=true)
                 static final class ExprTemplate implements Expr {
@@ -125,13 +125,13 @@ Expected: FAIL — `permits Expr1, Expr2, Expr3` is absent; `ExprTemplate` still
 ### Task 2: Implement `expandSealedPermits()` in `InlineGenerator`
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 
 - [ ] **Step 1: Find the end of the `generate()` method where generated classes are added**
 
 ```bash
 grep -n "getTypes\|getMembers\|addType\|addMember\|outputCu\|outputParent\|return output" \
-    permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
+    permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
     | tail -20
 ```
 
@@ -218,8 +218,8 @@ Expected: all tests pass.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/InlineGenerationTest.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/InlineGenerationTest.java
 git commit -m "feat: auto-expand sealed class permits clause when template name is used as placeholder"
 ```
 
@@ -228,13 +228,13 @@ git commit -m "feat: auto-expand sealed class permits clause when template name 
 ### Task 3: Add a working example
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/SealedExprParent.java`
-- Create: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/SealedExprParent.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/SealedExprParent.java`
+- Create: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/SealedExprParent.java`
 
 - [ ] **Step 1: Create the parent class (src/main/java)**
 
 ```java
-package io.quarkiverse.permuplate.example;
+package org.mvel.permuplate.example;
 
 /**
  * Demonstrates sealed interface with auto-expanded permits list.
@@ -248,9 +248,9 @@ public class SealedExprParent {
 - [ ] **Step 2: Create the template (src/main/permuplate)**
 
 ```java
-package io.quarkiverse.permuplate.example;
+package org.mvel.permuplate.example;
 
-import io.quarkiverse.permuplate.Permute;
+import org.mvel.permuplate.Permute;
 
 public class SealedExprParent {
     @Permute(varName = "i", from = "1", to = "3", className = "Expr${i}", inline = true)
@@ -273,8 +273,8 @@ Expected: BUILD SUCCESS
 - [ ] **Step 4: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/SealedExprParent.java \
-    "permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/SealedExprParent.java"
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/SealedExprParent.java \
+    "permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/SealedExprParent.java"
 git commit -m "example: sealed interface with auto-expanded permits clause"
 ```
 

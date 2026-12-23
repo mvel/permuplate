@@ -14,8 +14,8 @@
 
 | File | Change |
 |---|---|
-| `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` | Fix formula in `applyExtendsExpansion()`, add alpha branch, add `postG1TypeParams` param; fix call site in `generate()` |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java` | Update `testExtendsClauseImplicitExpansion` + add `testExtendsClauseAlphaNaming` |
+| `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` | Fix formula in `applyExtendsExpansion()`, add alpha branch, add `postG1TypeParams` param; fix call site in `generate()` |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java` | Update `testExtendsClauseImplicitExpansion` + add `testExtendsClauseAlphaNaming` |
 | `CLAUDE.md` | Update the G3 row in the key decisions table |
 
 ---
@@ -23,8 +23,8 @@
 ## Task 1: Fix same-N formula — update existing test first, then fix the code
 
 **Files:**
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java:101-136`
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java:416-472` (applyExtendsExpansion) and lines 112-114 (call site)
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java:101-136`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java:416-472` (applyExtendsExpansion) and lines 112-114 (call site)
 
 - [ ] **Step 1: Update `testExtendsClauseImplicitExpansion` to expect same-N behavior**
 
@@ -205,8 +205,8 @@ Expected: BUILD SUCCESS, all existing tests pass.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java
 git commit -m "fix(g3): same-N extends formula + postG1TypeParams param (was currentEmbeddedNum+1)"
 ```
 
@@ -215,7 +215,7 @@ git commit -m "fix(g3): same-N extends formula + postG1TypeParams param (was cur
 ## Task 2: Add alpha naming support — new test first, then implement
 
 **Files:**
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java` (add new test)
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java` (add new test)
 - The alpha branch is already implemented in `applyExtendsExpansion()` from Task 1 — this task verifies it works end-to-end with `@PermuteTypeParam`.
 
 - [ ] **Step 1: Add `testExtendsClauseAlphaNaming` to `PermuteMethodTest`**
@@ -236,7 +236,7 @@ public void testExtendsClauseAlphaNaming() {
             package com.example;
             public class Parent {
                 public static class Join0First<DS,
-                        @io.quarkiverse.permuplate.PermuteTypeParam(
+                        @org.mvel.permuplate.PermuteTypeParam(
                             varName="k", from="1", to="${i}", name="${alpha(k)}") A>
                         extends Join0Second<DS, A> {
                     public void filter() {}
@@ -267,7 +267,7 @@ public void testExtendsClauseAlphaNaming() {
 Expected: PASS — the alpha branch added in Task 1 handles this case.
 
 If it fails, diagnose:
-- Does `out1` show the class type params expanded correctly (`DS, A, B, ...`)? If not, `@PermuteTypeParam` didn't fire — check that the annotation name `io.quarkiverse.permuplate.PermuteTypeParam` is recognized by `PermuteTypeParamTransformer`.
+- Does `out1` show the class type params expanded correctly (`DS, A, B, ...`)? If not, `@PermuteTypeParam` didn't fire — check that the annotation name `org.mvel.permuplate.PermuteTypeParam` is recognized by `PermuteTypeParamTransformer`.
 - Does `out1` show the right extends? If not, the prefix check in `applyExtendsExpansion` isn't matching — check that `postG1TypeParams` is populated (G1 must have fired before G3).
 
 - [ ] **Step 3: Run the full test suite**
@@ -281,7 +281,7 @@ Expected: BUILD SUCCESS, all tests pass including the new one.
 - [ ] **Step 4: Commit**
 
 ```bash
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java
 git commit -m "test(g3): add testExtendsClauseAlphaNaming — alpha type params expand in extends clause"
 ```
 

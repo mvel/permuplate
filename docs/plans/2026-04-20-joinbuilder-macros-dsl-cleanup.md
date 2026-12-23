@@ -26,7 +26,7 @@ If any are missing, stop and wait.
 
 ### Task 2: Add macros= to @Permute on Join0Second
 
-File: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java`
+File: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java`
 
 Find the `@Permute` on `Join0Second`:
 ```java
@@ -122,7 +122,7 @@ Check that `type()` uses:
 /opt/homebrew/bin/mvn clean install -pl permuplate-mvn-examples -am -q 2>&1 | tail -5
 ```
 
-All DSL tests in `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/` must pass.
+All DSL tests in `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/` must pass.
 
 If any test fails, diagnose — do not skip.
 

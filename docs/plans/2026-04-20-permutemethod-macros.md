@@ -16,7 +16,7 @@
 
 ### Task 1: Add macros() to PermuteMethod.java
 
-File: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteMethod.java`
+File: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteMethod.java`
 
 ```java
 /**
@@ -30,7 +30,7 @@ String[] macros() default {};
 
 ### Task 2: Write failing tests
 
-File: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodMacrosTest.java`
+File: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodMacrosTest.java`
 
 ```java
 @Test
@@ -39,7 +39,7 @@ public void testPermuteMethodMacroAvailableInTypeArgs() {
     var source = JavaFileObjects.forSourceString("io.ex.Multi1",
         """
         package io.ex;
-        import io.quarkiverse.permuplate.*;
+        import org.mvel.permuplate.*;
         @Permute(varName="i", from="1", to="1", className="Multi${i}")
         public class Multi1 {
             @PermuteMethod(varName="n", from="2", to="3", name="level${n}",
@@ -62,7 +62,7 @@ public void testPermuteMethodMacroChaining() {
     var source = JavaFileObjects.forSourceString("io.ex.Chain1",
         """
         package io.ex;
-        import io.quarkiverse.permuplate.*;
+        import org.mvel.permuplate.*;
         @Permute(varName="i", from="1", to="1", className="Chain${i}")
         public class Chain1 {
             @PermuteMethod(varName="n", from="2", to="2", name="op${n}",
@@ -82,7 +82,7 @@ public void testPermuteMethodMacroChaining() {
 
 ### Task 3: Implement in AnnotationReader / PermuteMethodConfig
 
-File: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/AnnotationReader.java` (or wherever `PermuteMethodConfig` is defined)
+File: `permuplate-core/src/main/java/org/mvel/permuplate/core/AnnotationReader.java` (or wherever `PermuteMethodConfig` is defined)
 
 In `readPermuteMethod()`, read macros array alongside existing attributes:
 ```java
@@ -96,7 +96,7 @@ String[] macros
 
 ### Task 4: Implement in applyPermuteMethod (InlineGenerator)
 
-File: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+File: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 
 After `EvaluationContext innerCtx = ctx.withVariable(pmCfg.varName(), j)`, add macro evaluation:
 
@@ -120,7 +120,7 @@ Note: `EvaluationContext.withVariable` accepts `(String, int)` and `(String, Str
 
 ### Task 5: Implement in applyPermuteMethodApt (PermuteProcessor)
 
-File: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+File: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 Same macro evaluation after `innerCtx = ctx.withVariable(varName, j)`.
 
@@ -151,7 +151,7 @@ for (String macro : methodMacros) {
 
 ### Task 6: Apply to JoinBuilder path method
 
-File: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java`
+File: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java`
 
 Add macros to the `path${n}` `@PermuteMethod`. The `alpha` variable (typeArgList(1,i,'alpha')) is already in scope from the outer `@Permute macros=` (added in Plan A+DSL / issue #90). Macros here cover the inner-n-dependent expressions:
 

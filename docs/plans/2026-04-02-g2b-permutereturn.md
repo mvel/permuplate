@@ -16,23 +16,23 @@
 
 | File | Change |
 |---|---|
-| `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteReturn.java` | **Create** — new annotation |
-| `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | **Modify** — `@PermuteReturn` APT handling + boundary omission; pass generated set to `generatePermutation()` |
-| `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` | **Modify** — scan generated class set; implicit inference (Conditions 1+2); parameter type inference; explicit `@PermuteReturn`; boundary omission |
-| `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/AnnotationReader.java` | **Modify** — add `readPermuteReturn()` to read `@PermuteReturn` from JavaParser AST |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteReturnTest.java` | **Create** — all G2b tests (APT explicit + InlineGenerator implicit + boundary omission + validations) |
+| `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteReturn.java` | **Create** — new annotation |
+| `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | **Modify** — `@PermuteReturn` APT handling + boundary omission; pass generated set to `generatePermutation()` |
+| `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` | **Modify** — scan generated class set; implicit inference (Conditions 1+2); parameter type inference; explicit `@PermuteReturn`; boundary omission |
+| `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/AnnotationReader.java` | **Modify** — add `readPermuteReturn()` to read `@PermuteReturn` from JavaParser AST |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteReturnTest.java` | **Create** — all G2b tests (APT explicit + InlineGenerator implicit + boundary omission + validations) |
 
 ---
 
 ## Task 1: Create `@PermuteReturn` annotation
 
 **Files:**
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteReturn.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteReturn.java`
 
 - [ ] **Step 1: Create the annotation**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -134,7 +134,7 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteReturn.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteReturn.java
 git commit -m "feat(g2b): add @PermuteReturn annotation"
 ```
 
@@ -143,16 +143,16 @@ git commit -m "feat(g2b): add @PermuteReturn annotation"
 ## Task 2: Write failing `PermuteReturnTest`
 
 **Files:**
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteReturnTest.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteReturnTest.java`
 
 - [ ] **Step 1: Create the test class**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
-import static io.quarkiverse.permuplate.ProcessorTestSupport.sourceOf;
+import static org.mvel.permuplate.ProcessorTestSupport.sourceOf;
 
 import java.util.List;
 import java.util.Map;
@@ -166,10 +166,10 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.core.PermuteConfig;
-import io.quarkiverse.permuplate.core.PermuteVarConfig;
-import io.quarkiverse.permuplate.maven.InlineGenerator;
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.core.PermuteConfig;
+import org.mvel.permuplate.core.PermuteVarConfig;
+import org.mvel.permuplate.maven.InlineGenerator;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 /**
  * Tests for @PermuteReturn — return type narrowing by arity.
@@ -188,13 +188,13 @@ public class PermuteReturnTest {
     public void testAptExplicitReturnType() {
         // Step1..Step4: join() returns Step${i+1}<T1..T${i+1}>; Step4.join() omitted
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.Step1",
+                "org.mvel.permuplate.example.Step1",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteReturn;
-                import io.quarkiverse.permuplate.PermuteDeclr;
-                import io.quarkiverse.permuplate.PermuteTypeParam;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteReturn;
+                import org.mvel.permuplate.PermuteDeclr;
+                import org.mvel.permuplate.PermuteTypeParam;
                 @Permute(varName="i", from=1, to=4, className="Step${i}")
                 public class Step1<T1> {
                     @PermuteReturn(className="Step${i+1}",
@@ -212,19 +212,19 @@ public class PermuteReturnTest {
 
         // Step1: join() returns Step2<T1, T2>
         String src1 = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.Step1").orElseThrow());
+                .generatedSourceFile("org.mvel.permuplate.example.Step1").orElseThrow());
         assertThat(src1).contains("Step2<T1, T2>");
         assertThat(src1).contains("execute()");
         assertThat(src1).doesNotContain("@PermuteReturn");
 
         // Step3: join() returns Step4<T1, T2, T3, T4>
         String src3 = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.Step3").orElseThrow());
+                .generatedSourceFile("org.mvel.permuplate.example.Step3").orElseThrow());
         assertThat(src3).contains("Step4<T1, T2, T3, T4>");
 
         // Step4: join() omitted (Step5 not in generated set)
         String src4 = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.Step4").orElseThrow());
+                .generatedSourceFile("org.mvel.permuplate.example.Step4").orElseThrow());
         assertThat(src4).doesNotContain("join(");
         assertThat(src4).contains("execute()");
     }
@@ -233,12 +233,12 @@ public class PermuteReturnTest {
     public void testAptExplicitReturnWithParameterDeclr() {
         // @PermuteDeclr on parameter changes type too
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.Chain1",
+                "org.mvel.permuplate.example.Chain1",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteReturn;
-                import io.quarkiverse.permuplate.PermuteDeclr;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteReturn;
+                import org.mvel.permuplate.PermuteDeclr;
                 @Permute(varName="i", from=1, to=3, className="Chain${i}")
                 public class Chain1 {
                     @PermuteReturn(className="Chain${i+1}", typeArgVarName="j", typeArgFrom="1", typeArgTo="${i+1}", typeArgName="T${j}")
@@ -252,13 +252,13 @@ public class PermuteReturnTest {
 
         assertThat(compilation).succeeded();
         String src1 = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.Chain1").orElseThrow());
+                .generatedSourceFile("org.mvel.permuplate.example.Chain1").orElseThrow());
         assertThat(src1).contains("Chain2<T1, T2>");
         assertThat(src1).contains("Source<T2> src");
 
         // Chain3.step() omitted (Chain4 not in generated set)
         String src3 = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.Chain3").orElseThrow());
+                .generatedSourceFile("org.mvel.permuplate.example.Chain3").orElseThrow());
         assertThat(src3).doesNotContain("step(");
     }
 
@@ -266,11 +266,11 @@ public class PermuteReturnTest {
     public void testAptExplicitWhenOverride() {
         // when="true" forces generation even on the last class
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.ForcedChain1",
+                "org.mvel.permuplate.example.ForcedChain1",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteReturn;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteReturn;
                 @Permute(varName="i", from=1, to=2, className="ForcedChain${i}")
                 public class ForcedChain1 {
                     @PermuteReturn(className="ForcedChain${i+1}", when="true")
@@ -285,7 +285,7 @@ public class PermuteReturnTest {
         assertThat(compilation).succeeded();
         // ForcedChain2.next() generated (when="true" overrides boundary omission)
         String src2 = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.ForcedChain2").orElseThrow());
+                .generatedSourceFile("org.mvel.permuplate.example.ForcedChain2").orElseThrow());
         assertThat(src2).contains("next()");
         assertThat(src2).contains("ForcedChain3");
     }
@@ -402,10 +402,10 @@ public class PermuteReturnTest {
     @Test
     public void testV1PermuteReturnOutsidePermute() {
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.Bare",
+                "org.mvel.permuplate.example.Bare",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.PermuteReturn;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.PermuteReturn;
                 public class Bare {
                     @PermuteReturn(className="Foo")
                     public Object method() { return null; }
@@ -424,11 +424,11 @@ public class PermuteReturnTest {
     @Test
     public void testV2TypeArgVarNameWithoutTypeArgTo() {
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.BadV2",
+                "org.mvel.permuplate.example.BadV2",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteReturn;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteReturn;
                 @Permute(varName="i", from=2, to=3, className="BadV2Step${i}")
                 public class BadV2 {
                     @PermuteReturn(className="BadV2Step${i+1}", typeArgVarName="j")
@@ -448,11 +448,11 @@ public class PermuteReturnTest {
     @Test
     public void testV3TypeArgFromGreaterThanTo() {
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.BadV3",
+                "org.mvel.permuplate.example.BadV3",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteReturn;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteReturn;
                 @Permute(varName="i", from=2, to=3, className="BadV3Step${i}")
                 public class BadV3 {
                     @PermuteReturn(className="BadV3Step${i+1}", typeArgVarName="j",
@@ -472,11 +472,11 @@ public class PermuteReturnTest {
     @Test
     public void testV6TypeArgsAndTypeArgVarNameBothSet() {
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.BadV6",
+                "org.mvel.permuplate.example.BadV6",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteReturn;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteReturn;
                 @Permute(varName="i", from=2, to=3, className="BadV6Step${i}")
                 public class BadV6 {
                     @PermuteReturn(className="BadV6Step${i+1}",
@@ -508,7 +508,7 @@ Expected: BUILD FAILURE — test compilation errors since `@PermuteReturn` impor
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteReturnTest.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteReturnTest.java
 git commit -m "test(g2b): add failing PermuteReturnTest (TDD)"
 ```
 
@@ -517,7 +517,7 @@ git commit -m "test(g2b): add failing PermuteReturnTest (TDD)"
 ## Task 3: APT `@PermuteReturn` processing in `PermuteProcessor`
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 - [ ] **Step 1: Add imports**
 
@@ -619,7 +619,7 @@ Add the `applyPermuteReturn` method:
             Optional<NormalAnnotationExpr> annOpt = method.getAnnotations().stream()
                     .filter(a -> {
                         String n = a.getNameAsString();
-                        return (n.equals("PermuteReturn") || n.equals("io.quarkiverse.permuplate.PermuteReturn"))
+                        return (n.equals("PermuteReturn") || n.equals("org.mvel.permuplate.PermuteReturn"))
                                 && a instanceof NormalAnnotationExpr;
                     })
                     .map(a -> (NormalAnnotationExpr) a)
@@ -760,7 +760,7 @@ Add the `applyPermuteReturn` method:
     private static String getAnnAttr(NormalAnnotationExpr ann, String attrName) {
         for (com.github.javaparser.ast.expr.MemberValuePair pair : ann.getPairs()) {
             if (pair.getNameAsString().equals(attrName)) {
-                return io.quarkiverse.permuplate.core.PermuteDeclrTransformer
+                return org.mvel.permuplate.core.PermuteDeclrTransformer
                         .stripQuotes(pair.getValue().toString());
             }
         }
@@ -783,7 +783,7 @@ Expected: BUILD SUCCESS, but the inline-mode tests (`testImplicit*`) still fail 
 If APT tests (`testAptExplicit*`, `testV1*`, `testV2*`, `testV3*`, `testV6*`) pass, commit:
 
 ```bash
-git add permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java
+git add permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java
 git commit -m "feat(g2b): APT @PermuteReturn processing — replace Object sentinel, boundary omission, V2/V3/V6 validation"
 ```
 
@@ -792,8 +792,8 @@ git commit -m "feat(g2b): APT @PermuteReturn processing — replace Object senti
 ## Task 4: InlineGenerator — generated set, explicit `@PermuteReturn`, boundary omission
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/AnnotationReader.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/AnnotationReader.java`
 
 ### AnnotationReader changes
 
@@ -880,7 +880,7 @@ Add a new private method:
         parentCu.findAll(ClassOrInterfaceDeclaration.class).forEach(classDecl -> {
             classDecl.getAnnotations().stream()
                     .filter(a -> a.getNameAsString().equals("Permute")
-                            || a.getNameAsString().equals("io.quarkiverse.permuplate.Permute"))
+                            || a.getNameAsString().equals("org.mvel.permuplate.Permute"))
                     .forEach(ann -> {
                         try {
                             PermuteConfig config = AnnotationReader.readPermute(ann);
@@ -938,7 +938,7 @@ In the loop, after `PermuteParamTransformer.transform(generated, ctx, null)` and
         classDecl.getMethods().forEach(method -> {
             Optional<AnnotationExpr> annOpt = method.getAnnotations().stream()
                     .filter(a -> a.getNameAsString().equals("PermuteReturn")
-                            || a.getNameAsString().equals("io.quarkiverse.permuplate.PermuteReturn"))
+                            || a.getNameAsString().equals("org.mvel.permuplate.PermuteReturn"))
                     .findFirst();
 
             if (annOpt.isEmpty()) return;
@@ -1008,15 +1008,15 @@ In the loop, after `PermuteParamTransformer.transform(generated, ctx, null)` and
 
 Add `import java.util.ArrayList;` and `import com.github.javaparser.StaticJavaParser;` if not present.
 
-Also add `"PermuteReturn"` and `"io.quarkiverse.permuplate.PermuteReturn"` to `stripPermuteAnnotations()`:
+Also add `"PermuteReturn"` and `"org.mvel.permuplate.PermuteReturn"` to `stripPermuteAnnotations()`:
 
 ```java
         Set<String> PERMUPLATE_ANNOTATIONS = Set.of(
-                "Permute", "io.quarkiverse.permuplate.Permute",
-                "PermuteDeclr", "io.quarkiverse.permuplate.PermuteDeclr",
-                "PermuteParam", "io.quarkiverse.permuplate.PermuteParam",
-                "PermuteTypeParam", "io.quarkiverse.permuplate.PermuteTypeParam",
-                "PermuteReturn", "io.quarkiverse.permuplate.PermuteReturn");
+                "Permute", "org.mvel.permuplate.Permute",
+                "PermuteDeclr", "org.mvel.permuplate.PermuteDeclr",
+                "PermuteParam", "org.mvel.permuplate.PermuteParam",
+                "PermuteTypeParam", "org.mvel.permuplate.PermuteTypeParam",
+                "PermuteReturn", "org.mvel.permuplate.PermuteReturn");
 ```
 
 - [ ] **Step 6: Run tests — APT tests should still pass, InlineGenerator explicit tests should now pass too**
@@ -1030,8 +1030,8 @@ The implicit inference tests (`testImplicit*`) still fail — that's Task 5.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
-        permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/AnnotationReader.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
+        permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/AnnotationReader.java
 git commit -m "feat(g2b): InlineGenerator explicit @PermuteReturn + boundary omission; generated-set scanning"
 ```
 
@@ -1040,7 +1040,7 @@ git commit -m "feat(g2b): InlineGenerator explicit @PermuteReturn + boundary omi
 ## Task 5: InlineGenerator — implicit return type and parameter type inference
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 
 - [ ] **Step 1: Add implicit inference method**
 
@@ -1078,7 +1078,7 @@ Add this method to `InlineGenerator`:
             // Skip methods with explicit @PermuteReturn (handled by applyPermuteReturn)
             boolean hasExplicit = method.getAnnotations().stream().anyMatch(a -> {
                 String n = a.getNameAsString();
-                return n.equals("PermuteReturn") || n.equals("io.quarkiverse.permuplate.PermuteReturn");
+                return n.equals("PermuteReturn") || n.equals("org.mvel.permuplate.PermuteReturn");
             });
             if (hasExplicit) return;
 
@@ -1298,7 +1298,7 @@ Debug if `testImplicit*` tests fail — read the test output carefully. The Inli
 - [ ] **Step 4: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
 git commit -m "feat(g2b): implicit return type and parameter type inference in InlineGenerator
 
 Conditions 1+2 detection; growing tip identification via T+number pattern;

@@ -14,11 +14,11 @@
 
 | Action | Path |
 |---|---|
-| Create | `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteElementResolver.java` |
-| Create | `permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/index/PermuteElementResolverTest.java` |
-| Modify | `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessor.java` |
-| Modify | `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/navigation/PermuteFamilyFindUsagesAction.java` |
-| Modify | `permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/navigation/PermuteFamilyFindUsagesActionTest.java` |
+| Create | `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteElementResolver.java` |
+| Create | `permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/index/PermuteElementResolverTest.java` |
+| Modify | `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessor.java` |
+| Modify | `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/navigation/PermuteFamilyFindUsagesAction.java` |
+| Modify | `permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/navigation/PermuteFamilyFindUsagesActionTest.java` |
 
 Build command (run from `permuplate-intellij-plugin/`): `./gradlew test`
 
@@ -27,18 +27,18 @@ Build command (run from `permuplate-intellij-plugin/`): `./gradlew test`
 ## Task 1: Create `PermuteElementResolver` with `stripTrailingDigits()` — consolidate duplicates
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteElementResolver.java`
-- Create: `permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/index/PermuteElementResolverTest.java`
-- Modify: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessor.java`
-- Modify: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/navigation/PermuteFamilyFindUsagesAction.java`
-- Modify: `permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/navigation/PermuteFamilyFindUsagesActionTest.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteElementResolver.java`
+- Create: `permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/index/PermuteElementResolverTest.java`
+- Modify: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessor.java`
+- Modify: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/navigation/PermuteFamilyFindUsagesAction.java`
+- Modify: `permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/navigation/PermuteFamilyFindUsagesActionTest.java`
 
 - [ ] **Step 1: Write failing tests for `stripTrailingDigits` in new test class**
 
 Create `PermuteElementResolverTest.java`:
 
 ```java
-package io.quarkiverse.permuplate.intellij.index;
+package org.mvel.permuplate.intellij.index;
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 
@@ -79,7 +79,7 @@ Expected: compilation failure — `PermuteElementResolver` does not exist yet.
 Create `PermuteElementResolver.java`:
 
 ```java
-package io.quarkiverse.permuplate.intellij.index;
+package org.mvel.permuplate.intellij.index;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -122,7 +122,7 @@ static String stripTrailingDigits(@NotNull String name) {
 Add import and replace call sites — `findMatchingMember` uses it at line 161 and 166:
 
 ```java
-import io.quarkiverse.permuplate.intellij.index.PermuteElementResolver;
+import org.mvel.permuplate.intellij.index.PermuteElementResolver;
 ```
 
 Replace both usages of `stripTrailingDigits(` in `findMatchingMember`:
@@ -161,7 +161,7 @@ static String stripTrailingDigits(String name) {
 Add import at top:
 
 ```java
-import io.quarkiverse.permuplate.intellij.index.PermuteElementResolver;
+import org.mvel.permuplate.intellij.index.PermuteElementResolver;
 ```
 
 - [ ] **Step 7: Update `PermuteFamilyFindUsagesActionTest` — point `stripTrailingDigits` tests at resolver**
@@ -191,7 +191,7 @@ public void testStripTrailingDigitsEmptyString() {
 Add import:
 
 ```java
-import io.quarkiverse.permuplate.intellij.index.PermuteElementResolver;
+import org.mvel.permuplate.intellij.index.PermuteElementResolver;
 ```
 
 - [ ] **Step 8: Run all tests — verify full suite still passes**
@@ -230,7 +230,7 @@ public void testFindTemplateClassViaFallbackPsiScan() throws Exception {
     // A @Permute template exists in the project
     myFixture.addFileToProject("Join2.java",
             "package io.example;\n" +
-            "import io.quarkiverse.permuplate.Permute;\n" +
+            "import org.mvel.permuplate.Permute;\n" +
             "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
             "public class Join2 {}");
 
@@ -411,7 +411,7 @@ Add to `PermuteElementResolverTest.java`:
 public void testResolvesGeneratedClassToTemplate() throws Exception {
     myFixture.addFileToProject("Join2.java",
             "package io.example;\n" +
-            "import io.quarkiverse.permuplate.Permute;\n" +
+            "import org.mvel.permuplate.Permute;\n" +
             "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
             "public class Join2 {}");
 
@@ -534,7 +534,7 @@ Add to `PermuteElementResolverTest.java`:
 public void testResolvesGeneratedMethodToTemplateMethod() throws Exception {
     myFixture.addFileToProject("Join2.java",
             "package io.example;\n" +
-            "import io.quarkiverse.permuplate.*;\n" +
+            "import org.mvel.permuplate.*;\n" +
             "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
             "public class Join2 {\n" +
             "    public void join2() {}\n" +
@@ -562,7 +562,7 @@ public void testResolvesGeneratedMethodToTemplateMethod() throws Exception {
 public void testResolvesGeneratedFieldToTemplateField() throws Exception {
     myFixture.addFileToProject("Join2.java",
             "package io.example;\n" +
-            "import io.quarkiverse.permuplate.*;\n" +
+            "import org.mvel.permuplate.*;\n" +
             "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
             "public class Join2 {\n" +
             "    @PermuteDeclr(type=\"Callable${i}\", name=\"c${i}\")\n" +
@@ -662,7 +662,7 @@ public void testResolvesGeneratedParameterToTemplateParameter() throws Exception
     // Template has sentinel parameter o1 (from @PermuteParam, generates o1..o(i-1))
     myFixture.addFileToProject("Join2.java",
             "package io.example;\n" +
-            "import io.quarkiverse.permuplate.*;\n" +
+            "import org.mvel.permuplate.*;\n" +
             "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
             "public class Join2 {\n" +
             "    public void join2(@PermuteParam(varName=\"j\", from=\"1\", to=\"${i-1}\", " +
@@ -762,7 +762,7 @@ public void testReturnsElementForNonGeneratedFile() {
     // A class in src/main/java — NOT a generated file
     myFixture.configureByText("Join2.java",
             "package io.example;\n" +
-            "import io.quarkiverse.permuplate.Permute;\n" +
+            "import org.mvel.permuplate.Permute;\n" +
             "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
             "public class Join2 {}");
 

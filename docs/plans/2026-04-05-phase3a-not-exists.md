@@ -25,13 +25,13 @@
 ## Task 1: Create NegationScope and ExistenceScope
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/NegationScope.java`
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/ExistenceScope.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/NegationScope.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/ExistenceScope.java`
 
 - [ ] **Step 1: Create NegationScope.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Scope builder returned by {@code JoinNSecond.not()}.
@@ -92,7 +92,7 @@ public class NegationScope<OUTER, DS> {
 - [ ] **Step 2: Create ExistenceScope.java**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Scope builder returned by {@code JoinNSecond.exists()}.
@@ -155,8 +155,8 @@ Expected: `BUILD SUCCESS`
 
 ```bash
 git add \
-  permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/NegationScope.java \
-  permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/ExistenceScope.java
+  permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/NegationScope.java \
+  permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/ExistenceScope.java
 git commit -m "$(cat <<'EOF'
 feat(drools-example): add NegationScope and ExistenceScope builders
 
@@ -176,7 +176,7 @@ EOF
 ## Task 2: Update RuleDefinition — Negation and Existence Constraints
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleDefinition.java`
+- Modify: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleDefinition.java`
 
 Read the file first. The changes are: (1) add two new lists after `executions`, (2) add two new public methods after `setAction()`, (3) update `matchedTuples()` to apply the constraints.
 
@@ -250,7 +250,7 @@ Expected: `BUILD SUCCESS`
 - [ ] **Step 5: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleDefinition.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleDefinition.java
 git commit -m "$(cat <<'EOF'
 feat(drools-example): add negation/existence constraints to RuleDefinition
 
@@ -269,7 +269,7 @@ EOF
 ## Task 3: Add not() and exists() to JoinBuilder Template
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java`
+- Modify: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java`
 
 Read the file first. The `not()` and `exists()` methods go inside the `Join0Second` template class, after the `joinBilinear` sentinel method and before the closing `}` of `Join0Second`.
 
@@ -330,7 +330,7 @@ If the build fails, check `target/generated-sources/permuplate/` for the generat
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
 git commit -m "$(cat <<'EOF'
 feat(drools-example): add not() and exists() to Join0Second template
 
@@ -352,7 +352,7 @@ EOF
 ## Task 4: Add Tests and Verify Full Build
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java`
+- Modify: `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java`
 
 Test data (from setUp): 2 persons (Alice/30, Bob/17), 2 accounts (ACC1/1000.0, ACC2/50.0), 2 orders (ORD1/150.0, ORD2/25.0).
 
@@ -427,7 +427,7 @@ Expected: `BUILD SUCCESS` with 27 tests passing (24 existing + 3 new).
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java
+git add permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java
 git commit -m "$(cat <<'EOF'
 test(drools-example): add 3 not()/exists() scope tests
 

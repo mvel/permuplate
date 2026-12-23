@@ -43,13 +43,13 @@
 ## Task 1: Create `@PermuteMethod` and `@PermuteExtends` annotations
 
 **Files:**
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteMethod.java`
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteExtends.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteMethod.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteExtends.java`
 
 - [ ] **Step 1: Create `@PermuteMethod`**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -103,7 +103,7 @@ public @interface PermuteMethod {
 - [ ] **Step 2: Create `@PermuteExtends`**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -149,8 +149,8 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 4: Commit**
 
 ```bash
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteMethod.java \
-        permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteExtends.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteMethod.java \
+        permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteExtends.java
 git commit -m "feat(g3): add @PermuteMethod and @PermuteExtends annotations"
 ```
 
@@ -159,8 +159,8 @@ git commit -m "feat(g3): add @PermuteMethod and @PermuteExtends annotations"
 ## Task 2: Infrastructure — PermuteMethodConfig + public helper method
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/AnnotationReader.java`
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/AnnotationReader.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java`
 
 ### AnnotationReader
 
@@ -249,8 +249,8 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 4: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/AnnotationReader.java \
-        permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/AnnotationReader.java \
+        permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java
 git commit -m "feat(g3): PermuteMethodConfig in AnnotationReader; public processMethodParamDeclr helper"
 ```
 
@@ -259,16 +259,16 @@ git commit -m "feat(g3): PermuteMethodConfig in AnnotationReader; public process
 ## Task 3: Write failing `PermuteMethodTest`
 
 **Files:**
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java`
 
 - [ ] **Step 1: Create the test file**
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
-import static io.quarkiverse.permuplate.ProcessorTestSupport.sourceOf;
+import static org.mvel.permuplate.ProcessorTestSupport.sourceOf;
 
 import java.util.List;
 import java.util.Map;
@@ -282,10 +282,10 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.core.PermuteConfig;
-import io.quarkiverse.permuplate.core.PermuteVarConfig;
-import io.quarkiverse.permuplate.maven.InlineGenerator;
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.core.PermuteConfig;
+import org.mvel.permuplate.core.PermuteVarConfig;
+import org.mvel.permuplate.maven.InlineGenerator;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 /**
  * Tests for @PermuteMethod (multiple overloads per class) and extends/implements expansion.
@@ -316,7 +316,7 @@ public class PermuteMethodTest {
                 package com.example;
                 public class Parent {
                     public static class Join1Second<T1> {
-                        @io.quarkiverse.permuplate.PermuteMethod(varName="j")
+                        @org.mvel.permuplate.PermuteMethod(varName="j")
                         public Join2First<T1, T2> join(Join1First<T2> fromJ) { return null; }
                         public void execute() {}
                     }
@@ -342,7 +342,7 @@ public class PermuteMethodTest {
                 package com.example;
                 public class Parent {
                     public static class Join1Second<T1> {
-                        @io.quarkiverse.permuplate.PermuteMethod(varName="j")
+                        @org.mvel.permuplate.PermuteMethod(varName="j")
                         public Join2First<T1, T2> join(Join1First<T2> fromJ) { return null; }
                     }
                 }
@@ -411,12 +411,12 @@ public class PermuteMethodTest {
     @Test
     public void testAptExplicitPermuteMethod() {
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.Apt1Second",
+                "org.mvel.permuplate.example.Apt1Second",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteMethod;
-                import io.quarkiverse.permuplate.PermuteReturn;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteMethod;
+                import org.mvel.permuplate.PermuteReturn;
                 @Permute(varName="i", from=1, to=3, className="Apt${i}Second",
                          strings={"max=3"})
                 public class Apt1Second {
@@ -435,7 +435,7 @@ public class PermuteMethodTest {
 
         // Apt1Second: j=1..2 → 2 overloads
         String src1 = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.Apt1Second").orElseThrow());
+                .generatedSourceFile("org.mvel.permuplate.example.Apt1Second").orElseThrow());
         assertThat(src1).contains("Apt2First");
         assertThat(src1).contains("Apt3First");
         assertThat(src1).contains("execute()");
@@ -443,7 +443,7 @@ public class PermuteMethodTest {
 
         // Apt3Second: j=1..0 → 0 overloads (leaf)
         String src3 = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.Apt3Second").orElseThrow());
+                .generatedSourceFile("org.mvel.permuplate.example.Apt3Second").orElseThrow());
         assertThat(src3).doesNotContain("join(");
         assertThat(src3).contains("execute()");
     }
@@ -454,10 +454,10 @@ public class PermuteMethodTest {
         // Current behaviour: compilation succeeds; annotation silently ignored.
         // Full M1 enforcement across non-@Permute classes is a future improvement.
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.Bare",
+                "org.mvel.permuplate.example.Bare",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.PermuteMethod;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.PermuteMethod;
                 public class Bare {
                     @PermuteMethod(varName="j")
                     public Object method() { return null; }
@@ -485,7 +485,7 @@ Expected: BUILD FAILURE or most tests failing. `testM1PermuteMethodOutsidePermut
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java
 git commit -m "test(g3): add failing PermuteMethodTest (TDD)"
 ```
 
@@ -494,11 +494,11 @@ git commit -m "test(g3): add failing PermuteMethodTest (TDD)"
 ## Task 4: Implement `applyPermuteMethod()` in InlineGenerator
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 
 Read the file first to understand the current structure:
 ```bash
-cat permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
+cat permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
 ```
 
 - [ ] **Step 1: Add necessary imports to InlineGenerator**
@@ -511,14 +511,14 @@ import java.util.stream.Collectors;
 
 import com.github.javaparser.ast.body.MethodDeclaration;
 
-import io.quarkiverse.permuplate.core.PermuteParamTransformer;
+import org.mvel.permuplate.core.PermuteParamTransformer;
 ```
 
 - [ ] **Step 2: Add `applyPermuteMethod()` method**
 
 ```java
     private static final String PM_SIMPLE = "PermuteMethod";
-    private static final String PM_FQ    = "io.quarkiverse.permuplate.PermuteMethod";
+    private static final String PM_FQ    = "org.mvel.permuplate.PermuteMethod";
 
     /**
      * Processes @PermuteMethod: for each inner j value, clones the sentinel method,
@@ -581,7 +581,7 @@ import io.quarkiverse.permuplate.core.PermuteParamTransformer;
                 clone = tmp.getMethods().get(0);
 
                 // Process @PermuteDeclr on parameters with innerCtx
-                io.quarkiverse.permuplate.core.PermuteDeclrTransformer
+                org.mvel.permuplate.core.PermuteDeclrTransformer
                         .processMethodParamDeclr(clone, innerCtx);
 
                 // Process @PermuteParam with innerCtx
@@ -638,13 +638,13 @@ Replace with:
 Also add `@PermuteMethod` and `@PermuteExtends` to `stripPermuteAnnotations()`:
 ```java
         Set<String> PERMUPLATE_ANNOTATIONS = Set.of(
-                "Permute", "io.quarkiverse.permuplate.Permute",
-                "PermuteDeclr", "io.quarkiverse.permuplate.PermuteDeclr",
-                "PermuteParam", "io.quarkiverse.permuplate.PermuteParam",
-                "PermuteTypeParam", "io.quarkiverse.permuplate.PermuteTypeParam",
-                "PermuteReturn", "io.quarkiverse.permuplate.PermuteReturn",
-                "PermuteMethod", "io.quarkiverse.permuplate.PermuteMethod",
-                "PermuteExtends", "io.quarkiverse.permuplate.PermuteExtends");
+                "Permute", "org.mvel.permuplate.Permute",
+                "PermuteDeclr", "org.mvel.permuplate.PermuteDeclr",
+                "PermuteParam", "org.mvel.permuplate.PermuteParam",
+                "PermuteTypeParam", "org.mvel.permuplate.PermuteTypeParam",
+                "PermuteReturn", "org.mvel.permuplate.PermuteReturn",
+                "PermuteMethod", "org.mvel.permuplate.PermuteMethod",
+                "PermuteExtends", "org.mvel.permuplate.PermuteExtends");
 ```
 
 - [ ] **Step 4: Run tests — @PermuteMethod tests should pass; extends tests still fail**
@@ -660,7 +660,7 @@ If the APT test fails — the APT processor doesn't handle `@PermuteMethod` yet.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
 git commit -m "feat(g3): implement @PermuteMethod in InlineGenerator — inner j loop with inference"
 ```
 
@@ -669,8 +669,8 @@ git commit -m "feat(g3): implement @PermuteMethod in InlineGenerator — inner j
 ## Task 5: Extends/implements expansion + APT `@PermuteMethod` processing
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 ### InlineGenerator: extends expansion
 
@@ -748,7 +748,7 @@ The `postG1TypeParams` variable was captured in Task 4's pipeline update. `class
 
 Read the current PermuteProcessor to understand the structure:
 ```bash
-grep -n "applyPermuteReturn\|applyPermuteMethod\|generatePermutation\|5b\.\|6\. Remove" permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java | head -15
+grep -n "applyPermuteReturn\|applyPermuteMethod\|generatePermutation\|5b\.\|6\. Remove" permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java | head -15
 ```
 
 Add a call in `generatePermutation()`, AFTER `PermuteParamTransformer.transform()` and BEFORE `applyPermuteReturn()`:
@@ -780,7 +780,7 @@ Add the implementation method:
         classDecl.getMethods().forEach(method -> {
             Optional<NormalAnnotationExpr> pmAnnOpt = method.getAnnotations().stream()
                     .filter(a -> (a.getNameAsString().equals("PermuteMethod")
-                            || a.getNameAsString().equals("io.quarkiverse.permuplate.PermuteMethod"))
+                            || a.getNameAsString().equals("org.mvel.permuplate.PermuteMethod"))
                             && a instanceof NormalAnnotationExpr)
                     .map(a -> (NormalAnnotationExpr) a)
                     .findFirst();
@@ -817,13 +817,13 @@ Add the implementation method:
                 // Strip @PermuteMethod from clone
                 clone.getAnnotations().removeIf(a ->
                         a.getNameAsString().equals("PermuteMethod")
-                        || a.getNameAsString().equals("io.quarkiverse.permuplate.PermuteMethod"));
+                        || a.getNameAsString().equals("org.mvel.permuplate.PermuteMethod"));
 
                 // Apply @PermuteReturn with innerCtx
                 applyPermuteReturnToSingleMethod(clone, innerCtx, generatedSet, element);
 
                 // Apply @PermuteDeclr on params with innerCtx
-                io.quarkiverse.permuplate.core.PermuteDeclrTransformer
+                org.mvel.permuplate.core.PermuteDeclrTransformer
                         .processMethodParamDeclr(clone, innerCtx);
 
                 // Apply name template
@@ -852,7 +852,7 @@ Add the implementation method:
             TypeElement element) {
         Optional<NormalAnnotationExpr> annOpt = method.getAnnotations().stream()
                 .filter(a -> (a.getNameAsString().equals("PermuteReturn")
-                        || a.getNameAsString().equals("io.quarkiverse.permuplate.PermuteReturn"))
+                        || a.getNameAsString().equals("org.mvel.permuplate.PermuteReturn"))
                         && a instanceof NormalAnnotationExpr)
                 .map(a -> (NormalAnnotationExpr) a)
                 .findFirst();
@@ -905,8 +905,8 @@ Debug: if `testAptExplicitPermuteMethod` fails, read the test output carefully a
 - [ ] **Step 5: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
-        permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
+        permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java
 git commit -m "feat(g3): extends expansion in InlineGenerator; @PermuteMethod APT processing
 
 applyExtendsExpansion() detects extends/implements clauses referencing

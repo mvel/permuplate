@@ -22,7 +22,7 @@ permuplate-intellij-plugin/
 ├── .gitignore
 └── src/
     ├── main/
-    │   ├── java/io/quarkiverse/permuplate/intellij/
+    │   ├── java/org/mvel/permuplate/intellij/
     │   │   ├── index/
     │   │   │   ├── PermuteTemplateData.java          Task 2
     │   │   │   ├── PermuteTemplateDataExternalizer.java  Task 2
@@ -35,7 +35,7 @@ permuplate-intellij-plugin/
     │   │       └── GeneratedFileRenameHandler.java    Task 10
     │   └── resources/META-INF/plugin.xml              Task 1 (stub), Task 12 (final)
     └── test/
-        └── java/io/quarkiverse/permuplate/intellij/
+        └── java/org/mvel/permuplate/intellij/
             ├── index/PermuteTemplateIndexTest.java    Task 6
             └── rename/AnnotationStringRenameProcessorTest.java  Task 11
 ```
@@ -72,7 +72,7 @@ plugins {
     id("org.jetbrains.intellij.platform") version "2.2.0"
 }
 
-group = "io.quarkiverse.permuplate"
+group = "org.mvel.permuplate"
 version = "1.0.0-SNAPSHOT"
 
 java {
@@ -89,7 +89,7 @@ repositories {
 
 dependencies {
     // Algorithm library — bundled into plugin zip
-    implementation(files("../permuplate-ide-support/target/quarkus-permuplate-ide-support-1.0.0-SNAPSHOT.jar"))
+    implementation(files("../permuplate-ide-support/target/permuplate-ide-support-1.0.0-SNAPSHOT.jar"))
 
     intellijPlatform {
         intellijIdeaCommunity("2023.2")
@@ -99,13 +99,13 @@ dependencies {
 
     // Annotation types available in test fixtures
     testImplementation(files(
-        "../permuplate-annotations/target/quarkus-permuplate-annotations-1.0.0-SNAPSHOT.jar"
+        "../permuplate-annotations/target/permuplate-annotations-1.0.0-SNAPSHOT.jar"
     ))
 }
 
 intellijPlatform {
     pluginConfiguration {
-        id = "io.quarkiverse.permuplate"
+        id = "org.mvel.permuplate"
         name = "Permuplate"
         version = "1.0.0-SNAPSHOT"
         description = "IDE support for Permuplate annotation-driven code generation"
@@ -149,7 +149,7 @@ build/
 
 ```xml
 <idea-plugin>
-    <id>io.quarkiverse.permuplate</id>
+    <id>org.mvel.permuplate</id>
     <name>Permuplate</name>
     <version>1.0.0-SNAPSHOT</version>
     <description>IDE support for Permuplate annotation-driven code generation</description>
@@ -184,13 +184,13 @@ git commit -m "feat(plugin): Gradle scaffold for IntelliJ plugin module"
 ### Task 2: PermuteTemplateData model and serializer
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteTemplateData.java`
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteTemplateDataExternalizer.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteTemplateData.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteTemplateDataExternalizer.java`
 
 - [ ] **Step 1: Create `PermuteTemplateData.java`**
 
 ```java
-package io.quarkiverse.permuplate.intellij.index;
+package org.mvel.permuplate.intellij.index;
 
 import java.io.Serializable;
 import java.util.List;
@@ -230,7 +230,7 @@ public final class PermuteTemplateData implements Serializable {
 - [ ] **Step 2: Create `PermuteTemplateDataExternalizer.java`**
 
 ```java
-package io.quarkiverse.permuplate.intellij.index;
+package org.mvel.permuplate.intellij.index;
 
 import com.intellij.util.io.DataExternalizer;
 import com.intellij.util.io.IOUtil;
@@ -290,7 +290,7 @@ Expected: BUILD SUCCESSFUL, no errors.
 - [ ] **Step 4: Commit**
 
 ```bash
-git add permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/
+git add permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/
 git commit -m "feat(plugin): PermuteTemplateData model and externalizer"
 ```
 
@@ -299,12 +299,12 @@ git commit -m "feat(plugin): PermuteTemplateData model and externalizer"
 ### Task 3: PermuteTemplateIndex (forward index)
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteTemplateIndex.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteTemplateIndex.java`
 
 - [ ] **Step 1: Create `PermuteTemplateIndex.java`**
 
 ```java
-package io.quarkiverse.permuplate.intellij.index;
+package org.mvel.permuplate.intellij.index;
 
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.*;
@@ -328,12 +328,12 @@ public class PermuteTemplateIndex extends FileBasedIndexExtension<String, Permut
             ID.create("permuplate.template.forward");
 
     private static final String PERMUTE_FQN =
-            "io.quarkiverse.permuplate.annotations.Permute";
+            "org.mvel.permuplate.annotations.Permute";
     private static final Set<String> MEMBER_ANNOTATION_FQNS = Set.of(
-            "io.quarkiverse.permuplate.annotations.PermuteDeclr",
-            "io.quarkiverse.permuplate.annotations.PermuteParam",
-            "io.quarkiverse.permuplate.annotations.PermuteTypeParam",
-            "io.quarkiverse.permuplate.annotations.PermuteMethod"
+            "org.mvel.permuplate.annotations.PermuteDeclr",
+            "org.mvel.permuplate.annotations.PermuteParam",
+            "org.mvel.permuplate.annotations.PermuteTypeParam",
+            "org.mvel.permuplate.annotations.PermuteMethod"
     );
 
     @Override public @NotNull ID<String, PermuteTemplateData> getName() { return NAME; }
@@ -452,7 +452,7 @@ Expected: BUILD SUCCESSFUL.
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteTemplateIndex.java
+git add permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteTemplateIndex.java
 git commit -m "feat(plugin): PermuteTemplateIndex forward index"
 ```
 
@@ -461,12 +461,12 @@ git commit -m "feat(plugin): PermuteTemplateIndex forward index"
 ### Task 4: PermuteGeneratedIndex (reverse index)
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteGeneratedIndex.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteGeneratedIndex.java`
 
 - [ ] **Step 1: Create `PermuteGeneratedIndex.java`**
 
 ```java
-package io.quarkiverse.permuplate.intellij.index;
+package org.mvel.permuplate.intellij.index;
 
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.*;
@@ -492,7 +492,7 @@ public class PermuteGeneratedIndex extends FileBasedIndexExtension<String, Strin
             ID.create("permuplate.template.reverse");
 
     private static final String PERMUTE_FQN =
-            "io.quarkiverse.permuplate.annotations.Permute";
+            "org.mvel.permuplate.annotations.Permute";
 
     @Override public @NotNull ID<String, String> getName() { return NAME; }
 
@@ -567,7 +567,7 @@ Expected: BUILD SUCCESSFUL.
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteGeneratedIndex.java
+git add permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteGeneratedIndex.java
 git commit -m "feat(plugin): PermuteGeneratedIndex reverse index"
 ```
 
@@ -576,12 +576,12 @@ git commit -m "feat(plugin): PermuteGeneratedIndex reverse index"
 ### Task 5: PermuteFileDetector (query utility)
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteFileDetector.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteFileDetector.java`
 
 - [ ] **Step 1: Create `PermuteFileDetector.java`**
 
 ```java
-package io.quarkiverse.permuplate.intellij.index;
+package org.mvel.permuplate.intellij.index;
 
 import com.intellij.openapi.project.Project;
 import com.intellij.psi.*;
@@ -694,7 +694,7 @@ Expected: BUILD SUCCESSFUL.
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/index/PermuteFileDetector.java
+git add permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/index/PermuteFileDetector.java
 git commit -m "feat(plugin): PermuteFileDetector query facade over both indexes"
 ```
 
@@ -703,12 +703,12 @@ git commit -m "feat(plugin): PermuteFileDetector query facade over both indexes"
 ### Task 6: Index tests
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/test/java/io/quarkiverse/permuplate/intellij/index/PermuteTemplateIndexTest.java`
+- Create: `permuplate-intellij-plugin/src/test/java/org/mvel/permuplate/intellij/index/PermuteTemplateIndexTest.java`
 
 - [ ] **Step 1: Write the failing test**
 
 ```java
-package io.quarkiverse.permuplate.intellij.index;
+package org.mvel.permuplate.intellij.index;
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 import com.intellij.util.indexing.FileBasedIndex;
@@ -723,7 +723,7 @@ public class PermuteTemplateIndexTest extends BasePlatformTestCase {
     public void testForwardIndexContainsTemplate() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.Permute;\n" +
+                "import org.mvel.permuplate.annotations.Permute;\n" +
                 "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
                 "public class Join2 {}");
 
@@ -745,7 +745,7 @@ public class PermuteTemplateIndexTest extends BasePlatformTestCase {
     public void testReverseIndexMapsGeneratedToTemplate() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.Permute;\n" +
+                "import org.mvel.permuplate.annotations.Permute;\n" +
                 "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
                 "public class Join2 {}");
 
@@ -774,7 +774,7 @@ public class PermuteTemplateIndexTest extends BasePlatformTestCase {
     public void testMemberAnnotationStringsCollected() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.*;\n" +
+                "import org.mvel.permuplate.annotations.*;\n" +
                 "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
                 "public class Join2 {\n" +
                 "    @PermuteDeclr(type=\"Callable${i}\", name=\"c${i}\")\n" +
@@ -796,7 +796,7 @@ public class PermuteTemplateIndexTest extends BasePlatformTestCase {
 - [ ] **Step 2: Run tests to verify they fail (indexes not registered yet)**
 
 ```bash
-./gradlew test --tests "io.quarkiverse.permuplate.intellij.index.PermuteTemplateIndexTest"
+./gradlew test --tests "org.mvel.permuplate.intellij.index.PermuteTemplateIndexTest"
 ```
 
 Expected: FAIL — index returns empty results (not registered in plugin.xml yet).
@@ -805,7 +805,7 @@ Expected: FAIL — index returns empty results (not registered in plugin.xml yet
 
 ```xml
 <idea-plugin>
-    <id>io.quarkiverse.permuplate</id>
+    <id>org.mvel.permuplate</id>
     <name>Permuplate</name>
     <version>1.0.0-SNAPSHOT</version>
     <description>IDE support for Permuplate annotation-driven code generation</description>
@@ -814,8 +814,8 @@ Expected: FAIL — index returns empty results (not registered in plugin.xml yet
     <depends>com.intellij.modules.java</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <fileBasedIndex implementation="io.quarkiverse.permuplate.intellij.index.PermuteTemplateIndex"/>
-        <fileBasedIndex implementation="io.quarkiverse.permuplate.intellij.index.PermuteGeneratedIndex"/>
+        <fileBasedIndex implementation="org.mvel.permuplate.intellij.index.PermuteTemplateIndex"/>
+        <fileBasedIndex implementation="org.mvel.permuplate.intellij.index.PermuteGeneratedIndex"/>
     </extensions>
 </idea-plugin>
 ```
@@ -823,7 +823,7 @@ Expected: FAIL — index returns empty results (not registered in plugin.xml yet
 - [ ] **Step 4: Run tests again to verify they pass**
 
 ```bash
-./gradlew test --tests "io.quarkiverse.permuplate.intellij.index.PermuteTemplateIndexTest"
+./gradlew test --tests "org.mvel.permuplate.intellij.index.PermuteTemplateIndexTest"
 ```
 
 Expected: all 4 tests PASS.
@@ -840,14 +840,14 @@ git commit -m "test(plugin): PermuteTemplateIndex and PermuteGeneratedIndex test
 ### Task 7: AnnotationStringRenameProcessor — class rename
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessor.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessor.java`
 
 - [ ] **Step 1: Write the failing test first**
 
 Add to `AnnotationStringRenameProcessorTest.java` (create the file):
 
 ```java
-package io.quarkiverse.permuplate.intellij.rename;
+package org.mvel.permuplate.intellij.rename;
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 
@@ -856,7 +856,7 @@ public class AnnotationStringRenameProcessorTest extends BasePlatformTestCase {
     public void testClassRenameUpdatesClassNameAttribute() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.Permute;\n" +
+                "import org.mvel.permuplate.annotations.Permute;\n" +
                 "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
                 "public class Join<caret>2 {}");
 
@@ -864,7 +864,7 @@ public class AnnotationStringRenameProcessorTest extends BasePlatformTestCase {
 
         myFixture.checkResult(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.Permute;\n" +
+                "import org.mvel.permuplate.annotations.Permute;\n" +
                 "@Permute(varName=\"i\", from=3, to=5, className=\"Merge${i}\")\n" +
                 "public class Merge2 {}");
     }
@@ -874,7 +874,7 @@ public class AnnotationStringRenameProcessorTest extends BasePlatformTestCase {
 - [ ] **Step 2: Run to verify it fails**
 
 ```bash
-./gradlew test --tests "io.quarkiverse.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testClassRenameUpdatesClassNameAttribute"
+./gradlew test --tests "org.mvel.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testClassRenameUpdatesClassNameAttribute"
 ```
 
 Expected: FAIL — `className` attribute unchanged after rename.
@@ -882,7 +882,7 @@ Expected: FAIL — `className` attribute unchanged after rename.
 - [ ] **Step 3: Create `AnnotationStringRenameProcessor.java`**
 
 ```java
-package io.quarkiverse.permuplate.intellij.rename;
+package org.mvel.permuplate.intellij.rename;
 
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.util.Pair;
@@ -891,11 +891,11 @@ import com.intellij.refactoring.listeners.RefactoringElementListener;
 import com.intellij.refactoring.rename.RenamePsiElementProcessor;
 import com.intellij.refactoring.rename.RenameUtil;
 import com.intellij.usageView.UsageInfo;
-import io.quarkiverse.permuplate.ide.AnnotationStringAlgorithm;
-import io.quarkiverse.permuplate.ide.AnnotationStringTemplate;
-import io.quarkiverse.permuplate.ide.RenameResult;
-import io.quarkiverse.permuplate.intellij.index.PermuteFileDetector;
-import io.quarkiverse.permuplate.intellij.index.PermuteTemplateData;
+import org.mvel.permuplate.ide.AnnotationStringAlgorithm;
+import org.mvel.permuplate.ide.AnnotationStringTemplate;
+import org.mvel.permuplate.ide.RenameResult;
+import org.mvel.permuplate.intellij.index.PermuteFileDetector;
+import org.mvel.permuplate.intellij.index.PermuteTemplateData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -913,13 +913,13 @@ import java.util.*;
 public class AnnotationStringRenameProcessor extends RenamePsiElementProcessor {
 
     private static final String PERMUTE_FQN =
-            "io.quarkiverse.permuplate.annotations.Permute";
+            "org.mvel.permuplate.annotations.Permute";
     private static final Set<String> ALL_ANNOTATION_FQNS = Set.of(
-            "io.quarkiverse.permuplate.annotations.Permute",
-            "io.quarkiverse.permuplate.annotations.PermuteDeclr",
-            "io.quarkiverse.permuplate.annotations.PermuteParam",
-            "io.quarkiverse.permuplate.annotations.PermuteTypeParam",
-            "io.quarkiverse.permuplate.annotations.PermuteMethod"
+            "org.mvel.permuplate.annotations.Permute",
+            "org.mvel.permuplate.annotations.PermuteDeclr",
+            "org.mvel.permuplate.annotations.PermuteParam",
+            "org.mvel.permuplate.annotations.PermuteTypeParam",
+            "org.mvel.permuplate.annotations.PermuteMethod"
     );
 
     /** Carries computed literal updates from prepareRenaming() to renameElement(). */
@@ -1034,13 +1034,13 @@ public class AnnotationStringRenameProcessor extends RenamePsiElementProcessor {
 Add inside `<extensions defaultExtensionNs="com.intellij">`:
 ```xml
 <renamePsiElementProcessor
-    implementation="io.quarkiverse.permuplate.intellij.rename.AnnotationStringRenameProcessor"/>
+    implementation="org.mvel.permuplate.intellij.rename.AnnotationStringRenameProcessor"/>
 ```
 
 - [ ] **Step 5: Run the test to verify it passes**
 
 ```bash
-./gradlew test --tests "io.quarkiverse.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testClassRenameUpdatesClassNameAttribute"
+./gradlew test --tests "org.mvel.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testClassRenameUpdatesClassNameAttribute"
 ```
 
 Expected: PASS.
@@ -1057,18 +1057,18 @@ git commit -m "feat(plugin): AnnotationStringRenameProcessor — class rename up
 ### Task 8: DisambiguationDialog
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/rename/DisambiguationDialog.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/rename/DisambiguationDialog.java`
 
 - [ ] **Step 1: Create `DisambiguationDialog.java`**
 
 ```java
-package io.quarkiverse.permuplate.intellij.rename;
+package org.mvel.permuplate.intellij.rename;
 
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.DialogWrapper;
 import com.intellij.openapi.util.Pair;
 import com.intellij.psi.PsiLiteralExpression;
-import io.quarkiverse.permuplate.ide.RenameResult;
+import org.mvel.permuplate.ide.RenameResult;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
@@ -1234,7 +1234,7 @@ Expected: BUILD SUCCESSFUL.
 - [ ] **Step 4: Commit**
 
 ```bash
-git add permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/rename/
+git add permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/rename/
 git commit -m "feat(plugin): DisambiguationDialog wired into rename processor"
 ```
 
@@ -1250,7 +1250,7 @@ Add to `AnnotationStringRenameProcessorTest.java`:
     public void testFieldRenameUpdatesPermuteDeclrName() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.*;\n" +
+                "import org.mvel.permuplate.annotations.*;\n" +
                 "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
                 "public class Join2 {\n" +
                 "    @PermuteDeclr(type=\"Callable${i}\", name=\"c${i}\")\n" +
@@ -1261,7 +1261,7 @@ Add to `AnnotationStringRenameProcessorTest.java`:
 
         myFixture.checkResult(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.*;\n" +
+                "import org.mvel.permuplate.annotations.*;\n" +
                 "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
                 "public class Join2 {\n" +
                 "    @PermuteDeclr(type=\"Callable${i}\", name=\"d${i}\")\n" +
@@ -1272,7 +1272,7 @@ Add to `AnnotationStringRenameProcessorTest.java`:
     public void testMethodRenameUpdatesPermuteMethodName() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.*;\n" +
+                "import org.mvel.permuplate.annotations.*;\n" +
                 "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
                 "public class Join2 {\n" +
                 "    @PermuteMethod(varName=\"j\", to=\"${i-1}\", name=\"join${j}\")\n" +
@@ -1283,7 +1283,7 @@ Add to `AnnotationStringRenameProcessorTest.java`:
 
         myFixture.checkResult(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.*;\n" +
+                "import org.mvel.permuplate.annotations.*;\n" +
                 "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
                 "public class Join2 {\n" +
                 "    @PermuteMethod(varName=\"j\", to=\"${i-1}\", name=\"merge${j}\")\n" +
@@ -1295,7 +1295,7 @@ Add to `AnnotationStringRenameProcessorTest.java`:
 - [ ] **Step 2: Run to verify they fail**
 
 ```bash
-./gradlew test --tests "io.quarkiverse.permuplate.intellij.rename.AnnotationStringRenameProcessorTest"
+./gradlew test --tests "org.mvel.permuplate.intellij.rename.AnnotationStringRenameProcessorTest"
 ```
 
 Expected: the two new tests FAIL; the class rename test still PASSES.
@@ -1387,7 +1387,7 @@ Replace the method body (keep the class rename block, add member handling after 
 - [ ] **Step 4: Run all rename tests**
 
 ```bash
-./gradlew test --tests "io.quarkiverse.permuplate.intellij.rename.AnnotationStringRenameProcessorTest"
+./gradlew test --tests "org.mvel.permuplate.intellij.rename.AnnotationStringRenameProcessorTest"
 ```
 
 Expected: all 3 tests PASS.
@@ -1404,7 +1404,7 @@ git commit -m "feat(plugin): AnnotationStringRenameProcessor — field and metho
 ### Task 10: GeneratedFileRenameHandler
 
 **Files:**
-- Create: `permuplate-intellij-plugin/src/main/java/io/quarkiverse/permuplate/intellij/rename/GeneratedFileRenameHandler.java`
+- Create: `permuplate-intellij-plugin/src/main/java/org/mvel/permuplate/intellij/rename/GeneratedFileRenameHandler.java`
 
 - [ ] **Step 1: Write the failing test**
 
@@ -1419,13 +1419,13 @@ Add to `AnnotationStringRenameProcessorTest.java`:
         com.intellij.openapi.vfs.VirtualFile generatedFile =
                 myFixture.getTempDirFixture().createFile("target/generated-sources/permuplate/Join3.java",
                         "package io.example;\npublic class Join3 {}");
-        assertTrue(io.quarkiverse.permuplate.intellij.index.PermuteFileDetector
+        assertTrue(org.mvel.permuplate.intellij.index.PermuteFileDetector
                 .isGeneratedFile(generatedFile));
 
         com.intellij.openapi.vfs.VirtualFile templateFile =
                 myFixture.getTempDirFixture().createFile("src/main/java/io/example/Join2.java",
                         "package io.example;\npublic class Join2 {}");
-        assertFalse(io.quarkiverse.permuplate.intellij.index.PermuteFileDetector
+        assertFalse(org.mvel.permuplate.intellij.index.PermuteFileDetector
                 .isGeneratedFile(templateFile));
     }
 ```
@@ -1433,7 +1433,7 @@ Add to `AnnotationStringRenameProcessorTest.java`:
 - [ ] **Step 2: Run to verify it fails**
 
 ```bash
-./gradlew test --tests "io.quarkiverse.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testRenameInGeneratedFileIsBlocked"
+./gradlew test --tests "org.mvel.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testRenameInGeneratedFileIsBlocked"
 ```
 
 Expected: FAIL — `isGeneratedFile` not yet implemented to check that path.
@@ -1443,7 +1443,7 @@ Check `PermuteFileDetector.isGeneratedFile()` — it checks for `/target/generat
 - [ ] **Step 3: Create `GeneratedFileRenameHandler.java`**
 
 ```java
-package io.quarkiverse.permuplate.intellij.rename;
+package org.mvel.permuplate.intellij.rename;
 
 import com.intellij.openapi.actionSystem.CommonDataKeys;
 import com.intellij.openapi.actionSystem.DataContext;
@@ -1453,8 +1453,8 @@ import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.*;
 import com.intellij.refactoring.rename.RenameHandler;
-import io.quarkiverse.permuplate.intellij.index.PermuteFileDetector;
-import io.quarkiverse.permuplate.intellij.index.PermuteTemplateData;
+import org.mvel.permuplate.intellij.index.PermuteFileDetector;
+import org.mvel.permuplate.intellij.index.PermuteTemplateData;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -1542,7 +1542,7 @@ public class GeneratedFileRenameHandler implements RenameHandler {
 Add inside `<extensions>`:
 ```xml
 <renameHandler
-    implementation="io.quarkiverse.permuplate.intellij.rename.GeneratedFileRenameHandler"
+    implementation="org.mvel.permuplate.intellij.rename.GeneratedFileRenameHandler"
     order="first"/>
 ```
 
@@ -1574,13 +1574,13 @@ Add to `AnnotationStringRenameProcessorTest.java`:
         // Callable2 is a template referenced by type="Callable${i}" in Join2
         myFixture.addFileToProject("Callable2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.Permute;\n" +
+                "import org.mvel.permuplate.annotations.Permute;\n" +
                 "@Permute(varName=\"i\", from=3, to=10, className=\"Callable${i}\")\n" +
                 "public interface Callable2 {}");
 
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.annotations.*;\n" +
+                "import org.mvel.permuplate.annotations.*;\n" +
                 "@Permute(varName=\"i\", from=3, to=5, className=\"Join${i}\")\n" +
                 "public class Join2 {\n" +
                 "    @PermuteDeclr(type=\"Callable${i}\", name=\"c${i}\")\n" +
@@ -1602,7 +1602,7 @@ Add to `AnnotationStringRenameProcessorTest.java`:
 - [ ] **Step 2: Run to verify it fails**
 
 ```bash
-./gradlew test --tests "io.quarkiverse.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testCrossFileAnnotationStringUpdatedOnFamilyRename"
+./gradlew test --tests "org.mvel.permuplate.intellij.rename.AnnotationStringRenameProcessorTest.testCrossFileAnnotationStringUpdatedOnFamilyRename"
 ```
 
 Expected: FAIL — annotation string in `Join2.java` not updated when `Callable2` is renamed.
@@ -1685,7 +1685,7 @@ git commit -m "feat(plugin): cross-family annotation string updates on class ren
 
 ```xml
 <idea-plugin>
-    <id>io.quarkiverse.permuplate</id>
+    <id>org.mvel.permuplate</id>
     <name>Permuplate</name>
     <version>1.0.0-SNAPSHOT</version>
     <description><![CDATA[
@@ -1699,14 +1699,14 @@ git commit -m "feat(plugin): cross-family annotation string updates on class ren
 
     <extensions defaultExtensionNs="com.intellij">
         <!-- Indexes -->
-        <fileBasedIndex implementation="io.quarkiverse.permuplate.intellij.index.PermuteTemplateIndex"/>
-        <fileBasedIndex implementation="io.quarkiverse.permuplate.intellij.index.PermuteGeneratedIndex"/>
+        <fileBasedIndex implementation="org.mvel.permuplate.intellij.index.PermuteTemplateIndex"/>
+        <fileBasedIndex implementation="org.mvel.permuplate.intellij.index.PermuteGeneratedIndex"/>
 
         <!-- Rename -->
         <renamePsiElementProcessor
-            implementation="io.quarkiverse.permuplate.intellij.rename.AnnotationStringRenameProcessor"/>
+            implementation="org.mvel.permuplate.intellij.rename.AnnotationStringRenameProcessor"/>
         <renameHandler
-            implementation="io.quarkiverse.permuplate.intellij.rename.GeneratedFileRenameHandler"
+            implementation="org.mvel.permuplate.intellij.rename.GeneratedFileRenameHandler"
             order="first"/>
     </extensions>
 </idea-plugin>

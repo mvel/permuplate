@@ -73,8 +73,8 @@ permuplate-parent/
 ```xml
 <dependencies>
     <dependency>
-        <groupId>io.quarkiverse.permuplate</groupId>
-        <artifactId>quarkus-permuplate-annotations</artifactId>
+        <groupId>org.mvel.permuplate</groupId>
+        <artifactId>permuplate-annotations</artifactId>
     </dependency>
     <dependency>
         <groupId>com.github.javaparser</groupId>
@@ -152,12 +152,12 @@ The README documents this step clearly so users are not surprised.
 
 ### `permuplate-mvn-examples` — Handlers example
 
-Template file: `src/main/permuplate/io/quarkiverse/permuplate/example/Handlers.java`
+Template file: `src/main/permuplate/org/mvel/permuplate/example/Handlers.java`
 
 ```java
-package io.quarkiverse.permuplate.example;
+package org.mvel.permuplate.example;
 
-import io.quarkiverse.permuplate.*;
+import org.mvel.permuplate.*;
 
 /**
  * Host class for the Handler family generated via inline permutation.
@@ -205,7 +205,7 @@ Generated output: `Handlers.java` in `target/generated-sources/permuplate/` cont
 <build>
     <plugins>
         <plugin>
-            <groupId>io.quarkiverse.permuplate</groupId>
+            <groupId>org.mvel.permuplate</groupId>
             <artifactId>permuplate-maven-plugin</artifactId>
             <version>${project.version}</version>
             <executions>

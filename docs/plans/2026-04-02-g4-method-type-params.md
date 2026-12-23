@@ -24,22 +24,22 @@
 
 | File | Change |
 |---|---|
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteTypeParamTransformer.java` | **Modify** — add `public static transformMethod()` |
-| `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` | **Modify** — call `transformMethod()` on each clone inside `applyPermuteMethod()` |
-| `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | **Modify** — call `transformMethod()` in `applyPermuteMethodApt()` |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java` | **Modify** — add method-level @PermuteTypeParam tests |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteTypeParamTransformer.java` | **Modify** — add `public static transformMethod()` |
+| `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` | **Modify** — call `transformMethod()` on each clone inside `applyPermuteMethod()` |
+| `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | **Modify** — call `transformMethod()` in `applyPermuteMethodApt()` |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java` | **Modify** — add method-level @PermuteTypeParam tests |
 
 ---
 
 ## Task 1: Add `transformMethod()` to `PermuteTypeParamTransformer`
 
 **Files:**
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteTypeParamTransformer.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteTypeParamTransformer.java`
 
 - [ ] **Step 1: Read the existing class to understand the helpers**
 
 ```bash
-cat /Users/mdproctor/claude/permuplate/.worktrees/feature/g4-method-type-params/permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteTypeParamTransformer.java
+cat /Users/mdproctor/claude/permuplate/.worktrees/feature/g4-method-type-params/permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteTypeParamTransformer.java
 ```
 
 The key private helpers already available:
@@ -138,7 +138,7 @@ Add this method immediately after the `transform()` method (around line 80):
 
 You will also need `import com.github.javaparser.ast.body.MethodDeclaration;` — check if it's already imported:
 ```bash
-grep "MethodDeclaration" /Users/mdproctor/claude/permuplate/.worktrees/feature/g4-method-type-params/permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteTypeParamTransformer.java | head -3
+grep "MethodDeclaration" /Users/mdproctor/claude/permuplate/.worktrees/feature/g4-method-type-params/permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteTypeParamTransformer.java | head -3
 ```
 
 It is already imported (added during G2a). No import change needed.
@@ -155,7 +155,7 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 4: Commit**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteTypeParamTransformer.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteTypeParamTransformer.java
 git commit -m "feat(g4): add transformMethod() to PermuteTypeParamTransformer for method-level type param expansion"
 ```
 
@@ -164,7 +164,7 @@ git commit -m "feat(g4): add transformMethod() to PermuteTypeParamTransformer fo
 ## Task 2: Write failing tests for method-level `@PermuteTypeParam`
 
 **Files:**
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java`
 
 - [ ] **Step 1: Add tests to `PermuteMethodTest`**
 
@@ -185,8 +185,8 @@ Add these tests at the end of `PermuteMethodTest` (before the closing `}`):
                 package com.example;
                 public class Parent {
                     public static class Step1<T1> {
-                        @io.quarkiverse.permuplate.PermuteMethod(varName="k", from="2", to="4", name="path${k}")
-                        public <@io.quarkiverse.permuplate.PermuteTypeParam(varName="j", from="1", to="${k-1}", name="P${j}") PB>
+                        @org.mvel.permuplate.PermuteMethod(varName="k", from="2", to="4", name="path${k}")
+                        public <@org.mvel.permuplate.PermuteTypeParam(varName="j", from="1", to="${k-1}", name="P${j}") PB>
                                Object path2() { return null; }
                     }
                 }
@@ -218,8 +218,8 @@ Add these tests at the end of `PermuteMethodTest` (before the closing `}`):
                 package com.example;
                 public class Parent {
                     public static class Base1<T1> {
-                        @io.quarkiverse.permuplate.PermuteMethod(varName="k", from="2", to="3", name="step${k}")
-                        public <@io.quarkiverse.permuplate.PermuteTypeParam(varName="j", from="1", to="${k-1}", name="T${j}") A>
+                        @org.mvel.permuplate.PermuteMethod(varName="k", from="2", to="3", name="step${k}")
+                        public <@org.mvel.permuplate.PermuteTypeParam(varName="j", from="1", to="${k-1}", name="T${j}") A>
                                Object step2() { return null; }
                     }
                 }
@@ -241,8 +241,8 @@ Add these tests at the end of `PermuteMethodTest` (before the closing `}`):
                 package com.example;
                 public class Parent {
                     public static class Join1<T1> {
-                        @io.quarkiverse.permuplate.PermuteMethod(varName="k", from="2", to="4", name="path${k}")
-                        public <@io.quarkiverse.permuplate.PermuteTypeParam(varName="j", from="1", to="${k-1}", name="${alpha(j+1)}") PB>
+                        @org.mvel.permuplate.PermuteMethod(varName="k", from="2", to="4", name="path${k}")
+                        public <@org.mvel.permuplate.PermuteTypeParam(varName="j", from="1", to="${k-1}", name="${alpha(j+1)}") PB>
                                Object path2() { return null; }
                     }
                 }
@@ -273,7 +273,7 @@ Expected: BUILD FAILURE — 3 new tests fail because `transformMethod()` is not 
 - [ ] **Step 3: Commit failing tests**
 
 ```bash
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteMethodTest.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteMethodTest.java
 git commit -m "test(g4): add failing tests for method-level @PermuteTypeParam (TDD)"
 ```
 
@@ -282,15 +282,15 @@ git commit -m "test(g4): add failing tests for method-level @PermuteTypeParam (T
 ## Task 3: Wire `transformMethod()` into InlineGenerator and PermuteProcessor
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 ### InlineGenerator
 
 - [ ] **Step 1: Find `applyPermuteMethod()` in InlineGenerator**
 
 ```bash
-grep -n "applyPermuteMethod\|Strip @Perm\|processMethodParam\|clone.set\|clone = tmp" /Users/mdproctor/claude/permuplate/.worktrees/feature/g4-method-type-params/permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java | head -20
+grep -n "applyPermuteMethod\|Strip @Perm\|processMethodParam\|clone.set\|clone = tmp" /Users/mdproctor/claude/permuplate/.worktrees/feature/g4-method-type-params/permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java | head -20
 ```
 
 - [ ] **Step 2: Call `transformMethod()` on each clone before @PermuteReturn processing**
@@ -299,7 +299,7 @@ Inside the `for (int j = fromVal; j <= toVal; j++)` loop in `applyPermuteMethod(
 
 ```java
                 // Expand method-level @PermuteTypeParam with the (i,k) inner context
-                io.quarkiverse.permuplate.core.PermuteTypeParamTransformer
+                org.mvel.permuplate.core.PermuteTypeParamTransformer
                         .transformMethod(clone, innerCtx, null, null);
 ```
 
@@ -319,21 +319,21 @@ The individual method-level `@PermuteTypeParam` annotations are ON THE TYPE PARA
 
 Find `applyPermuteMethodApt()` in `PermuteProcessor`:
 ```bash
-grep -n "applyPermuteMethodApt\|Strip @PermuteMethod\|clone.setName\|nameTempl\|toAdd.add" /Users/mdproctor/claude/permuplate/.worktrees/feature/g4-method-type-params/permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java | head -15
+grep -n "applyPermuteMethodApt\|Strip @PermuteMethod\|clone.setName\|nameTempl\|toAdd.add" /Users/mdproctor/claude/permuplate/.worktrees/feature/g4-method-type-params/permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java | head -15
 ```
 
 Inside the j-loop in `applyPermuteMethodApt()`, after stripping `@PermuteMethod` from the clone, add:
 
 ```java
                 // Expand method-level @PermuteTypeParam with the (i,k) inner context
-                io.quarkiverse.permuplate.core.PermuteTypeParamTransformer
+                org.mvel.permuplate.core.PermuteTypeParamTransformer
                         .transformMethod(clone, innerCtx, element != null ? processingEnv.getMessager() : null, element);
 ```
 
 Wait — in `applyPermuteMethodApt()`, the element is passed as a `TypeElement`. Use `processingEnv.getMessager()` for the messager. The call is:
 
 ```java
-                io.quarkiverse.permuplate.core.PermuteTypeParamTransformer
+                org.mvel.permuplate.core.PermuteTypeParamTransformer
                         .transformMethod(clone, innerCtx, processingEnv.getMessager(), element);
 ```
 
@@ -353,8 +353,8 @@ If tests fail, check:
 - [ ] **Step 5: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java \
-        permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java \
+        permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java
 git commit -m "feat(g4): wire transformMethod() into applyPermuteMethod() and applyPermuteMethodApt()
 
 Method-level @PermuteTypeParam now expands method type parameters using the

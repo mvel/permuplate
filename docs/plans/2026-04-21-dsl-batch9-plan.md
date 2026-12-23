@@ -19,15 +19,15 @@ compile-testing, Maven. All Maven commands use `/opt/homebrew/bin/mvn`.
 
 | Role | Path |
 |---|---|
-| Annotations module | `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/` |
-| InlineGenerator | `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` |
-| AnnotationReader | `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/AnnotationReader.java` |
-| PermuteParamTransformer | `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteParamTransformer.java` |
-| PermuteProcessor (APT) | `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` |
-| DSL templates | `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/` |
-| DSL tests | `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/` |
-| Unit/integration tests | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/` |
-| ExpressionFunctionsTest | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/ExpressionFunctionsTest.java` |
+| Annotations module | `permuplate-annotations/src/main/java/org/mvel/permuplate/` |
+| InlineGenerator | `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` |
+| AnnotationReader | `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/AnnotationReader.java` |
+| PermuteParamTransformer | `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteParamTransformer.java` |
+| PermuteProcessor (APT) | `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` |
+| DSL templates | `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/` |
+| DSL tests | `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/` |
+| Unit/integration tests | `permuplate-tests/src/test/java/org/mvel/permuplate/` |
+| ExpressionFunctionsTest | `permuplate-tests/src/test/java/org/mvel/permuplate/ExpressionFunctionsTest.java` |
 
 ---
 
@@ -93,7 +93,7 @@ Record the actual issue numbers returned (#103–#113 or as assigned).
 - Delete: `DSL-TEMPLATES/NegationScope.java`
 - Verify: no references to `NegationScope` or `ExistenceScope` anywhere in `src/`
 
-Where `DSL-TEMPLATES` = `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/`
+Where `DSL-TEMPLATES` = `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/`
 
 - [ ] **Step 1: Confirm orphan status**
 
@@ -108,7 +108,7 @@ Expected: zero output (no references outside the file itself).
 - [ ] **Step 2: Delete the file and run full build**
 
 ```bash
-git rm /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/NegationScope.java
+git rm /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/NegationScope.java
 
 cd /Users/mdproctor/claude/permuplate && /opt/homebrew/bin/mvn clean install -q 2>&1 | tail -5
 ```
@@ -140,7 +140,7 @@ EOF
 
 ```bash
 grep -n -A8 "values.*not.*exists\|capitalize.*scope\|Scope.*scope" \
-  /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java | head -20
+  /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java | head -20
 ```
 
 Note the exact current annotations on the `scopeTemplate` method.
@@ -181,7 +181,7 @@ Expected: all tests pass.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
 git commit -m "$(cat <<'EOF'
 refactor: Scope macro eliminates 3x capitalize(scope) in not/exists method (closes #104)
 
@@ -203,7 +203,7 @@ EOF
 
 ```bash
 grep -n -B1 -A5 "filterLatest\|max.*2.*i\|PermuteFilter" \
-  /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java | head -20
+  /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java | head -20
 ```
 
 - [ ] **Step 2: Replace max(2,i) with @PermuteFilter**
@@ -222,7 +222,7 @@ public Object filterLatest(...)
 public Object filterLatest(...)
 ```
 
-Add import `import io.quarkiverse.permuplate.PermuteFilter;` if not already present.
+Add import `import org.mvel.permuplate.PermuteFilter;` if not already present.
 
 - [ ] **Step 3: Run full build**
 
@@ -251,7 +251,7 @@ cd /Users/mdproctor/claude/permuplate && /opt/homebrew/bin/mvn test \
 - [ ] **Step 6: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
 git commit -m "$(cat <<'EOF'
 refactor: @PermuteFilter('i > 1') replaces max(2,i) on filterLatest (closes #105)
 
@@ -267,18 +267,18 @@ EOF
 ## Task 4: Item 7 — @PermuteBodyFragment new annotation (closes #106)
 
 **Files:**
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteBodyFragment.java`
-- Create: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteBodyFragments.java`
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteBodyFragment.java`
+- Create: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteBodyFragments.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 - Create: `DSL-TESTS/PermuteBodyFragmentTest.java`
 - Modify: `DSL-TEMPLATES/RuleOOPathBuilder.java` (apply the new annotation)
 
 - [ ] **Step 1: Write the failing integration test**
 
-Create `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/PermuteBodyFragmentTest.java`:
+Create `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/PermuteBodyFragmentTest.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -297,21 +297,21 @@ public class PermuteBodyFragmentTest {
     @Test
     public void testPath2ClassExists() throws Exception {
         Class<?> path2 = Class.forName(
-                "io.quarkiverse.permuplate.example.drools.RuleOOPathBuilder$Path2");
+                "org.mvel.permuplate.example.drools.RuleOOPathBuilder$Path2");
         assertThat(path2).isNotNull();
     }
 
     @Test
     public void testPath3ClassExists() throws Exception {
         Class<?> path3 = Class.forName(
-                "io.quarkiverse.permuplate.example.drools.RuleOOPathBuilder$Path3");
+                "org.mvel.permuplate.example.drools.RuleOOPathBuilder$Path3");
         assertThat(path3).isNotNull();
     }
 
     @Test
     public void testPath2HasPathMethod() throws Exception {
         Class<?> path2 = Class.forName(
-                "io.quarkiverse.permuplate.example.drools.RuleOOPathBuilder$Path2");
+                "org.mvel.permuplate.example.drools.RuleOOPathBuilder$Path2");
         Method path = Arrays.stream(path2.getMethods())
                 .filter(m -> m.getName().equals("path"))
                 .findFirst().orElse(null);
@@ -366,10 +366,10 @@ Expected: PASS (baseline).
 
 - [ ] **Step 3: Create @PermuteBodyFragment annotation**
 
-Create `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteBodyFragment.java`:
+Create `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteBodyFragment.java`:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Repeatable;
@@ -411,10 +411,10 @@ public @interface PermuteBodyFragment {
 }
 ```
 
-Create `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteBodyFragments.java`:
+Create `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteBodyFragments.java`:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -457,9 +457,9 @@ private static java.util.Map<String, String> collectBodyFragments(
         for (AnnotationExpr ann : anns) {
             String n = ann.getNameAsString();
             boolean isSingle = n.equals("PermuteBodyFragment")
-                    || n.equals("io.quarkiverse.permuplate.PermuteBodyFragment");
+                    || n.equals("org.mvel.permuplate.PermuteBodyFragment");
             boolean isContainer = n.equals("PermuteBodyFragments")
-                    || n.equals("io.quarkiverse.permuplate.PermuteBodyFragments");
+                    || n.equals("org.mvel.permuplate.PermuteBodyFragments");
             if (isSingle) {
                 readBodyFragment(ann, ctx, fragments);
             } else if (isContainer && ann instanceof NormalAnnotationExpr normal) {
@@ -516,7 +516,7 @@ private static void applyBodyFragments(TypeDeclaration<?> classDecl,
             .filter(a -> {
                 String n = a.getNameAsString();
                 return n.equals("PermuteBody")
-                        || n.equals("io.quarkiverse.permuplate.PermuteBody");
+                        || n.equals("org.mvel.permuplate.PermuteBody");
             })
             .forEach(ann -> {
                 if (!(ann instanceof NormalAnnotationExpr normal)) return;
@@ -594,7 +594,7 @@ public static class Path1<...> {
 }
 ```
 
-Add import: `import io.quarkiverse.permuplate.PermuteBodyFragment;`
+Add import: `import org.mvel.permuplate.PermuteBodyFragment;`
 
 - [ ] **Step 6: Run full build**
 
@@ -614,11 +614,11 @@ Expected: all 4 tests pass.
 - [ ] **Step 8: Commit**
 
 ```bash
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteBodyFragment.java
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteBodyFragments.java
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/RuleOOPathBuilder.java
-git add permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/PermuteBodyFragmentTest.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteBodyFragment.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteBodyFragments.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/RuleOOPathBuilder.java
+git add permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/PermuteBodyFragmentTest.java
 git commit -m "$(cat <<'EOF'
 feat: @PermuteBodyFragment — named reusable body templates for @PermuteBody (closes #106)
 
@@ -636,9 +636,9 @@ EOF
 ## Task 5: Item 8 — @PermuteParam body expansion inside @PermuteMethod (closes #107)
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
 - Modify: `DSL-TEMPLATES/JoinBuilder.java` (remove @PermuteBody from filterVar)
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteParamInMethodTest.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteParamInMethodTest.java`
 - Modify: `DSL-TESTS/RuleBuilderTest.java` (existing variable filter tests become the E2E check)
 
 **Background:** `PermuteParamTransformer` already calls `expandAnchorAtCallSites` (method body
@@ -650,13 +650,13 @@ has `m` bound).
 
 - [ ] **Step 1: Write failing compile-testing test**
 
-Create `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteParamInMethodTest.java`:
+Create `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteParamInMethodTest.java`:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
-import static io.quarkiverse.permuplate.testing.PermuplateAssertions.assertGenerated;
+import static org.mvel.permuplate.testing.PermuplateAssertions.assertGenerated;
 
 import org.junit.Test;
 
@@ -664,7 +664,7 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 /**
  * Verifies that @PermuteParam inside @PermuteMethod clones is processed with the
@@ -686,7 +686,7 @@ public class PermuteParamInMethodTest {
                 .compile(JavaFileObjects.forSourceString(
                         "io.permuplate.test.VarFilterTemplate",
                         "package io.permuplate.test;\n"
-                        + "import io.quarkiverse.permuplate.*;\n"
+                        + "import org.mvel.permuplate.*;\n"
                         + "@Permute(varName=\"i\", from=\"1\", to=\"3\", className=\"VarFilter${i}\")\n"
                         + "public class VarFilterTemplate1 {\n"
                         + "    @PermuteMethod(varName=\"m\", from=\"2\", to=\"3\", name=\"log\")\n"
@@ -736,7 +736,7 @@ Expected: FAIL — `println(v1, v2)` not found; currently just `println(v1)`.
 
 ```bash
 grep -n "applyPermuteMethod\|applyPermuteMethodApt\|applyPermuteMethodClone\|innerCtx\|PermuteParam.*inner\|PermuteParamTransformer" \
-  /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java | head -30
+  /Users/mdproctor/claude/permuplate/permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java | head -30
 ```
 
 Find the section inside `applyPermuteMethod` where the clone is created and processed with
@@ -764,14 +764,14 @@ Add `PermuteParamTransformer.transform(tmpClass, innerCtx, null)` BEFORE
 ```java
 // NEW: process @PermuteParam on this clone with the inner context (i+j both in scope)
 // This enables body call-site expansion for @PermuteParam params referencing inner vars.
-io.quarkiverse.permuplate.core.PermuteParamTransformer.transform(tmpClass, innerCtx, null);
+org.mvel.permuplate.core.PermuteParamTransformer.transform(tmpClass, innerCtx, null);
 // Then existing:
 PermuteBodyTransformer.transform(tmpClass, innerCtx);
 applyPermuteReturn(tmpClass, innerCtx, allGeneratedNames);
 ```
 
 The import is likely already there; if not, add:
-`import io.quarkiverse.permuplate.core.PermuteParamTransformer;`
+`import org.mvel.permuplate.core.PermuteParamTransformer;`
 
 - [ ] **Step 5: Run the failing test again — confirm it now passes**
 
@@ -829,9 +829,9 @@ Expected: both pass.
 - [ ] **Step 9: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteParamInMethodTest.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteParamInMethodTest.java
 git commit -m "$(cat <<'EOF'
 feat: @PermuteParam processes inside @PermuteMethod with inner context (closes #107)
 
@@ -849,8 +849,8 @@ EOF
 ## Task 6: Item 9 — @PermuteReturn inference from @PermuteBody return expression (closes #108)
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteReturnFromBodyTest.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteReturnFromBodyTest.java`
 
 **Note:** This inference fires when `@PermuteBody` sets a body containing `return new X<>()` or
 `return cast(new X<>())` where X is in the generated class set. Cross-file classes (like
@@ -859,10 +859,10 @@ helps user templates; DSL impact is future-facing.
 
 - [ ] **Step 1: Write failing compile-testing test**
 
-Create `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteReturnFromBodyTest.java`:
+Create `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteReturnFromBodyTest.java`:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -872,7 +872,7 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 /**
  * Verifies that when @PermuteBody sets a body with "return new GeneratedClass<>()"
@@ -888,7 +888,7 @@ public class PermuteReturnFromBodyTest {
                 .compile(JavaFileObjects.forSourceString(
                         "io.permuplate.test.ChainTemplate",
                         "package io.permuplate.test;\n"
-                        + "import io.quarkiverse.permuplate.*;\n"
+                        + "import org.mvel.permuplate.*;\n"
                         + "@Permute(varName=\"i\", from=\"1\", to=\"3\", className=\"Chain${i}\")\n"
                         + "public class ChainTemplate1 {\n"
                         // No @PermuteReturn — inferred from body
@@ -925,7 +925,7 @@ public class PermuteReturnFromBodyTest {
                 .compile(JavaFileObjects.forSourceString(
                         "io.permuplate.test.CrossRef",
                         "package io.permuplate.test;\n"
-                        + "import io.quarkiverse.permuplate.*;\n"
+                        + "import org.mvel.permuplate.*;\n"
                         + "@Permute(varName=\"i\", from=\"1\", to=\"2\", className=\"Ref${i}\")\n"
                         + "public class CrossRef1 {\n"
                         + "    @PermuteBody(body=\"{ return new java.util.ArrayList<>(); }\")\n"
@@ -947,7 +947,7 @@ public class PermuteReturnFromBodyTest {
                 .compile(JavaFileObjects.forSourceString(
                         "io.permuplate.test.Explicit",
                         "package io.permuplate.test;\n"
-                        + "import io.quarkiverse.permuplate.*;\n"
+                        + "import org.mvel.permuplate.*;\n"
                         + "@Permute(varName=\"i\", from=\"1\", to=\"2\", className=\"Exp${i}\")\n"
                         + "public class Explicit1 {\n"
                         + "    @PermuteReturn(className=\"Exp${i+1}\", alwaysEmit=true)\n"
@@ -1002,8 +1002,8 @@ private static void inferReturnFromBody(ClassOrInterfaceDeclaration classDecl,
         // Skip: still has @PermuteReturn (explicit annotation not yet removed for some reason)
         boolean hasReturn = method.getAnnotations().stream().anyMatch(a -> {
             String n = a.getNameAsString();
-            return n.equals("PermuteReturn") || n.equals("io.quarkiverse.permuplate.PermuteReturn")
-                    || n.equals("PermuteReturns") || n.equals("io.quarkiverse.permuplate.PermuteReturns");
+            return n.equals("PermuteReturn") || n.equals("org.mvel.permuplate.PermuteReturn")
+                    || n.equals("PermuteReturns") || n.equals("org.mvel.permuplate.PermuteReturns");
         });
         if (hasReturn) return;
 
@@ -1095,8 +1095,8 @@ cd /Users/mdproctor/claude/permuplate && /opt/homebrew/bin/mvn clean install -q 
 - [ ] **Step 6: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteReturnFromBodyTest.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteReturnFromBodyTest.java
 git commit -m "$(cat <<'EOF'
 feat: infer @PermuteReturn from 'return new X<>()' in @PermuteBody (closes #108)
 
@@ -1113,17 +1113,17 @@ EOF
 ## Task 7: Item 10 — @PermuteDefaultReturn(className="self") (closes #109)
 
 **Files:**
-- Modify: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteDefaultReturn.java`
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java`
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteDefaultReturnSelfTest.java`
+- Modify: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteDefaultReturn.java`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteDefaultReturnSelfTest.java`
 
 - [ ] **Step 1: Write failing compile-testing test**
 
-Create `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteDefaultReturnSelfTest.java`:
+Create `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteDefaultReturnSelfTest.java`:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -1133,7 +1133,7 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 /**
  * Verifies that @PermuteDefaultReturn(className="self") sets the return type to the
@@ -1148,7 +1148,7 @@ public class PermuteDefaultReturnSelfTest {
                 .compile(JavaFileObjects.forSourceString(
                         "io.permuplate.test.FluentTemplate",
                         "package io.permuplate.test;\n"
-                        + "import io.quarkiverse.permuplate.*;\n"
+                        + "import org.mvel.permuplate.*;\n"
                         + "@Permute(varName=\"i\", from=\"1\", to=\"3\", className=\"Fluent${i}\")\n"
                         + "@PermuteDefaultReturn(className=\"self\")\n"
                         + "public class FluentTemplate1<\n"
@@ -1180,7 +1180,7 @@ public class PermuteDefaultReturnSelfTest {
                 .compile(JavaFileObjects.forSourceString(
                         "io.permuplate.test.SimpleTemplate",
                         "package io.permuplate.test;\n"
-                        + "import io.quarkiverse.permuplate.*;\n"
+                        + "import org.mvel.permuplate.*;\n"
                         + "@Permute(varName=\"i\", from=\"1\", to=\"2\", className=\"Simple${i}\")\n"
                         + "@PermuteDefaultReturn(className=\"self\")\n"
                         + "public class SimpleTemplate1 {\n"
@@ -1255,8 +1255,8 @@ if ("self".equals(classNameTemplate)) {
             .filter(m -> m.getType().asString().equals("Object"))
             .filter(m -> m.getAnnotations().stream().noneMatch(a -> {
                 String n = a.getNameAsString();
-                return n.equals("PermuteReturn") || n.equals("io.quarkiverse.permuplate.PermuteReturn")
-                        || n.equals("PermuteReturns") || n.equals("io.quarkiverse.permuplate.PermuteReturns");
+                return n.equals("PermuteReturn") || n.equals("org.mvel.permuplate.PermuteReturn")
+                        || n.equals("PermuteReturns") || n.equals("org.mvel.permuplate.PermuteReturns");
             }))
             .forEach(m -> {
                 try { m.setType(StaticJavaParser.parseType(typeSrc)); }
@@ -1320,10 +1320,10 @@ cd /Users/mdproctor/claude/permuplate && /opt/homebrew/bin/mvn clean install -q 
 - [ ] **Step 8: Commit**
 
 ```bash
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteDefaultReturn.java
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java
-git add permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteDefaultReturnSelfTest.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteDefaultReturn.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java
+git add permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteDefaultReturnSelfTest.java
 git commit -m "$(cat <<'EOF'
 feat: @PermuteDefaultReturn(className='self') — return current class + type params (closes #109)
 
@@ -1365,7 +1365,7 @@ public static non-sealed class Join0First<END, DS,
    - `var(Variable<T> v)`
    - `filterVar()` (the `@PermuteMethod(m=2..3)` template)
 
-3. Add import `import io.quarkiverse.permuplate.PermuteDefaultReturn;` if not already present.
+3. Add import `import org.mvel.permuplate.PermuteDefaultReturn;` if not already present.
 
 - [ ] **Step 2: Run full build**
 
@@ -1380,7 +1380,7 @@ Expected: `BUILD SUCCESS`. All 5 methods still return the correct generated clas
 ```bash
 # Check generated output for Join3First
 grep -n "filter\|index\|var(" \
-  /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/target/generated-sources/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java \
+  /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/target/generated-sources/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java \
   2>/dev/null | grep "Join3First" | head -10
 ```
 
@@ -1396,7 +1396,7 @@ cd /Users/mdproctor/claude/permuplate && /opt/homebrew/bin/mvn test \
 - [ ] **Step 5: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
 git commit -m "$(cat <<'EOF'
 refactor: @PermuteDefaultReturn(className='self') replaces 5x @PermuteSelf on Join0First (closes #110)
 
@@ -1420,10 +1420,10 @@ EOF
 
 - [ ] **Step 1: Write failing test**
 
-Create `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/FunctionalFamilyTest.java`:
+Create `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/FunctionalFamilyTest.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -1440,7 +1440,7 @@ public class FunctionalFamilyTest {
 
     @Test
     public void testConsumer2HasAcceptMethod() throws Exception {
-        Class<?> cls = Class.forName("io.quarkiverse.permuplate.example.drools.Consumer2");
+        Class<?> cls = Class.forName("org.mvel.permuplate.example.drools.Consumer2");
         Method m = Arrays.stream(cls.getMethods())
                 .filter(method -> method.getName().equals("accept"))
                 .findFirst().orElse(null);
@@ -1450,7 +1450,7 @@ public class FunctionalFamilyTest {
 
     @Test
     public void testPredicate3HasTestMethod() throws Exception {
-        Class<?> cls = Class.forName("io.quarkiverse.permuplate.example.drools.Predicate3");
+        Class<?> cls = Class.forName("org.mvel.permuplate.example.drools.Predicate3");
         Method m = Arrays.stream(cls.getMethods())
                 .filter(method -> method.getName().equals("test"))
                 .findFirst().orElse(null);
@@ -1460,21 +1460,21 @@ public class FunctionalFamilyTest {
 
     @Test
     public void testConsumer7Exists() throws Exception {
-        Class<?> cls = Class.forName("io.quarkiverse.permuplate.example.drools.Consumer7");
+        Class<?> cls = Class.forName("org.mvel.permuplate.example.drools.Consumer7");
         assertThat(cls).isNotNull();
         assertThat(cls.isInterface()).isTrue();
     }
 
     @Test
     public void testPredicate7Exists() throws Exception {
-        Class<?> cls = Class.forName("io.quarkiverse.permuplate.example.drools.Predicate7");
+        Class<?> cls = Class.forName("org.mvel.permuplate.example.drools.Predicate7");
         assertThat(cls).isNotNull();
         assertThat(cls.isInterface()).isTrue();
     }
 
     @Test
     public void testConsumer2ParameterCount() throws Exception {
-        Class<?> cls = Class.forName("io.quarkiverse.permuplate.example.drools.Consumer2");
+        Class<?> cls = Class.forName("org.mvel.permuplate.example.drools.Consumer2");
         Method m = Arrays.stream(cls.getMethods())
                 .filter(method -> method.getName().equals("accept"))
                 .findFirst().orElseThrow();
@@ -1484,7 +1484,7 @@ public class FunctionalFamilyTest {
 
     @Test
     public void testPredicate4ParameterCount() throws Exception {
-        Class<?> cls = Class.forName("io.quarkiverse.permuplate.example.drools.Predicate4");
+        Class<?> cls = Class.forName("org.mvel.permuplate.example.drools.Predicate4");
         Method m = Arrays.stream(cls.getMethods())
                 .filter(method -> method.getName().equals("test"))
                 .findFirst().orElseThrow();
@@ -1508,13 +1508,13 @@ Expected: all 6 tests pass (Consumer/Predicate families already exist as separat
 Create `DSL-TEMPLATES/FunctionalTemplate1.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
-import io.quarkiverse.permuplate.Permute;
-import io.quarkiverse.permuplate.PermuteDeclr;
-import io.quarkiverse.permuplate.PermuteParam;
-import io.quarkiverse.permuplate.PermuteTypeParam;
-import io.quarkiverse.permuplate.PermuteVar;
+import org.mvel.permuplate.Permute;
+import org.mvel.permuplate.PermuteDeclr;
+import org.mvel.permuplate.PermuteParam;
+import org.mvel.permuplate.PermuteTypeParam;
+import org.mvel.permuplate.PermuteVar;
 
 /**
  * Single cross-product template generating the Consumer2..7 and Predicate2..7
@@ -1547,7 +1547,7 @@ public interface FunctionalTemplate1<A> {
 Replace all content of `Consumer1.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Single-fact consumer: {@code accept(DS ctx, A a)}.
@@ -1564,7 +1564,7 @@ public interface Consumer1<A> {
 Replace all content of `Predicate1.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Single-fact predicate: {@code test(DS ctx, A a)}.
@@ -1594,10 +1594,10 @@ cd /Users/mdproctor/claude/permuplate && /opt/homebrew/bin/mvn test \
 - [ ] **Step 8: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/FunctionalTemplate1.java
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/Consumer1.java
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/Predicate1.java
-git add permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/FunctionalFamilyTest.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/FunctionalTemplate1.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/Consumer1.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/Predicate1.java
+git add permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/FunctionalFamilyTest.java
 git commit -m "$(cat <<'EOF'
 feat: merge Consumer+Predicate into single @PermuteVar cross-product template (closes #111)
 
@@ -1623,7 +1623,7 @@ EOF
 In `FunctionalTemplate1.java`, add `@PermuteAnnotation` to the template interface:
 
 ```java
-import io.quarkiverse.permuplate.PermuteAnnotation;
+import org.mvel.permuplate.PermuteAnnotation;
 
 @Permute(...)
 @PermuteVar(...)
@@ -1640,13 +1640,13 @@ Add to `FunctionalFamilyTest.java`:
 ```java
 @Test
 public void testConsumer4IsFunctionalInterface() throws Exception {
-    Class<?> cls = Class.forName("io.quarkiverse.permuplate.example.drools.Consumer4");
+    Class<?> cls = Class.forName("org.mvel.permuplate.example.drools.Consumer4");
     assertThat(cls.isAnnotationPresent(FunctionalInterface.class)).isTrue();
 }
 
 @Test
 public void testPredicate5IsFunctionalInterface() throws Exception {
-    Class<?> cls = Class.forName("io.quarkiverse.permuplate.example.drools.Predicate5");
+    Class<?> cls = Class.forName("org.mvel.permuplate.example.drools.Predicate5");
     assertThat(cls.isAnnotationPresent(FunctionalInterface.class)).isTrue();
 }
 
@@ -1690,8 +1690,8 @@ Expected: all 10 tests pass.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/FunctionalTemplate1.java
-git add permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/FunctionalFamilyTest.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/FunctionalTemplate1.java
+git add permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/FunctionalFamilyTest.java
 git commit -m "$(cat <<'EOF'
 feat: @FunctionalInterface on Consumer/Predicate via @PermuteAnnotation (closes #112)
 
@@ -1716,7 +1716,7 @@ In `RuleExtendsPoint.java`, add `@PermuteMacros({"prev=${i-1}"})` to the outer c
 update the `@PermuteTypeParam`:
 
 ```java
-import io.quarkiverse.permuplate.PermuteMacros;
+import org.mvel.permuplate.PermuteMacros;
 
 @PermuteMacros({"prev=${i-1}"})
 public class RuleExtendsPoint {
@@ -1742,7 +1742,7 @@ Expected: `BUILD SUCCESS`. Generated output identical to before.
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/RuleExtendsPoint.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/RuleExtendsPoint.java
 git commit -m "$(cat <<'EOF'
 refactor: @PermuteMacros prev macro on RuleExtendsPoint for readability (closes #113)
 

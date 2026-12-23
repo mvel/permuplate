@@ -22,23 +22,23 @@
 
 | File | Change |
 |---|---|
-| `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteDeclr.java` | Add `default ""` to `name()` attribute; update Javadoc |
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java` | Update `extractTwoParams()` to handle absent `name`; add `transformMethodParams()`; call it from `transform()` |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteDeclrTest.java` | Add method parameter tests |
+| `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteDeclr.java` | Add `default ""` to `name()` attribute; update Javadoc |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java` | Update `extractTwoParams()` to handle absent `name`; add `transformMethodParams()`; call it from `transform()` |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteDeclrTest.java` | Add method parameter tests |
 
 ---
 
 ## Task 1: Make `name` optional in `@PermuteDeclr`
 
 **Files:**
-- Modify: `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteDeclr.java`
+- Modify: `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteDeclr.java`
 
 - [ ] **Step 1: Update the annotation**
 
 Replace the entire file with:
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -118,7 +118,7 @@ Expected: BUILD SUCCESS.
 - [ ] **Step 3: Commit**
 
 ```bash
-git add permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteDeclr.java
+git add permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteDeclr.java
 git commit -m "feat(g2a): make @PermuteDeclr name optional (default \"\") for method params"
 ```
 
@@ -127,13 +127,13 @@ git commit -m "feat(g2a): make @PermuteDeclr name optional (default \"\") for me
 ## Task 2: Write failing tests for method parameter handling
 
 **Files:**
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteDeclrTest.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteDeclrTest.java`
 
 - [ ] **Step 1: Add tests to the existing `PermuteDeclrTest` class**
 
 Read the existing test class first to find a good place to add:
 ```bash
-tail -20 permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteDeclrTest.java
+tail -20 permuplate-tests/src/test/java/org/mvel/permuplate/PermuteDeclrTest.java
 ```
 
 Add these three tests at the end of the class (before the closing `}`):
@@ -151,11 +151,11 @@ Add these three tests at the end of the class (before the closing `}`):
     public void testMethodParamTypeonlyNorename() {
         // @PermuteDeclr(type="Source<T${i+1}>") on Object src — only type changes
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.ChainStep2",
+                "org.mvel.permuplate.example.ChainStep2",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteDeclr;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteDeclr;
                 @Permute(varName="i", from=2, to=3, className="ChainStep${i}")
                 public class ChainStep2 {
                     public Object join(@PermuteDeclr(type="Source<T${i+1}>") Object src) {
@@ -170,14 +170,14 @@ Add these three tests at the end of the class (before the closing `}`):
 
         assertThat(compilation).succeeded();
         String src2 = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.ChainStep2")
+                .generatedSourceFile("org.mvel.permuplate.example.ChainStep2")
                 .orElseThrow());
         // Type changed to Source<T3>, name unchanged as "src"
         assertThat(src2).contains("Object join(Source<T3> src)");
         assertThat(src2).doesNotContain("@PermuteDeclr");
 
         String src3 = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.ChainStep3")
+                .generatedSourceFile("org.mvel.permuplate.example.ChainStep3")
                 .orElseThrow());
         // Type changed to Source<T4>, name unchanged as "src"
         assertThat(src3).contains("Object join(Source<T4> src)");
@@ -190,11 +190,11 @@ Add these three tests at the end of the class (before the closing `}`):
     @Test
     public void testMethodParamTypeAndNameWithBodyPropagation() {
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.RenameParam2",
+                "org.mvel.permuplate.example.RenameParam2",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteDeclr;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteDeclr;
                 @Permute(varName="i", from=3, to=3, className="RenameParam${i}")
                 public class RenameParam2 {
                     public String process(
@@ -210,7 +210,7 @@ Add these three tests at the end of the class (before the closing `}`):
 
         assertThat(compilation).succeeded();
         String src = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.RenameParam3")
+                .generatedSourceFile("org.mvel.permuplate.example.RenameParam3")
                 .orElseThrow());
         // Parameter renamed to item3
         assertThat(src).contains("Object item3");
@@ -226,11 +226,11 @@ Add these three tests at the end of the class (before the closing `}`):
     @Test
     public void testMultipleMethodParamDeclr() {
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.MultiParam2",
+                "org.mvel.permuplate.example.MultiParam2",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteDeclr;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteDeclr;
                 @Permute(varName="i", from=3, to=3, className="MultiParam${i}")
                 public class MultiParam2 {
                     public void process(
@@ -246,7 +246,7 @@ Add these three tests at the end of the class (before the closing `}`):
 
         assertThat(compilation).succeeded();
         String src = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.MultiParam3")
+                .generatedSourceFile("org.mvel.permuplate.example.MultiParam3")
                 .orElseThrow());
         assertThat(src).contains("TypeA3");
         assertThat(src).contains("TypeB3");
@@ -265,7 +265,7 @@ Expected: BUILD FAILURE or test failures — `transformMethodParams` is not yet 
 - [ ] **Step 3: Commit failing tests**
 
 ```bash
-git add permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteDeclrTest.java
+git add permuplate-tests/src/test/java/org/mvel/permuplate/PermuteDeclrTest.java
 git commit -m "test(g2a): add failing tests for @PermuteDeclr on method parameters (TDD)"
 ```
 
@@ -274,7 +274,7 @@ git commit -m "test(g2a): add failing tests for @PermuteDeclr on method paramete
 ## Task 3: Implement method parameter handling in `PermuteDeclrTransformer`
 
 **Files:**
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java`
 
 - [ ] **Step 1: Update `extractTwoParams()` to handle absent `name`**
 
@@ -397,7 +397,7 @@ If `testMethodParamTypeonlyNorename` fails with "Object join(...)" not found —
 - [ ] **Step 5: Commit**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteDeclrTransformer.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteDeclrTransformer.java
 git commit -m "feat(g2a): add transformMethodParams() to PermuteDeclrTransformer
 
 Method parameters now support @PermuteDeclr — type is always replaced;

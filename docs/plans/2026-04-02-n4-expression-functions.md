@@ -14,16 +14,16 @@
 
 | File | Change |
 |---|---|
-| `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/EvaluationContext.java` | Add `PermuplateStringFunctions` nested class; rebuild `JEXL` with `namespaces` |
-| `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/PermuteMojo.java` | Replace `leadingLiteral` check in `generateTopLevel()` with `AnnotationStringAlgorithm.matches()` |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/ExpressionFunctionsTest.java` | New test class — unit tests for all three functions + end-to-end compile-testing |
+| `permuplate-core/src/main/java/org/mvel/permuplate/core/EvaluationContext.java` | Add `PermuplateStringFunctions` nested class; rebuild `JEXL` with `namespaces` |
+| `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/PermuteMojo.java` | Replace `leadingLiteral` check in `generateTopLevel()` with `AnnotationStringAlgorithm.matches()` |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/ExpressionFunctionsTest.java` | New test class — unit tests for all three functions + end-to-end compile-testing |
 
 ---
 
 ## Task 1: Fix S3 — PermuteMojo uses weak prefix check
 
 **Files:**
-- Modify: `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/PermuteMojo.java:187-200`
+- Modify: `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/PermuteMojo.java:187-200`
 
 - [ ] **Step 1: Understand the current code**
 
@@ -46,8 +46,8 @@ The APT processor uses `AnnotationStringAlgorithm.matches(template, className)` 
 
 At the top of `PermuteMojo.java`, add imports (they're available transitively via `permuplate-core → permuplate-ide-support`):
 ```java
-import io.quarkiverse.permuplate.ide.AnnotationStringAlgorithm;
-import io.quarkiverse.permuplate.ide.AnnotationStringTemplate;
+import org.mvel.permuplate.ide.AnnotationStringAlgorithm;
+import org.mvel.permuplate.ide.AnnotationStringTemplate;
 ```
 
 - [ ] **Step 3: Replace the prefix check**
@@ -74,7 +74,7 @@ Expected: BUILD SUCCESS. All existing tests pass.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/PermuteMojo.java
+git add permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/PermuteMojo.java
 git commit -m "fix(mojo): use AnnotationStringAlgorithm.matches() for className prefix check (S3)
 
 Replaces the weaker leadingLiteral/startsWith check in PermuteMojo with the
@@ -88,18 +88,18 @@ patterns that the old check would silently accept or wrongly reject."
 ## Task 2: Write failing tests for `alpha`, `lower`, `typeArgList`
 
 **Files:**
-- Create: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/ExpressionFunctionsTest.java`
+- Create: `permuplate-tests/src/test/java/org/mvel/permuplate/ExpressionFunctionsTest.java`
 
 - [ ] **Step 1: Create the test class with unit tests**
 
 These tests call `PermuplateStringFunctions` static methods directly and verify `EvaluationContext.evaluate()` resolves the functions. They will fail until Task 3 is done.
 
 ```java
-package io.quarkiverse.permuplate;
+package org.mvel.permuplate;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.testing.compile.CompilationSubject.assertThat;
-import static io.quarkiverse.permuplate.ProcessorTestSupport.sourceOf;
+import static org.mvel.permuplate.ProcessorTestSupport.sourceOf;
 
 import org.junit.Test;
 
@@ -107,8 +107,8 @@ import com.google.testing.compile.Compilation;
 import com.google.testing.compile.Compiler;
 import com.google.testing.compile.JavaFileObjects;
 
-import io.quarkiverse.permuplate.core.EvaluationContext;
-import io.quarkiverse.permuplate.processor.PermuteProcessor;
+import org.mvel.permuplate.core.EvaluationContext;
+import org.mvel.permuplate.processor.PermuteProcessor;
 
 import java.util.Map;
 
@@ -224,10 +224,10 @@ public class ExpressionFunctionsTest {
     public void testAlphaInClassName() {
         // @Permute(className="Step${alpha(i)}") generates StepA..StepE
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.StepA",
+                "org.mvel.permuplate.example.StepA",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
                 @Permute(varName="i", from=1, to=5, className="Step${alpha(i)}")
                 public class StepA { }
                 """);
@@ -237,9 +237,9 @@ public class ExpressionFunctionsTest {
                 .compile(source);
 
         assertThat(compilation).succeeded();
-        assertThat(compilation.generatedSourceFile("io.quarkiverse.permuplate.example.StepA")).isPresent();
-        assertThat(compilation.generatedSourceFile("io.quarkiverse.permuplate.example.StepC")).isPresent();
-        assertThat(compilation.generatedSourceFile("io.quarkiverse.permuplate.example.StepE")).isPresent();
+        assertThat(compilation.generatedSourceFile("org.mvel.permuplate.example.StepA")).isPresent();
+        assertThat(compilation.generatedSourceFile("org.mvel.permuplate.example.StepC")).isPresent();
+        assertThat(compilation.generatedSourceFile("org.mvel.permuplate.example.StepE")).isPresent();
     }
 
     // -------------------------------------------------------------------------
@@ -250,11 +250,11 @@ public class ExpressionFunctionsTest {
     public void testLowerInPermuteParamName() {
         // @PermuteParam(name="fact${lower(j)}") generates facta, factb, factc for i=3
         var source = JavaFileObjects.forSourceString(
-                "io.quarkiverse.permuplate.example.JoinLower3",
+                "org.mvel.permuplate.example.JoinLower3",
                 """
-                package io.quarkiverse.permuplate.example;
-                import io.quarkiverse.permuplate.Permute;
-                import io.quarkiverse.permuplate.PermuteParam;
+                package org.mvel.permuplate.example;
+                import org.mvel.permuplate.Permute;
+                import org.mvel.permuplate.PermuteParam;
                 @Permute(varName="i", from=3, to=3, className="JoinLower${i}")
                 public class JoinLower3 {
                     public void join(
@@ -269,7 +269,7 @@ public class ExpressionFunctionsTest {
 
         assertThat(compilation).succeeded();
         String src = sourceOf(compilation
-                .generatedSourceFile("io.quarkiverse.permuplate.example.JoinLower3")
+                .generatedSourceFile("org.mvel.permuplate.example.JoinLower3")
                 .orElseThrow());
         assertThat(src).contains("Object facta");
         assertThat(src).contains("Object factb");
@@ -291,7 +291,7 @@ Expected: Compilation errors or test failures. `PermuplateStringFunctions` does 
 ## Task 3: Implement `PermuplateStringFunctions` and register with JEXL
 
 **Files:**
-- Modify: `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/EvaluationContext.java`
+- Modify: `permuplate-core/src/main/java/org/mvel/permuplate/core/EvaluationContext.java`
 
 - [ ] **Step 1: Add `PermuplateStringFunctions` nested class**
 
@@ -358,7 +358,7 @@ import java.util.Map;
 
 The full updated file top section will look like:
 ```java
-package io.quarkiverse.permuplate.core;
+package org.mvel.permuplate.core;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -388,8 +388,8 @@ Expected: BUILD SUCCESS. All `ExpressionFunctionsTest` tests pass. All existing 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add permuplate-core/src/main/java/io/quarkiverse/permuplate/core/EvaluationContext.java \
-        permuplate-tests/src/test/java/io/quarkiverse/permuplate/ExpressionFunctionsTest.java
+git add permuplate-core/src/main/java/org/mvel/permuplate/core/EvaluationContext.java \
+        permuplate-tests/src/test/java/org/mvel/permuplate/ExpressionFunctionsTest.java
 git commit -m "feat(n4): add alpha(), lower(), typeArgList() built-in JEXL functions
 
 Registers PermuplateStringFunctions with the JEXL engine so alpha(n),

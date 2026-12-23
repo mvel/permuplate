@@ -69,7 +69,7 @@ Generates `case Shape2 s when 2 > 1 -> yield s.area();` etc. (guard evaluated pe
 
 ## Transformer: `PermuteSwitchArmTransformer`
 
-**Location:** `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteSwitchArmTransformer.java`
+**Location:** `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteSwitchArmTransformer.java`
 
 **Algorithm:**
 
@@ -94,7 +94,7 @@ Registered immediately after `PermuteCaseTransformer` in both:
 - `InlineGenerator.java` (COID and enum branches)
 - `PermuteProcessor.java` (COID/interface branch)
 
-**Import:** `import io.quarkiverse.permuplate.core.PermuteSwitchArmTransformer;`
+**Import:** `import org.mvel.permuplate.core.PermuteSwitchArmTransformer;`
 
 Added to `stripPermuteAnnotations` in `InlineGenerator` alongside other annotation names.
 
@@ -102,7 +102,7 @@ Added to `stripPermuteAnnotations` in `InlineGenerator` alongside other annotati
 
 ### Rename propagation
 
-Add `"io.quarkiverse.permuplate.PermuteSwitchArm"` to `ALL_ANNOTATION_FQNS` in:
+Add `"org.mvel.permuplate.PermuteSwitchArm"` to `ALL_ANNOTATION_FQNS` in:
 - `AnnotationStringRenameProcessor.java`
 - `PermuteMethodNavigator.java`
 
@@ -148,14 +148,14 @@ Add a test verifying that renaming a class referenced in `@PermuteSwitchArm(patt
 
 | Action | Path |
 |---|---|
-| Create | `permuplate-annotations/src/main/java/io/quarkiverse/permuplate/PermuteSwitchArm.java` |
-| Create | `permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteSwitchArmTransformer.java` |
-| Modify | `permuplate-maven-plugin/src/main/java/io/quarkiverse/permuplate/maven/InlineGenerator.java` |
-| Modify | `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` |
+| Create | `permuplate-annotations/src/main/java/org/mvel/permuplate/PermuteSwitchArm.java` |
+| Create | `permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteSwitchArmTransformer.java` |
+| Modify | `permuplate-maven-plugin/src/main/java/org/mvel/permuplate/maven/InlineGenerator.java` |
+| Modify | `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` |
 | Modify | `permuplate-intellij-plugin/src/main/java/.../rename/AnnotationStringRenameProcessor.java` |
 | Modify | `permuplate-intellij-plugin/src/main/java/.../navigation/PermuteMethodNavigator.java` |
 | Modify | `permuplate-intellij-plugin/src/main/java/.../inspection/*.java` (any that list annotations) |
-| Create | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/PermuteSwitchArmTest.java` |
+| Create | `permuplate-tests/src/test/java/org/mvel/permuplate/PermuteSwitchArmTest.java` |
 | Modify | `permuplate-intellij-plugin/src/test/java/.../rename/AnnotationStringRenameProcessorTest.java` |
 | Modify | `README.md` |
 | Modify | `CLAUDE.md` |

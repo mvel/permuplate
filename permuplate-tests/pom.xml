@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.quarkiverse.permuplate</groupId>
-        <artifactId>quarkus-permuplate-parent</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <groupId>org.mvel.permuplate</groupId>
+        <artifactId>permuplate-parent</artifactId>
+        <version>1.0.0-alpha1</version>
     </parent>
 
-    <artifactId>quarkus-permuplate-tests</artifactId>
+    <artifactId>permuplate-tests</artifactId>
 
     <build>
         <plugins>
@@ -33,17 +33,17 @@
 
     <dependencies>
         <dependency>
-            <groupId>io.quarkiverse.permuplate</groupId>
-            <artifactId>quarkus-permuplate-processor</artifactId>
+            <groupId>org.mvel.permuplate</groupId>
+            <artifactId>permuplate-processor</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.quarkiverse.permuplate</groupId>
-            <artifactId>quarkus-permuplate-test-support</artifactId>
+            <groupId>org.mvel.permuplate</groupId>
+            <artifactId>permuplate-test-support</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>io.quarkiverse.permuplate</groupId>
-            <artifactId>quarkus-permuplate-annotations</artifactId>
+            <groupId>org.mvel.permuplate</groupId>
+            <artifactId>permuplate-annotations</artifactId>
         </dependency>
 
         <!-- Annotation processor testing framework -->
@@ -83,14 +83,14 @@
 
         <!-- Core module (shared transformation engine, PermuteConfig) -->
         <dependency>
-            <groupId>io.quarkiverse.permuplate</groupId>
-            <artifactId>quarkus-permuplate-core</artifactId>
+            <groupId>org.mvel.permuplate</groupId>
+            <artifactId>permuplate-core</artifactId>
             <scope>test</scope>
         </dependency>
         <!-- Maven plugin (InlineGenerator, AnnotationReader) -->
         <dependency>
-            <groupId>io.quarkiverse.permuplate</groupId>
-            <artifactId>quarkus-permuplate-maven-plugin</artifactId>
+            <groupId>org.mvel.permuplate</groupId>
+            <artifactId>permuplate-maven-plugin</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

@@ -48,8 +48,8 @@ Paths abbreviated — full paths below in each task.
 ## Task 1: RuleDefinition — outer placeholder infrastructure (TDD)
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/RuleDefinition.java`
-- Test: `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java`
+- Modify: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/RuleDefinition.java`
+- Test: `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java`
 
 - [ ] **Step 1: Write failing tests for `addOuterPlaceholder()` and `outerArity()`**
 
@@ -294,7 +294,7 @@ Expected: `BUILD SUCCESS` with test failures (5 new tests fail — methods don't
 - [ ] **Step 7: Commit `RuleDefinition` changes**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/RuleDefinition.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/RuleDefinition.java
 git commit -m "$(cat <<'EOF'
 feat(drools-dsl): add outer-placeholder infrastructure to RuleDefinition
 
@@ -313,7 +313,7 @@ EOF
 ## Task 2: JoinBuilder template — `not(Consumer)`, `exists(Consumer)`, `newScopeBuilder()` (TDD)
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java`
+- Modify: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java`
 
 - [ ] **Step 1: Add the three new methods to `Join0Gate` in `JoinBuilder.java`**
 
@@ -414,7 +414,7 @@ Expected: `BUILD SUCCESS`. The Maven plugin regenerates all JoinN classes includ
 
 ```bash
 grep -c "public.*not(java.util.function.Consumer" \
-  permuplate-mvn-examples/target/generated-sources/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
+  permuplate-mvn-examples/target/generated-sources/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
 ```
 
 Expected: `6` (one per arity, Join1Gate through Join6Gate).
@@ -438,7 +438,7 @@ Expected: all existing tests pass. New tests pass. Zero failures.
 - [ ] **Step 7: Commit the template changes**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
 git commit -m "$(cat <<'EOF'
 feat(drools-dsl): add lambda-scope not(Consumer)/exists(Consumer) to JoinNGate
 
@@ -456,7 +456,7 @@ EOF
 - [ ] **Step 8: Commit the new tests**
 
 ```bash
-git add permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java
+git add permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java
 git commit -m "$(cat <<'EOF'
 test(drools-dsl): TDD tests for lambda-scope not()/exists() with outer fact access
 
@@ -476,7 +476,7 @@ EOF
 **Files:**
 - Modify: `permuplate-mvn-examples/DROOLS-DSL.md`
 - Modify: `DECISIONS.md`
-- Modify: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java` (Javadoc only — already done in Task 2 Step 2)
+- Modify: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java` (Javadoc only — already done in Task 2 Step 2)
 
 - [ ] **Step 1: Update the features table in `DROOLS-DSL.md`**
 

@@ -14,15 +14,15 @@
 
 | Action | Path | Responsibility |
 |---|---|---|
-| Modify | `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java` | Add helpers; apply to target catch sites |
-| Modify | `permuplate-tests/src/test/java/io/quarkiverse/permuplate/DegenerateInputTest.java` | Failing tests for bad expressions |
+| Modify | `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java` | Add helpers; apply to target catch sites |
+| Modify | `permuplate-tests/src/test/java/org/mvel/permuplate/DegenerateInputTest.java` | Failing tests for bad expressions |
 
 ---
 
 ### Task 1: Failing tests first
 
 **Files:**
-- Modify: `permuplate-tests/src/test/java/io/quarkiverse/permuplate/DegenerateInputTest.java`
+- Modify: `permuplate-tests/src/test/java/org/mvel/permuplate/DegenerateInputTest.java`
 
 - [ ] **Step 1: Write the @PermuteMethod bad name test**
 
@@ -41,7 +41,7 @@ public void testBadPermuteMethodNameExpressionIsError() {
             """
             package %s;
             import %s;
-            import io.quarkiverse.permuplate.PermuteMethod;
+            import org.mvel.permuplate.PermuteMethod;
             @Permute(varName = "i", from = "1", to = "1", className = "BadMethodName${i}")
             public class BadMethodName2 {
                 @PermuteMethod(varName = "j", from = "1", to = "2",
@@ -66,7 +66,7 @@ public void testBadPermuteStatementsBoundExpressionIsError() {
             """
             package %s;
             import %s;
-            import io.quarkiverse.permuplate.PermuteStatements;
+            import org.mvel.permuplate.PermuteStatements;
             @Permute(varName = "i", from = "2", to = "2", className = "BadStmts${i}")
             public class BadStmts2 {
                 @PermuteStatements(varName = "k", from = "${undefinedBoundVar}",
@@ -96,13 +96,13 @@ Expected: 2 test FAILURES — compilation currently succeeds silently rather tha
 ### Task 2: Add helper methods to `PermuteProcessor`
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 - [ ] **Step 1: Find a good insertion point for the helpers**
 
 ```bash
 grep -n "private.*error\|private.*getAnnAttr\|private.*evaluate" \
-    /Users/mdproctor/claude/permuplate/permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
+    /Users/mdproctor/claude/permuplate/permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
     | head -10
 ```
 
@@ -157,13 +157,13 @@ Note: `@javax.annotation.Nullable` — use the fully-qualified form or add `impo
 ### Task 3: Apply helpers to `@PermuteMethod` name evaluation
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 - [ ] **Step 1: Find the @PermuteMethod name template evaluation site**
 
 ```bash
 grep -n "nameTempl\|clone.setName\|evaluate(nameTempl)" \
-    /Users/mdproctor/claude/permuplate/permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
+    /Users/mdproctor/claude/permuplate/permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
     | head -10
 ```
 
@@ -197,13 +197,13 @@ if (nameTempl != null && !nameTempl.isEmpty()) {
 ### Task 4: Apply helpers to `@PermuteStatements`/`@PermuteParam` from/to evaluation
 
 **Files:**
-- Modify: `permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java`
+- Modify: `permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java`
 
 - [ ] **Step 1: Find the from/to silent catch for inner-loop annotations**
 
 ```bash
 grep -n "fromVal\|toVal\|catch.*ignored\|evaluateInt" \
-    /Users/mdproctor/claude/permuplate/permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
+    /Users/mdproctor/claude/permuplate/permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
     | head -30
 ```
 
@@ -219,7 +219,7 @@ The test we wrote targets `@PermuteStatements`. Search for where `@PermuteStatem
 
 ```bash
 grep -n "evaluateInt\|fromVal\|catch.*ignored" \
-    /Users/mdproctor/claude/permuplate/permuplate-core/src/main/java/io/quarkiverse/permuplate/core/PermuteStatementsTransformer.java \
+    /Users/mdproctor/claude/permuplate/permuplate-core/src/main/java/org/mvel/permuplate/core/PermuteStatementsTransformer.java \
     | head -10
 ```
 
@@ -227,7 +227,7 @@ The transformer doesn't have access to `Messager`. The error must be reported at
 
 ```bash
 grep -n "PermuteStatementsTransformer\|PermuteBodyTransformer\|PermuteCaseTransformer" \
-    /Users/mdproctor/claude/permuplate/permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
+    /Users/mdproctor/claude/permuplate/permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
     | head -10
 ```
 
@@ -246,14 +246,14 @@ private void validatePermuteStatementsExpressions(
             .filter(a -> {
                 String n = a.getNameAsString();
                 return n.equals("PermuteStatements")
-                    || n.equals("io.quarkiverse.permuplate.PermuteStatements");
+                    || n.equals("org.mvel.permuplate.PermuteStatements");
             })
             .filter(a -> a instanceof NormalAnnotationExpr)
             .map(a -> (NormalAnnotationExpr) a)
             .forEach(ann -> {
-                String from = io.quarkiverse.permuplate.core.PermuteDeclrTransformer.stripQuotes(
+                String from = org.mvel.permuplate.core.PermuteDeclrTransformer.stripQuotes(
                         getAnnAttrRaw(ann, "from"));
-                String to   = io.quarkiverse.permuplate.core.PermuteDeclrTransformer.stripQuotes(
+                String to   = org.mvel.permuplate.core.PermuteDeclrTransformer.stripQuotes(
                         getAnnAttrRaw(ann, "to"));
                 if (from != null && !from.isEmpty())
                     evaluateIntOrError(ctx, from, "PermuteStatements", "from", element);
@@ -305,8 +305,8 @@ Expected: all tests pass.
 
 ```bash
 git add \
-    permuplate-processor/src/main/java/io/quarkiverse/permuplate/processor/PermuteProcessor.java \
-    permuplate-tests/src/test/java/io/quarkiverse/permuplate/DegenerateInputTest.java
+    permuplate-processor/src/main/java/org/mvel/permuplate/processor/PermuteProcessor.java \
+    permuplate-tests/src/test/java/org/mvel/permuplate/DegenerateInputTest.java
 git commit -m "fix: report compiler errors for bad @PermuteMethod name and @PermuteStatements bound expressions (closes #73)"
 ```
 

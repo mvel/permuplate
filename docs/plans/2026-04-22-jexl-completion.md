@@ -20,14 +20,14 @@ JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test 2>&1 | tail -20
 Single class:
 ```bash
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
-  --tests "io.quarkiverse.permuplate.intellij.jexl.lang.JexlLexerTest" 2>&1 | tail -20
+  --tests "org.mvel.permuplate.intellij.jexl.lang.JexlLexerTest" 2>&1 | tail -20
 ```
 
 ---
 
 ## File map
 
-**New — main sources** (`src/main/java/io/quarkiverse/permuplate/intellij/`)
+**New — main sources** (`src/main/java/org/mvel/permuplate/intellij/`)
 
 | File | Responsibility |
 |---|---|
@@ -48,7 +48,7 @@ JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
 | `jexl/paraminfo/JexlParameterInfoHandler.java` | Parameter hints for built-in calls |
 | `jexl/annotate/JexlAnnotator.java` | Syntax errors + undefined variable warnings |
 
-**New — test sources** (`src/test/java/io/quarkiverse/permuplate/intellij/`)
+**New — test sources** (`src/test/java/org/mvel/permuplate/intellij/`)
 
 | File | Coverage |
 |---|---|
@@ -109,14 +109,14 @@ Note each child issue number — use in commit messages as `closes #N, epic #EPI
 ## Task 2: PermuteAnnotations shared constants
 
 **Files:**
-- Create: `src/main/java/io/quarkiverse/permuplate/intellij/shared/PermuteAnnotations.java`
-- Modify: `src/main/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessor.java`
+- Create: `src/main/java/org/mvel/permuplate/intellij/shared/PermuteAnnotations.java`
+- Modify: `src/main/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessor.java`
 
 - [ ] **Step 1: Write the failing test** (verifies the class exists and contains expected constants)
 
 ```java
-// src/test/java/io/quarkiverse/permuplate/intellij/shared/PermuteAnnotationsTest.java
-package io.quarkiverse.permuplate.intellij.shared;
+// src/test/java/org/mvel/permuplate/intellij/shared/PermuteAnnotationsTest.java
+package org.mvel.permuplate.intellij.shared;
 
 import junit.framework.TestCase;
 
@@ -124,17 +124,17 @@ public class PermuteAnnotationsTest extends TestCase {
 
     public void testAllAnnotationFqnsContainsPermute() {
         assertTrue(PermuteAnnotations.ALL_ANNOTATION_FQNS
-                .contains("io.quarkiverse.permuplate.Permute"));
+                .contains("org.mvel.permuplate.Permute"));
     }
 
     public void testAllAnnotationFqnsContainsPermuteReturn() {
         assertTrue(PermuteAnnotations.ALL_ANNOTATION_FQNS
-                .contains("io.quarkiverse.permuplate.PermuteReturn"));
+                .contains("org.mvel.permuplate.PermuteReturn"));
     }
 
     public void testAllAnnotationFqnsContainsPermuteDefaultReturn() {
         assertTrue(PermuteAnnotations.ALL_ANNOTATION_FQNS
-                .contains("io.quarkiverse.permuplate.PermuteDefaultReturn"));
+                .contains("org.mvel.permuplate.PermuteDefaultReturn"));
     }
 
     public void testJexlBearingAttributesContainsExpectedNames() {
@@ -147,7 +147,7 @@ public class PermuteAnnotationsTest extends TestCase {
 
     public void testIsPermuteAnnotationMatchesFqn() {
         assertTrue(PermuteAnnotations.isPermuteAnnotation(
-                "io.quarkiverse.permuplate.PermuteDeclr"));
+                "org.mvel.permuplate.PermuteDeclr"));
     }
 
     public void testIsPermuteAnnotationMatchesSimpleName() {
@@ -170,8 +170,8 @@ JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew compileTestJava 2>&1
 - [ ] **Step 3: Create `PermuteAnnotations`**
 
 ```java
-// src/main/java/io/quarkiverse/permuplate/intellij/shared/PermuteAnnotations.java
-package io.quarkiverse.permuplate.intellij.shared;
+// src/main/java/org/mvel/permuplate/intellij/shared/PermuteAnnotations.java
+package org.mvel.permuplate.intellij.shared;
 
 import java.util.Set;
 
@@ -179,17 +179,17 @@ public final class PermuteAnnotations {
     private PermuteAnnotations() {}
 
     public static final Set<String> ALL_ANNOTATION_FQNS = Set.of(
-            "io.quarkiverse.permuplate.Permute",
-            "io.quarkiverse.permuplate.PermuteDeclr",
-            "io.quarkiverse.permuplate.PermuteParam",
-            "io.quarkiverse.permuplate.PermuteTypeParam",
-            "io.quarkiverse.permuplate.PermuteMethod",
-            "io.quarkiverse.permuplate.PermuteSource",
-            "io.quarkiverse.permuplate.PermuteAnnotation",
-            "io.quarkiverse.permuplate.PermuteThrows",
-            "io.quarkiverse.permuplate.PermuteSwitchArm",
-            "io.quarkiverse.permuplate.PermuteReturn",
-            "io.quarkiverse.permuplate.PermuteDefaultReturn"
+            "org.mvel.permuplate.Permute",
+            "org.mvel.permuplate.PermuteDeclr",
+            "org.mvel.permuplate.PermuteParam",
+            "org.mvel.permuplate.PermuteTypeParam",
+            "org.mvel.permuplate.PermuteMethod",
+            "org.mvel.permuplate.PermuteSource",
+            "org.mvel.permuplate.PermuteAnnotation",
+            "org.mvel.permuplate.PermuteThrows",
+            "org.mvel.permuplate.PermuteSwitchArm",
+            "org.mvel.permuplate.PermuteReturn",
+            "org.mvel.permuplate.PermuteDefaultReturn"
     );
 
     public static final Set<String> JEXL_BEARING_ATTRIBUTES = Set.of(
@@ -220,7 +220,7 @@ boolean isPermutateAnnotation = PermuteAnnotations.isPermuteAnnotation(fqn);
 boolean isPermuteAnnotation = PermuteAnnotations.isPermuteAnnotation(fqn);
 ```
 
-Add import: `import io.quarkiverse.permuplate.intellij.shared.PermuteAnnotations;`
+Add import: `import org.mvel.permuplate.intellij.shared.PermuteAnnotations;`
 
 - [ ] **Step 5: Run all tests — expect green**
 
@@ -233,9 +233,9 @@ Expected: `BUILD SUCCESSFUL`
 - [ ] **Step 6: Commit** (replace ISSUE and EPIC with real numbers)
 
 ```bash
-git add src/main/java/io/quarkiverse/permuplate/intellij/shared/PermuteAnnotations.java \
-        src/main/java/io/quarkiverse/permuplate/intellij/rename/AnnotationStringRenameProcessor.java \
-        src/test/java/io/quarkiverse/permuplate/intellij/shared/PermuteAnnotationsTest.java
+git add src/main/java/org/mvel/permuplate/intellij/shared/PermuteAnnotations.java \
+        src/main/java/org/mvel/permuplate/intellij/rename/AnnotationStringRenameProcessor.java \
+        src/test/java/org/mvel/permuplate/intellij/shared/PermuteAnnotationsTest.java
 git commit -m "refactor: extract PermuteAnnotations shared constants — closes #ISSUE, epic #EPIC
 
 Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
@@ -246,15 +246,15 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 3: JexlTokenTypes and JexlLexer
 
 **Files:**
-- Create: `src/main/java/io/quarkiverse/permuplate/intellij/jexl/lang/JexlTokenTypes.java`
-- Create: `src/main/java/io/quarkiverse/permuplate/intellij/jexl/lang/JexlLexer.java`
-- Create: `src/test/java/io/quarkiverse/permuplate/intellij/jexl/lang/JexlLexerTest.java`
+- Create: `src/main/java/org/mvel/permuplate/intellij/jexl/lang/JexlTokenTypes.java`
+- Create: `src/main/java/org/mvel/permuplate/intellij/jexl/lang/JexlLexer.java`
+- Create: `src/test/java/org/mvel/permuplate/intellij/jexl/lang/JexlLexerTest.java`
 
 - [ ] **Step 1: Write the failing test**
 
 ```java
-// src/test/java/io/quarkiverse/permuplate/intellij/jexl/lang/JexlLexerTest.java
-package io.quarkiverse.permuplate.intellij.jexl.lang;
+// src/test/java/org/mvel/permuplate/intellij/jexl/lang/JexlLexerTest.java
+package org.mvel.permuplate.intellij.jexl.lang;
 
 import com.intellij.psi.tree.IElementType;
 import junit.framework.TestCase;
@@ -406,8 +406,8 @@ JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew compileTestJava 2>&1
 - [ ] **Step 3: Create `JexlTokenTypes`**
 
 ```java
-// src/main/java/io/quarkiverse/permuplate/intellij/jexl/lang/JexlTokenTypes.java
-package io.quarkiverse.permuplate.intellij.jexl.lang;
+// src/main/java/org/mvel/permuplate/intellij/jexl/lang/JexlTokenTypes.java
+package org.mvel.permuplate.intellij.jexl.lang;
 
 import com.intellij.psi.tree.IElementType;
 
@@ -428,8 +428,8 @@ public interface JexlTokenTypes {
 Note: `JexlTokenTypes` references `JexlLanguage.INSTANCE` — create `JexlLanguage` first (a minimal stub is fine):
 
 ```java
-// src/main/java/io/quarkiverse/permuplate/intellij/jexl/lang/JexlLanguage.java
-package io.quarkiverse.permuplate.intellij.jexl.lang;
+// src/main/java/org/mvel/permuplate/intellij/jexl/lang/JexlLanguage.java
+package org.mvel.permuplate.intellij.jexl.lang;
 
 import com.intellij.lang.Language;
 
@@ -442,8 +442,8 @@ public class JexlLanguage extends Language {
 - [ ] **Step 4: Create `JexlLexer`**
 
 ```java
-// src/main/java/io/quarkiverse/permuplate/intellij/jexl/lang/JexlLexer.java
-package io.quarkiverse.permuplate.intellij.jexl.lang;
+// src/main/java/org/mvel/permuplate/intellij/jexl/lang/JexlLexer.java
+package org.mvel.permuplate.intellij.jexl.lang;
 
 import com.intellij.lexer.LexerBase;
 import com.intellij.psi.tree.IElementType;
@@ -547,7 +547,7 @@ public class JexlLexer extends LexerBase {
 
 ```bash
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
-  --tests "io.quarkiverse.permuplate.intellij.jexl.lang.JexlLexerTest" 2>&1 | tail -10
+  --tests "org.mvel.permuplate.intellij.jexl.lang.JexlLexerTest" 2>&1 | tail -10
 ```
 
 Expected: all tests pass.
@@ -555,8 +555,8 @@ Expected: all tests pass.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add src/main/java/io/quarkiverse/permuplate/intellij/jexl/lang/ \
-        src/test/java/io/quarkiverse/permuplate/intellij/jexl/lang/JexlLexerTest.java
+git add src/main/java/org/mvel/permuplate/intellij/jexl/lang/ \
+        src/test/java/org/mvel/permuplate/intellij/jexl/lang/JexlLexerTest.java
 git commit -m "feat: JexlTokenTypes and JexlLexer — closes #ISSUE, epic #EPIC
 
 Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
@@ -579,8 +579,8 @@ No new test class for this task — the parser definition and syntax highlighter
 - [ ] **Step 1: Write a smoke test verifying the language and parser definition are wired**
 
 ```java
-// src/test/java/io/quarkiverse/permuplate/intellij/jexl/lang/JexlLanguageInfraTest.java
-package io.quarkiverse.permuplate.intellij.jexl.lang;
+// src/test/java/org/mvel/permuplate/intellij/jexl/lang/JexlLanguageInfraTest.java
+package org.mvel.permuplate.intellij.jexl.lang;
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 
@@ -617,7 +617,7 @@ public class JexlLanguageInfraTest extends BasePlatformTestCase {
 
 ```java
 // JexlFileType.java
-package io.quarkiverse.permuplate.intellij.jexl.lang;
+package org.mvel.permuplate.intellij.jexl.lang;
 
 import com.intellij.openapi.fileTypes.LanguageFileType;
 import org.jetbrains.annotations.NotNull;
@@ -636,7 +636,7 @@ public class JexlFileType extends LanguageFileType {
 
 ```java
 // JexlFile.java
-package io.quarkiverse.permuplate.intellij.jexl.lang;
+package org.mvel.permuplate.intellij.jexl.lang;
 
 import com.intellij.extapi.psi.PsiFileBase;
 import com.intellij.openapi.fileTypes.FileType;
@@ -653,7 +653,7 @@ public class JexlFile extends PsiFileBase {
 
 ```java
 // JexlParserDefinition.java
-package io.quarkiverse.permuplate.intellij.jexl.lang;
+package org.mvel.permuplate.intellij.jexl.lang;
 
 import com.intellij.lang.*;
 import com.intellij.lexer.Lexer;
@@ -696,7 +696,7 @@ public class JexlParserDefinition implements ParserDefinition {
 
 ```java
 // JexlSyntaxHighlighter.java
-package io.quarkiverse.permuplate.intellij.jexl.lang;
+package org.mvel.permuplate.intellij.jexl.lang;
 
 import com.intellij.lexer.Lexer;
 import com.intellij.openapi.editor.DefaultLanguageHighlighterColors;
@@ -748,7 +748,7 @@ public class JexlSyntaxHighlighter extends SyntaxHighlighterBase {
 
 ```java
 // JexlSyntaxHighlighterFactory.java
-package io.quarkiverse.permuplate.intellij.jexl.lang;
+package org.mvel.permuplate.intellij.jexl.lang;
 
 import com.intellij.openapi.fileTypes.*;
 import com.intellij.openapi.project.Project;
@@ -770,23 +770,23 @@ public class JexlSyntaxHighlighterFactory extends SyntaxHighlighterFactory {
 ```xml
 <!-- JEXL language infrastructure -->
 <fileType name="JEXL"
-          implementationClass="io.quarkiverse.permuplate.intellij.jexl.lang.JexlFileType"
+          implementationClass="org.mvel.permuplate.intellij.jexl.lang.JexlFileType"
           fieldName="INSTANCE"
           language="JEXL"
           extensions="jexl"/>
 <lang.parserDefinition
     language="JEXL"
-    implementationClass="io.quarkiverse.permuplate.intellij.jexl.lang.JexlParserDefinition"/>
+    implementationClass="org.mvel.permuplate.intellij.jexl.lang.JexlParserDefinition"/>
 <lang.syntaxHighlighterFactory
     language="JEXL"
-    implementationClass="io.quarkiverse.permuplate.intellij.jexl.lang.JexlSyntaxHighlighterFactory"/>
+    implementationClass="org.mvel.permuplate.intellij.jexl.lang.JexlSyntaxHighlighterFactory"/>
 ```
 
 - [ ] **Step 5: Run infrastructure tests — expect green**
 
 ```bash
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
-  --tests "io.quarkiverse.permuplate.intellij.jexl.lang.JexlLanguageInfraTest" 2>&1 | tail -10
+  --tests "org.mvel.permuplate.intellij.jexl.lang.JexlLanguageInfraTest" 2>&1 | tail -10
 ```
 
 - [ ] **Step 6: Run full suite — expect green**
@@ -798,9 +798,9 @@ JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test 2>&1 | tail -5
 - [ ] **Step 7: Commit**
 
 ```bash
-git add src/main/java/io/quarkiverse/permuplate/intellij/jexl/lang/ \
+git add src/main/java/org/mvel/permuplate/intellij/jexl/lang/ \
         src/main/resources/META-INF/plugin.xml \
-        src/test/java/io/quarkiverse/permuplate/intellij/jexl/lang/JexlLanguageInfraTest.java
+        src/test/java/org/mvel/permuplate/intellij/jexl/lang/JexlLanguageInfraTest.java
 git commit -m "feat: JEXL language infrastructure (FileType, File, Parser, Highlighter) — closes #ISSUE, epic #EPIC
 
 Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
@@ -814,13 +814,13 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 - Create: `jexl/context/JexlContext.java`
 - Create: `jexl/context/JexlBuiltin.java`
 - Create: `jexl/context/JexlContextResolver.java`
-- Create: `src/test/java/io/quarkiverse/permuplate/intellij/jexl/context/JexlContextResolverTest.java`
+- Create: `src/test/java/org/mvel/permuplate/intellij/jexl/context/JexlContextResolverTest.java`
 
 - [ ] **Step 1: Write the failing tests**
 
 ```java
-// src/test/java/io/quarkiverse/permuplate/intellij/jexl/context/JexlContextResolverTest.java
-package io.quarkiverse.permuplate.intellij.jexl.context;
+// src/test/java/org/mvel/permuplate/intellij/jexl/context/JexlContextResolverTest.java
+package org.mvel.permuplate.intellij.jexl.context;
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 
@@ -849,7 +849,7 @@ public class JexlContextResolverTest extends BasePlatformTestCase {
     public void testPrimaryVarNameResolvedFromPermute() {
         JexlContext ctx = resolveAt(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${<caret>i}\")\n" +
                 "public class Join2 {}");
         assertNotNull(ctx);
@@ -859,7 +859,7 @@ public class JexlContextResolverTest extends BasePlatformTestCase {
     public void testDefaultVarNameIsI() {
         JexlContext ctx = resolveAt(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(from=\"3\", to=\"5\", className=\"Join${<caret>i}\")\n" +
                 "public class Join2 {}");
         assertNotNull(ctx);
@@ -869,7 +869,7 @@ public class JexlContextResolverTest extends BasePlatformTestCase {
     public void testPermuteVarAddsExtraVariable() {
         JexlContext ctx = resolveAt(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${<caret>i}\")\n" +
                 "@PermuteVar(varName=\"k\", from=\"1\", to=\"3\")\n" +
                 "public class Join2 {}");
@@ -881,7 +881,7 @@ public class JexlContextResolverTest extends BasePlatformTestCase {
     public void testStringsConstantsParsedCorrectly() {
         JexlContext ctx = resolveAt(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"${<caret>max}\",\n" +
                 "         className=\"Join${i}\", strings={\"max=5\", \"min=2\"})\n" +
                 "public class Join2 {}");
@@ -894,7 +894,7 @@ public class JexlContextResolverTest extends BasePlatformTestCase {
     public void testMacrosNamesParsedCorrectly() {
         JexlContext ctx = resolveAt(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\",\n" +
                 "         className=\"Join${<caret>i}\", macros={\"prev=${i-1}\"})\n" +
                 "public class Join2 {}");
@@ -905,7 +905,7 @@ public class JexlContextResolverTest extends BasePlatformTestCase {
     public void testInnerVarFromPermuteMethodIsIncluded() {
         JexlContext ctx = resolveAt(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
                 "public class Join2 {\n" +
                 "    @PermuteMethod(varName=\"j\", to=\"${<caret>i-1}\", name=\"join${j}\")\n" +
@@ -921,7 +921,7 @@ public class JexlContextResolverTest extends BasePlatformTestCase {
     public void testStringsEntryWithNoEqualSignIsSkipped() {
         JexlContext ctx = resolveAt(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\",\n" +
                 "         className=\"Join${<caret>i}\", strings={\"malformed\"})\n" +
                 "public class Join2 {}");
@@ -933,7 +933,7 @@ public class JexlContextResolverTest extends BasePlatformTestCase {
     public void testMultiplePermuteVarsAllResolved() {
         JexlContext ctx = resolveAt(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${<caret>i}\")\n" +
                 "@PermuteVar(varName=\"j\", from=\"1\", to=\"3\")\n" +
                 "@PermuteVar(varName=\"k\", from=\"1\", to=\"3\")\n" +
@@ -970,8 +970,8 @@ public class JexlContextResolverTest extends BasePlatformTestCase {
 - [ ] **Step 3: Create `JexlContext`**
 
 ```java
-// src/main/java/io/quarkiverse/permuplate/intellij/jexl/context/JexlContext.java
-package io.quarkiverse.permuplate.intellij.jexl.context;
+// src/main/java/org/mvel/permuplate/intellij/jexl/context/JexlContext.java
+package org.mvel.permuplate.intellij.jexl.context;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -991,8 +991,8 @@ public record JexlContext(Set<String> variables, @Nullable String innerVariable)
 - [ ] **Step 4: Create `JexlBuiltin`**
 
 ```java
-// src/main/java/io/quarkiverse/permuplate/intellij/jexl/context/JexlBuiltin.java
-package io.quarkiverse.permuplate.intellij.jexl.context;
+// src/main/java/org/mvel/permuplate/intellij/jexl/context/JexlBuiltin.java
+package org.mvel.permuplate.intellij.jexl.context;
 
 import java.util.Map;
 
@@ -1030,13 +1030,13 @@ public record JexlBuiltin(String name, String[] paramNames,
 - [ ] **Step 5: Create `JexlContextResolver`**
 
 ```java
-// src/main/java/io/quarkiverse/permuplate/intellij/jexl/context/JexlContextResolver.java
-package io.quarkiverse.permuplate.intellij.jexl.context;
+// src/main/java/org/mvel/permuplate/intellij/jexl/context/JexlContextResolver.java
+package org.mvel.permuplate.intellij.jexl.context;
 
 import com.intellij.lang.injection.InjectedLanguageManager;
 import com.intellij.psi.*;
 import com.intellij.psi.util.PsiTreeUtil;
-import io.quarkiverse.permuplate.intellij.shared.PermuteAnnotations;
+import org.mvel.permuplate.intellij.shared.PermuteAnnotations;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -1133,7 +1133,7 @@ public class JexlContextResolver {
 
     private static boolean match(String fqn, String simpleName) {
         if (fqn == null) return false;
-        return fqn.equals("io.quarkiverse.permuplate." + simpleName)
+        return fqn.equals("org.mvel.permuplate." + simpleName)
                 || fqn.equals(simpleName);
     }
 }
@@ -1143,7 +1143,7 @@ public class JexlContextResolver {
 
 ```bash
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
-  --tests "io.quarkiverse.permuplate.intellij.jexl.context.JexlContextResolverTest" 2>&1 | tail -10
+  --tests "org.mvel.permuplate.intellij.jexl.context.JexlContextResolverTest" 2>&1 | tail -10
 ```
 
 - [ ] **Step 7: Run full suite — expect green**
@@ -1151,8 +1151,8 @@ JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
 - [ ] **Step 8: Commit**
 
 ```bash
-git add src/main/java/io/quarkiverse/permuplate/intellij/jexl/context/ \
-        src/test/java/io/quarkiverse/permuplate/intellij/jexl/context/
+git add src/main/java/org/mvel/permuplate/intellij/jexl/context/ \
+        src/test/java/org/mvel/permuplate/intellij/jexl/context/
 git commit -m "feat: JexlContext, JexlBuiltin, JexlContextResolver — closes #ISSUE, epic #EPIC
 
 Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
@@ -1164,19 +1164,19 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 
 **Files:**
 - Create: `jexl/inject/JexlLanguageInjector.java`
-- Create: `src/test/java/io/quarkiverse/permuplate/intellij/jexl/inject/JexlLanguageInjectorTest.java`
+- Create: `src/test/java/org/mvel/permuplate/intellij/jexl/inject/JexlLanguageInjectorTest.java`
 - Modify: `plugin.xml`
 
 - [ ] **Step 1: Write the failing tests**
 
 ```java
-// src/test/java/io/quarkiverse/permuplate/intellij/jexl/inject/JexlLanguageInjectorTest.java
-package io.quarkiverse.permuplate.intellij.jexl.inject;
+// src/test/java/org/mvel/permuplate/intellij/jexl/inject/JexlLanguageInjectorTest.java
+package org.mvel.permuplate.intellij.jexl.inject;
 
 import com.intellij.lang.injection.InjectedLanguageManager;
 import com.intellij.psi.*;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
-import io.quarkiverse.permuplate.intellij.jexl.lang.JexlLanguage;
+import org.mvel.permuplate.intellij.jexl.lang.JexlLanguage;
 
 import java.util.List;
 
@@ -1187,7 +1187,7 @@ public class JexlLanguageInjectorTest extends BasePlatformTestCase {
     public void testInjectionFiringInClassNameAttribute() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
                 "public class Join2 {}");
         PsiFile file = myFixture.getFile();
@@ -1210,7 +1210,7 @@ public class JexlLanguageInjectorTest extends BasePlatformTestCase {
     public void testInjectionLanguageIsJexl() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
                 "public class Join2 {}");
         PsiFile file = myFixture.getFile();
@@ -1269,7 +1269,7 @@ public class JexlLanguageInjectorTest extends BasePlatformTestCase {
     public void testInjectionFiresInFromAttribute() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"${min}\", to=\"5\", className=\"Join${i}\")\n" +
                 "public class Join2 {}");
         // Verify no exception thrown and file parses cleanly
@@ -1279,7 +1279,7 @@ public class JexlLanguageInjectorTest extends BasePlatformTestCase {
     public void testInjectionFiresInWhenAttribute() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
                 "public class Join2 {\n" +
                 "    @PermuteReturn(className=\"Join${i}\", when=\"${i} < 5\")\n" +
@@ -1333,15 +1333,15 @@ public class JexlLanguageInjectorTest extends BasePlatformTestCase {
 - [ ] **Step 3: Create `JexlLanguageInjector`**
 
 ```java
-// src/main/java/io/quarkiverse/permuplate/intellij/jexl/inject/JexlLanguageInjector.java
-package io.quarkiverse.permuplate.intellij.jexl.inject;
+// src/main/java/org/mvel/permuplate/intellij/jexl/inject/JexlLanguageInjector.java
+package org.mvel.permuplate.intellij.jexl.inject;
 
 import com.intellij.lang.injection.MultiHostInjector;
 import com.intellij.lang.injection.MultiHostRegistrar;
 import com.intellij.openapi.util.TextRange;
 import com.intellij.psi.*;
-import io.quarkiverse.permuplate.intellij.jexl.lang.JexlLanguage;
-import io.quarkiverse.permuplate.intellij.shared.PermuteAnnotations;
+import org.mvel.permuplate.intellij.jexl.lang.JexlLanguage;
+import org.mvel.permuplate.intellij.shared.PermuteAnnotations;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -1406,14 +1406,14 @@ public class JexlLanguageInjector implements MultiHostInjector {
 ```xml
 <!-- JEXL language injection -->
 <multiHostInjector
-    implementationClass="io.quarkiverse.permuplate.intellij.jexl.inject.JexlLanguageInjector"/>
+    implementationClass="org.mvel.permuplate.intellij.jexl.inject.JexlLanguageInjector"/>
 ```
 
 - [ ] **Step 5: Run injector tests — expect green**
 
 ```bash
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
-  --tests "io.quarkiverse.permuplate.intellij.jexl.inject.JexlLanguageInjectorTest" 2>&1 | tail -10
+  --tests "org.mvel.permuplate.intellij.jexl.inject.JexlLanguageInjectorTest" 2>&1 | tail -10
 ```
 
 - [ ] **Step 6: Run full suite — expect green**
@@ -1421,9 +1421,9 @@ JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
 - [ ] **Step 7: Commit**
 
 ```bash
-git add src/main/java/io/quarkiverse/permuplate/intellij/jexl/inject/ \
+git add src/main/java/org/mvel/permuplate/intellij/jexl/inject/ \
         src/main/resources/META-INF/plugin.xml \
-        src/test/java/io/quarkiverse/permuplate/intellij/jexl/inject/
+        src/test/java/org/mvel/permuplate/intellij/jexl/inject/
 git commit -m "feat: JexlLanguageInjector — closes #ISSUE, epic #EPIC
 
 Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
@@ -1435,14 +1435,14 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 
 **Files:**
 - Create: `jexl/completion/JexlCompletionContributor.java`
-- Create: `src/test/java/io/quarkiverse/permuplate/intellij/jexl/completion/JexlCompletionContributorTest.java`
+- Create: `src/test/java/org/mvel/permuplate/intellij/jexl/completion/JexlCompletionContributorTest.java`
 - Modify: `plugin.xml`
 
 - [ ] **Step 1: Write the failing tests**
 
 ```java
-// src/test/java/io/quarkiverse/permuplate/intellij/jexl/completion/JexlCompletionContributorTest.java
-package io.quarkiverse.permuplate.intellij.jexl.completion;
+// src/test/java/org/mvel/permuplate/intellij/jexl/completion/JexlCompletionContributorTest.java
+package org.mvel.permuplate.intellij.jexl.completion;
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 
@@ -1455,7 +1455,7 @@ public class JexlCompletionContributorTest extends BasePlatformTestCase {
     public void testCompletionOffersVarName() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${<caret>}\")\n" +
                 "public class Join2 {}");
         myFixture.completeBasic();
@@ -1467,7 +1467,7 @@ public class JexlCompletionContributorTest extends BasePlatformTestCase {
     public void testCompletionOffersAllBuiltins() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${<caret>}\")\n" +
                 "public class Join2 {}");
         myFixture.completeBasic();
@@ -1485,7 +1485,7 @@ public class JexlCompletionContributorTest extends BasePlatformTestCase {
     public void testCompletionOffersPermuteVarVariable() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${<caret>}\")\n" +
                 "@PermuteVar(varName=\"k\", from=\"1\", to=\"3\")\n" +
                 "public class Join2 {}");
@@ -1499,7 +1499,7 @@ public class JexlCompletionContributorTest extends BasePlatformTestCase {
     public void testCompletionOffersStringsConstants() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"${<caret>}\",\n" +
                 "         className=\"Join${i}\", strings={\"max=5\"})\n" +
                 "public class Join2 {}");
@@ -1512,7 +1512,7 @@ public class JexlCompletionContributorTest extends BasePlatformTestCase {
     public void testCompletionOffersMacroNames() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\",\n" +
                 "         className=\"Join${<caret>}\", macros={\"prev=${i-1}\"})\n" +
                 "public class Join2 {}");
@@ -1525,7 +1525,7 @@ public class JexlCompletionContributorTest extends BasePlatformTestCase {
     public void testCompletionOffersInnerVarFromPermuteMethod() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
                 "public class Join2 {\n" +
                 "    @PermuteMethod(varName=\"j\", to=\"${<caret>}\", name=\"join${j}\")\n" +
@@ -1542,7 +1542,7 @@ public class JexlCompletionContributorTest extends BasePlatformTestCase {
     public void testNoCompletionOutsideJexlExpression() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join<caret>${i}\")\n" +
                 "public class Join2 {}");
         // Caret is in the literal part, not inside ${...} — completion must not crash
@@ -1577,15 +1577,15 @@ public class JexlCompletionContributorTest extends BasePlatformTestCase {
 - [ ] **Step 3: Create `JexlCompletionContributor`**
 
 ```java
-// src/main/java/io/quarkiverse/permuplate/intellij/jexl/completion/JexlCompletionContributor.java
-package io.quarkiverse.permuplate.intellij.jexl.completion;
+// src/main/java/org/mvel/permuplate/intellij/jexl/completion/JexlCompletionContributor.java
+package org.mvel.permuplate.intellij.jexl.completion;
 
 import com.intellij.codeInsight.completion.*;
 import com.intellij.codeInsight.lookup.LookupElementBuilder;
 import com.intellij.patterns.PlatformPatterns;
 import com.intellij.util.ProcessingContext;
-import io.quarkiverse.permuplate.intellij.jexl.context.*;
-import io.quarkiverse.permuplate.intellij.jexl.lang.JexlLanguage;
+import org.mvel.permuplate.intellij.jexl.context.*;
+import org.mvel.permuplate.intellij.jexl.lang.JexlLanguage;
 import org.jetbrains.annotations.NotNull;
 
 public class JexlCompletionContributor extends CompletionContributor {
@@ -1629,14 +1629,14 @@ public class JexlCompletionContributor extends CompletionContributor {
 <!-- JEXL completion -->
 <completion.contributor
     language="JEXL"
-    implementationClass="io.quarkiverse.permuplate.intellij.jexl.completion.JexlCompletionContributor"/>
+    implementationClass="org.mvel.permuplate.intellij.jexl.completion.JexlCompletionContributor"/>
 ```
 
 - [ ] **Step 5: Run completion tests — expect green**
 
 ```bash
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
-  --tests "io.quarkiverse.permuplate.intellij.jexl.completion.JexlCompletionContributorTest" 2>&1 | tail -10
+  --tests "org.mvel.permuplate.intellij.jexl.completion.JexlCompletionContributorTest" 2>&1 | tail -10
 ```
 
 - [ ] **Step 6: Run full suite — expect green**
@@ -1644,9 +1644,9 @@ JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
 - [ ] **Step 7: Commit**
 
 ```bash
-git add src/main/java/io/quarkiverse/permuplate/intellij/jexl/completion/ \
+git add src/main/java/org/mvel/permuplate/intellij/jexl/completion/ \
         src/main/resources/META-INF/plugin.xml \
-        src/test/java/io/quarkiverse/permuplate/intellij/jexl/completion/
+        src/test/java/org/mvel/permuplate/intellij/jexl/completion/
 git commit -m "feat: JexlCompletionContributor — closes #ISSUE, epic #EPIC
 
 Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
@@ -1658,17 +1658,17 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 
 **Files:**
 - Create: `jexl/paraminfo/JexlParameterInfoHandler.java`
-- Create: `src/test/java/io/quarkiverse/permuplate/intellij/jexl/paraminfo/JexlParameterInfoHandlerTest.java`
+- Create: `src/test/java/org/mvel/permuplate/intellij/jexl/paraminfo/JexlParameterInfoHandlerTest.java`
 - Modify: `plugin.xml`
 
 - [ ] **Step 1: Write the failing tests**
 
 ```java
-// src/test/java/io/quarkiverse/permuplate/intellij/jexl/paraminfo/JexlParameterInfoHandlerTest.java
-package io.quarkiverse.permuplate.intellij.jexl.paraminfo;
+// src/test/java/org/mvel/permuplate/intellij/jexl/paraminfo/JexlParameterInfoHandlerTest.java
+package org.mvel.permuplate.intellij.jexl.paraminfo;
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
-import io.quarkiverse.permuplate.intellij.jexl.context.JexlBuiltin;
+import org.mvel.permuplate.intellij.jexl.context.JexlBuiltin;
 import junit.framework.TestCase;
 
 public class JexlParameterInfoHandlerTest extends BasePlatformTestCase {
@@ -1725,7 +1725,7 @@ public class JexlParameterInfoHandlerTest extends BasePlatformTestCase {
     public void testHandlerFindsFunctionCallElement() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\",\n" +
                 "         className=\"Join${typeArgList(1, <caret>i, 'T')}\")\n" +
                 "public class Join2 {}");
@@ -1757,15 +1757,15 @@ public class JexlParameterInfoHandlerTest extends BasePlatformTestCase {
 - [ ] **Step 3: Create `JexlParameterInfoHandler`**
 
 ```java
-// src/main/java/io/quarkiverse/permuplate/intellij/jexl/paraminfo/JexlParameterInfoHandler.java
-package io.quarkiverse.permuplate.intellij.jexl.paraminfo;
+// src/main/java/org/mvel/permuplate/intellij/jexl/paraminfo/JexlParameterInfoHandler.java
+package org.mvel.permuplate.intellij.jexl.paraminfo;
 
 import com.intellij.lang.parameterInfo.*;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFile;
 import com.intellij.psi.util.PsiTreeUtil;
-import io.quarkiverse.permuplate.intellij.jexl.context.JexlBuiltin;
-import io.quarkiverse.permuplate.intellij.jexl.lang.JexlTokenTypes;
+import org.mvel.permuplate.intellij.jexl.context.JexlBuiltin;
+import org.mvel.permuplate.intellij.jexl.lang.JexlTokenTypes;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -1863,14 +1863,14 @@ public class JexlParameterInfoHandler
 <!-- JEXL parameter info -->
 <lang.parameterInfoHandler
     language="JEXL"
-    implementationClass="io.quarkiverse.permuplate.intellij.jexl.paraminfo.JexlParameterInfoHandler"/>
+    implementationClass="org.mvel.permuplate.intellij.jexl.paraminfo.JexlParameterInfoHandler"/>
 ```
 
 - [ ] **Step 5: Run parameter info tests — expect green**
 
 ```bash
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
-  --tests "io.quarkiverse.permuplate.intellij.jexl.paraminfo.JexlParameterInfoHandlerTest" 2>&1 | tail -10
+  --tests "org.mvel.permuplate.intellij.jexl.paraminfo.JexlParameterInfoHandlerTest" 2>&1 | tail -10
 ```
 
 - [ ] **Step 6: Run full suite — expect green**
@@ -1878,9 +1878,9 @@ JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
 - [ ] **Step 7: Commit**
 
 ```bash
-git add src/main/java/io/quarkiverse/permuplate/intellij/jexl/paraminfo/ \
+git add src/main/java/org/mvel/permuplate/intellij/jexl/paraminfo/ \
         src/main/resources/META-INF/plugin.xml \
-        src/test/java/io/quarkiverse/permuplate/intellij/jexl/paraminfo/
+        src/test/java/org/mvel/permuplate/intellij/jexl/paraminfo/
 git commit -m "feat: JexlParameterInfoHandler — closes #ISSUE, epic #EPIC
 
 Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
@@ -1893,7 +1893,7 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 **Files:**
 - Modify: `build.gradle.kts` — add `commons-jexl3:3.3`
 - Create: `jexl/annotate/JexlAnnotator.java`
-- Create: `src/test/java/io/quarkiverse/permuplate/intellij/jexl/annotate/JexlAnnotatorTest.java`
+- Create: `src/test/java/org/mvel/permuplate/intellij/jexl/annotate/JexlAnnotatorTest.java`
 - Modify: `plugin.xml`
 
 - [ ] **Step 1: Add commons-jexl3 to `build.gradle.kts`**
@@ -1909,8 +1909,8 @@ implementation("org.apache.commons:commons-jexl3:3.3")
 - [ ] **Step 2: Write the failing tests**
 
 ```java
-// src/test/java/io/quarkiverse/permuplate/intellij/jexl/annotate/JexlAnnotatorTest.java
-package io.quarkiverse.permuplate.intellij.jexl.annotate;
+// src/test/java/org/mvel/permuplate/intellij/jexl/annotate/JexlAnnotatorTest.java
+package org.mvel.permuplate.intellij.jexl.annotate;
 
 import com.intellij.lang.annotation.HighlightSeverity;
 import com.intellij.openapi.util.Pair;
@@ -1939,7 +1939,7 @@ public class JexlAnnotatorTest extends BasePlatformTestCase {
     public void testNoWarningForDefinedVariable() {
         List<HighlightInfo> infos = highlight(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
                 "public class Join2 {}");
         assertFalse("No undefined-variable warning for 'i'",
@@ -1949,7 +1949,7 @@ public class JexlAnnotatorTest extends BasePlatformTestCase {
     public void testNoWarningForBuiltinFunctionCall() {
         List<HighlightInfo> infos = highlight(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\",\n" +
                 "         className=\"Join${alpha(i)}\")\n" +
                 "public class Join2 {}");
@@ -1962,7 +1962,7 @@ public class JexlAnnotatorTest extends BasePlatformTestCase {
     public void testNoWarningForArithmeticExpression() {
         List<HighlightInfo> infos = highlight(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"${i-1}\", className=\"Join${i}\")\n" +
                 "public class Join2 {}");
         assertFalse("No warning for 'i-1'",
@@ -1974,7 +1974,7 @@ public class JexlAnnotatorTest extends BasePlatformTestCase {
     public void testWarningForUndefinedVariable() {
         List<HighlightInfo> infos = highlight(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${xyz}\")\n" +
                 "public class Join2 {}");
         assertTrue("Expected warning for undefined 'xyz'",
@@ -1984,7 +1984,7 @@ public class JexlAnnotatorTest extends BasePlatformTestCase {
     public void testNoFalsePositiveForStringsConstant() {
         List<HighlightInfo> infos = highlight(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"${max}\",\n" +
                 "         className=\"Join${i}\", strings={\"max=5\"})\n" +
                 "public class Join2 {}");
@@ -1995,7 +1995,7 @@ public class JexlAnnotatorTest extends BasePlatformTestCase {
     public void testNoFalsePositiveForMacroName() {
         List<HighlightInfo> infos = highlight(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\",\n" +
                 "         className=\"Join${prev}\", macros={\"prev=${i-1}\"})\n" +
                 "public class Join2 {}");
@@ -2006,7 +2006,7 @@ public class JexlAnnotatorTest extends BasePlatformTestCase {
     public void testExactlyOneWarningPerUndefinedVariable() {
         List<HighlightInfo> infos = highlight(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${xyz}\")\n" +
                 "public class Join2 {}");
         long warningCount = infos.stream()
@@ -2022,7 +2022,7 @@ public class JexlAnnotatorTest extends BasePlatformTestCase {
     public void testNoWarningForSelfLiteral() {
         List<HighlightInfo> infos = highlight(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${i}\")\n" +
                 "@PermuteDefaultReturn(className=\"self\")\n" +
                 "public class Join2 {}");
@@ -2034,7 +2034,7 @@ public class JexlAnnotatorTest extends BasePlatformTestCase {
         // ${} — empty JEXL expression, annotator must not throw
         List<HighlightInfo> infos = highlight(
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\", className=\"Join${}\")\n" +
                 "public class Join2 {}");
         assertNotNull("doHighlighting must not return null", infos);
@@ -2058,15 +2058,15 @@ public class JexlAnnotatorTest extends BasePlatformTestCase {
 - [ ] **Step 4: Create `JexlAnnotator`**
 
 ```java
-// src/main/java/io/quarkiverse/permuplate/intellij/jexl/annotate/JexlAnnotator.java
-package io.quarkiverse.permuplate.intellij.jexl.annotate;
+// src/main/java/org/mvel/permuplate/intellij/jexl/annotate/JexlAnnotator.java
+package org.mvel.permuplate.intellij.jexl.annotate;
 
 import com.intellij.lang.annotation.*;
 import com.intellij.openapi.util.TextRange;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFile;
-import io.quarkiverse.permuplate.intellij.jexl.context.*;
-import io.quarkiverse.permuplate.intellij.jexl.lang.JexlTokenTypes;
+import org.mvel.permuplate.intellij.jexl.context.*;
+import org.mvel.permuplate.intellij.jexl.lang.JexlTokenTypes;
 import org.apache.commons.jexl3.*;
 import org.jetbrains.annotations.NotNull;
 
@@ -2143,14 +2143,14 @@ public class JexlAnnotator implements Annotator {
 <!-- JEXL annotator -->
 <annotator
     language="JEXL"
-    implementationClass="io.quarkiverse.permuplate.intellij.jexl.annotate.JexlAnnotator"/>
+    implementationClass="org.mvel.permuplate.intellij.jexl.annotate.JexlAnnotator"/>
 ```
 
 - [ ] **Step 6: Run annotator tests — expect green**
 
 ```bash
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
-  --tests "io.quarkiverse.permuplate.intellij.jexl.annotate.JexlAnnotatorTest" 2>&1 | tail -10
+  --tests "org.mvel.permuplate.intellij.jexl.annotate.JexlAnnotatorTest" 2>&1 | tail -10
 ```
 
 - [ ] **Step 7: Run full suite — expect green**
@@ -2163,9 +2163,9 @@ JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test 2>&1 | tail -5
 
 ```bash
 git add build.gradle.kts \
-        src/main/java/io/quarkiverse/permuplate/intellij/jexl/annotate/ \
+        src/main/java/org/mvel/permuplate/intellij/jexl/annotate/ \
         src/main/resources/META-INF/plugin.xml \
-        src/test/java/io/quarkiverse/permuplate/intellij/jexl/annotate/
+        src/test/java/org/mvel/permuplate/intellij/jexl/annotate/
 git commit -m "feat: JexlAnnotator — syntax validation and undefined variable warnings — closes #ISSUE, epic #EPIC
 
 Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
@@ -2176,13 +2176,13 @@ Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"
 ## Task 10: End-to-end tests
 
 **Files:**
-- Create: `src/test/java/io/quarkiverse/permuplate/intellij/jexl/e2e/JexlFullTemplateTest.java`
+- Create: `src/test/java/org/mvel/permuplate/intellij/jexl/e2e/JexlFullTemplateTest.java`
 
 - [ ] **Step 1: Write the E2E tests** (no "failing" step — all infrastructure is already in place; run directly)
 
 ```java
-// src/test/java/io/quarkiverse/permuplate/intellij/jexl/e2e/JexlFullTemplateTest.java
-package io.quarkiverse.permuplate.intellij.jexl.e2e;
+// src/test/java/org/mvel/permuplate/intellij/jexl/e2e/JexlFullTemplateTest.java
+package org.mvel.permuplate.intellij.jexl.e2e;
 
 import com.intellij.codeInsight.daemon.impl.HighlightInfo;
 import com.intellij.lang.annotation.HighlightSeverity;
@@ -2199,7 +2199,7 @@ public class JexlFullTemplateTest extends BasePlatformTestCase {
     // Full template with all axes: @PermuteVar, strings=, macros=, @PermuteMethod
     private static final String FULL_TEMPLATE =
             "package io.example;\n" +
-            "import io.quarkiverse.permuplate.*;\n" +
+            "import org.mvel.permuplate.*;\n" +
             "@Permute(varName=\"i\", from=\"3\", to=\"5\",\n" +
             "         className=\"Join${i}\",\n" +
             "         strings={\"max=7\"},\n" +
@@ -2302,7 +2302,7 @@ public class JexlFullTemplateTest extends BasePlatformTestCase {
     public void testMultipleExpressionsInSameAttribute() {
         myFixture.configureByText("Join2.java",
                 "package io.example;\n" +
-                "import io.quarkiverse.permuplate.*;\n" +
+                "import org.mvel.permuplate.*;\n" +
                 "@Permute(varName=\"i\", from=\"3\", to=\"5\",\n" +
                 "         className=\"Combo${i}x${i}\")\n" +
                 "public class Combo2 {}");
@@ -2321,7 +2321,7 @@ public class JexlFullTemplateTest extends BasePlatformTestCase {
 
 ```bash
 JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.18 ./gradlew test \
-  --tests "io.quarkiverse.permuplate.intellij.jexl.e2e.JexlFullTemplateTest" 2>&1 | tail -10
+  --tests "org.mvel.permuplate.intellij.jexl.e2e.JexlFullTemplateTest" 2>&1 | tail -10
 ```
 
 - [ ] **Step 3: Run full suite — expect green and verify total test count increased**
@@ -2335,7 +2335,7 @@ grep 'tests="' build/test-results/test/TEST-*.xml | \
 - [ ] **Step 4: Commit**
 
 ```bash
-git add src/test/java/io/quarkiverse/permuplate/intellij/jexl/e2e/
+git add src/test/java/org/mvel/permuplate/intellij/jexl/e2e/
 git commit -m "test: end-to-end JEXL assistance tests — closes #ISSUE, epic #EPIC
 
 Co-Authored-By: Claude Sonnet 4.6 (1M context) <noreply@anthropic.com>"

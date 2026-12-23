@@ -14,10 +14,10 @@
 
 | File | Action | What changes |
 |---|---|---|
-| `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/Variable.java` | **Create** | Typed index holder |
-| `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleDefinition.java` | **Modify** | Add `bindVariable()`, `addVariableFilter()` (2-var and 3-var) |
-| `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java` | **Modify** | Add `var()`, 2-variable `filter()`, 3-variable `filter()` to `Join0First` |
-| `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java` | **Modify** | Add 4 tests |
+| `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/Variable.java` | **Create** | Typed index holder |
+| `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleDefinition.java` | **Modify** | Add `bindVariable()`, `addVariableFilter()` (2-var and 3-var) |
+| `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java` | **Modify** | Add `var()`, 2-variable `filter()`, 3-variable `filter()` to `Join0First` |
+| `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java` | **Modify** | Add 4 tests |
 
 **Test data reference (from `setUp()`):**
 - Persons: `Alice(name="Alice", age=30)`, `Bob(name="Bob", age=17)`
@@ -34,9 +34,9 @@
 ## Task 1: Variable<T> + RuleDefinition infrastructure
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/Variable.java`
-- Modify: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleDefinition.java`
-- Test: `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/Variable.java`
+- Modify: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleDefinition.java`
+- Test: `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java`
 
 - [ ] **Step 1.1: Write the failing test** — add to `RuleBuilderTest`:
 
@@ -69,7 +69,7 @@ Expected: COMPILATION ERROR — `Variable cannot be resolved to a type`
 - [ ] **Step 1.3: Create `Variable.java`:**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Typed named binding for cross-fact predicates in the rule DSL.
@@ -166,8 +166,8 @@ Expected: PASS — the filter() call is not yet on the generated JoinFirst class
 - [ ] **Step 1.7: Commit what compiles:**
 
 ```bash
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/Variable.java
-git add permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/RuleDefinition.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/Variable.java
+git add permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/RuleDefinition.java
 git commit -m "feat(drools): add Variable<T> and RuleDefinition variable filter infrastructure"
 ```
 
@@ -176,8 +176,8 @@ git commit -m "feat(drools): add Variable<T> and RuleDefinition variable filter 
 ## Task 2: var() and 2-variable filter() on JoinBuilder template
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java`
-- Test: `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java`
+- Modify: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java`
+- Test: `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java`
 
 - [ ] **Step 2.1: Write the failing test** — add to `RuleBuilderTest`:
 
@@ -266,8 +266,8 @@ Expected: Both PASS.
 - [ ] **Step 2.6: Commit:**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
-git add permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
+git add permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java
 git commit -m "feat(drools): add var() and 2-variable filter() to JoinFirst via Permuplate template"
 ```
 
@@ -278,7 +278,7 @@ git commit -m "feat(drools): add var() and 2-variable filter() to JoinFirst via 
 This test verifies that a variable bound to fact[0] correctly resolves to index 0 even after two more facts are joined. All required code exists after Task 2.
 
 **Files:**
-- Test: `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java`
+- Test: `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java`
 
 - [ ] **Step 3.1: Write and run the test** — add to `RuleBuilderTest`:
 
@@ -331,7 +331,7 @@ Expected: PASS.
 - [ ] **Step 3.3: Commit:**
 
 ```bash
-git add permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java
+git add permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java
 git commit -m "test(drools): verify Variable index captured at bind time, skipping intermediate facts"
 ```
 
@@ -340,8 +340,8 @@ git commit -m "test(drools): verify Variable index captured at bind time, skippi
 ## Task 4: 3-variable filter() and testVarThreeVariableFilter
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java`
-- Test: `permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java`
+- Modify: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java`
+- Test: `permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java`
 
 - [ ] **Step 4.1: Write the failing test** — add to `RuleBuilderTest`:
 
@@ -432,7 +432,7 @@ Expected: All tests PASS.
 - [ ] **Step 4.7: Commit:**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
-git add permuplate-mvn-examples/src/test/java/io/quarkiverse/permuplate/example/drools/RuleBuilderTest.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
+git add permuplate-mvn-examples/src/test/java/org/mvel/permuplate/example/drools/RuleBuilderTest.java
 git commit -m "feat(drools): add 3-variable filter() to JoinFirst; all Variable<T> tests passing"
 ```

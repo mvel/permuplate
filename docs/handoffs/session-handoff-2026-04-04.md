@@ -226,4 +226,4 @@ Key files in real Drools:
 | `docs/superpowers/plans/` | Implementation plans |
 | `permuplate-mvn-examples/DROOLS-DSL.md` | Detailed Drools DSL design doc |
 | `permuplate-mvn-examples/src/main/permuplate/...drools/` | Drools templates |
-| `permuplate-tests/src/test/java/io/quarkiverse/permuplate/` | All unit tests |
+| `permuplate-tests/src/test/java/org/mvel/permuplate/` | All unit tests |

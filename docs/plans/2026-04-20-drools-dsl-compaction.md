@@ -38,13 +38,13 @@ The DSL is tested via a Maven build: the Maven plugin generates source, javac co
 **Problem:** Five identical methods in `JoinBuilder.Join0Second` (~50 lines) differ only in path depth `n`. With C1 complete, `@PermuteBody` can use `n` from the `@PermuteMethod` context.
 
 **Files:**
-- Modify: `permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java`
+- Modify: `permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java`
 
 - [ ] **Step 1: Read the current path methods**
 
 ```bash
 grep -n "public.*path[0-9]\|@PermuteTypeParam.*i+[0-9]\|@PermuteReturn.*Path[0-9]" \
-    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java \
+    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java \
     | head -30
 ```
 
@@ -85,7 +85,7 @@ Delete the five `path2()`..`path6()` methods from `JoinBuilder.java` and replace
 
 At the top of `JoinBuilder.java`, add if not present:
 ```java
-import io.quarkiverse.permuplate.PermuteBody;
+import org.mvel.permuplate.PermuteBody;
 ```
 
 - [ ] **Step 4: Build and verify**
@@ -110,7 +110,7 @@ Actually: on Join6Second (i=6), `when="i < 6"` evaluates to false, so path metho
 - [ ] **Step 6: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
 git commit -m "feat: collapse path2..path6 into single @PermuteMethod template in JoinBuilder"
 ```
 
@@ -127,7 +127,7 @@ git commit -m "feat: collapse path2..path6 into single @PermuteMethod template i
 
 ```bash
 grep -n "public Object not\|public Object exists\|NegationScope\|ExistenceScope\|addNegation\|addExistence" \
-    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java \
+    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java \
     | head -20
 ```
 
@@ -165,26 +165,26 @@ Delete both methods and replace with:
 
 **If FAIL:** The JEXL ternary approach is too fragile. Restore the original two methods:
 ```bash
-git checkout permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
+git checkout permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
 ```
 Document the failure reason. Skip this task and move to Task 3.
 
 - [ ] **Step 4 (if success): Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
 git commit -m "feat: collapse not() and exists() into single @PermuteMethod template in JoinBuilder"
 ```
 
 - [ ] **Step 4 (if failure): Document and skip**
 
 ```bash
-git checkout permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
+git checkout permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
 # Add a comment to JoinBuilder.java above not() and exists():
 # NOTE: not() and exists() are structurally identical but cannot be collapsed:
 # @PermuteMethod ternary in name= and @PermuteBody ternary for method dispatch
 # produce unreadable templates. Left as two explicit methods intentionally.
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
 git commit -m "docs: explain why not() and exists() are kept as two explicit methods"
 ```
 
@@ -242,7 +242,7 @@ Expected: `Tests run: 1, Failures: 0, Errors: 0`. If this fails, the engine fix 
 Read the method first:
 ```bash
 grep -n "joinBilinear\|addBilinearSource\|myCn\|otherN\|nextName\|Class.forName" \
-    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java \
+    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java \
     | head -15
 ```
 
@@ -258,7 +258,7 @@ Remove the `@SuppressWarnings("unchecked")` if it was only needed for the cast o
 
 ```bash
 grep -n "extensionPoint\|cn = getClass\|RuleExtendsPoint.class.getName\|Class.forName" \
-    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java \
+    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java \
     | head -10
 ```
 
@@ -279,7 +279,7 @@ If failure: one of the TYPE_USE replacements is wrong. Read the error and adjust
 
 ```bash
 grep -n "cn = ep.getClass\|joinName\|Class.forName" \
-    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/RuleBuilder.java \
+    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/RuleBuilder.java \
     | head -10
 ```
 
@@ -307,9 +307,9 @@ Expected: BUILD SUCCESS. All existing DSL tests pass.
 
 ```bash
 git add \
-    permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java \
-    permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/RuleBuilder.java \
-    permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/ParametersFirst.java
+    permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java \
+    permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/RuleBuilder.java \
+    permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/ParametersFirst.java
 git commit -m "feat: replace reflection blocks with @PermuteDeclr TYPE_USE in Drools DSL"
 ```
 
@@ -326,7 +326,7 @@ git commit -m "feat: replace reflection blocks with @PermuteDeclr TYPE_USE in Dr
 
 ```bash
 grep -n "PermuteConst\|public.*get.*index\|public.*set.*index\|int idx" \
-    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/BaseTuple.java \
+    /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/BaseTuple.java \
     | head -20
 ```
 
@@ -358,12 +358,12 @@ Find the current `set()` override. Replace with:
 
 Delete:
 ```java
-import io.quarkiverse.permuplate.PermuteConst;
+import org.mvel.permuplate.PermuteConst;
 ```
 
 Add if not present:
 ```java
-import io.quarkiverse.permuplate.PermuteBody;
+import org.mvel.permuplate.PermuteBody;
 ```
 
 - [ ] **Step 5: Build and verify**
@@ -386,7 +386,7 @@ Expect something like: `if (index == 1) return unchecked(b);` in Tuple2's `get()
 - [ ] **Step 7: Commit**
 
 ```bash
-git add permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/BaseTuple.java
+git add permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/BaseTuple.java
 git commit -m "feat: replace @PermuteConst local variable with @PermuteBody in BaseTuple get/set"
 ```
 
@@ -397,19 +397,19 @@ git commit -m "feat: replace @PermuteConst local variable with @PermuteBody in B
 **Problem:** `extendsRule()` is copy-pasted between `RuleBuilderTemplate` and `ParametersFirstTemplate`. They differ by one line: `new RuleDefinition<>("extends")` vs `new RuleDefinition<>(name)`.
 
 **Files:**
-- Create: `permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/AbstractRuleEntry.java`
+- Create: `permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/AbstractRuleEntry.java`
 - Modify: `permuplate-mvn-examples/src/main/permuplate/.../drools/RuleBuilder.java`
 - Modify: `permuplate-mvn-examples/src/main/permuplate/.../drools/ParametersFirst.java`
 
 - [ ] **Step 1: Create `AbstractRuleEntry.java`**
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
-import io.quarkiverse.permuplate.PermuteMethod;
-import io.quarkiverse.permuplate.PermuteReturn;
-import io.quarkiverse.permuplate.PermuteDeclr;
-import io.quarkiverse.permuplate.PermuteTypeParam;
+import org.mvel.permuplate.PermuteMethod;
+import org.mvel.permuplate.PermuteReturn;
+import org.mvel.permuplate.PermuteDeclr;
+import org.mvel.permuplate.PermuteTypeParam;
 
 /**
  * Common base for {@code RuleBuilder} and {@code ParametersFirst}.
@@ -491,7 +491,7 @@ If using abstract base with `ruleName()`:
 Update `AbstractRuleEntry.java` to a simpler shared helper:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Shared utilities for rule entry point classes (RuleBuilder and ParametersFirst).
@@ -518,10 +518,10 @@ The `cast()` helper is then removed from both template files (inherited from the
 
 - [ ] **Step 2: Create `AbstractRuleEntry.java` (simplified version)**
 
-Create `/Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/AbstractRuleEntry.java`:
+Create `/Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/AbstractRuleEntry.java`:
 
 ```java
-package io.quarkiverse.permuplate.example.drools;
+package org.mvel.permuplate.example.drools;
 
 /**
  * Common base for {@code RuleBuilder} and {@code ParametersFirst}.
@@ -572,9 +572,9 @@ Expected: BUILD SUCCESS.
 
 ```bash
 git add \
-    permuplate-mvn-examples/src/main/java/io/quarkiverse/permuplate/example/drools/AbstractRuleEntry.java \
-    permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/RuleBuilder.java \
-    permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/ParametersFirst.java
+    permuplate-mvn-examples/src/main/java/org/mvel/permuplate/example/drools/AbstractRuleEntry.java \
+    permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/RuleBuilder.java \
+    permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/ParametersFirst.java
 git commit -m "feat: extract AbstractRuleEntry base class; share cast() helper and ruleName() contract"
 ```
 
@@ -630,7 +630,7 @@ Expected: BUILD SUCCESS with all tests passing.
 - [ ] **Count the line reduction in JoinBuilder.java**
 
 ```bash
-wc -l /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/io/quarkiverse/permuplate/example/drools/JoinBuilder.java
+wc -l /Users/mdproctor/claude/permuplate/permuplate-mvn-examples/src/main/permuplate/org/mvel/permuplate/example/drools/JoinBuilder.java
 ```
 
 Compare against the original line count before this plan. Expected reduction: ~35 lines from path collapse + ~32 lines from reflection elimination.
