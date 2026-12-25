@@ -6,11 +6,12 @@ state: scaffolded
 project-sha: 
 date: 
 issue-repo: mdproctor/permuplate
-covers: 
+covers: mdproctor/permuplate#146
 design-repo: 
 design-section-hashes: 
 flyway-next-v: none
-status: drained
+status: active
 
 ## Queue
 - [x] mdproctor/permuplate#145 — Issue #145 ← done on issue-145-when-conditions-apt
+- [ ] mdproctor/permuplate#146 — issue 146 ← active
