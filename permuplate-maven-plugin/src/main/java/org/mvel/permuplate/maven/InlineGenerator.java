@@ -311,6 +311,7 @@ public class InlineGenerator {
             } else if (generated instanceof EnumDeclaration) {
                 // Enum path: apply value + declr transforms; expand @PermuteEnumConst sentinels.
                 // @PermuteMethod, @PermuteReturn, and extends expansion are COID-only — skipped.
+                PermuteOmitTransformer.transform(generated, ctx);
                 PermuteDeclrTransformer.transform(generated, ctx, null);
                 PermuteParamTransformer.transform(generated, ctx, null);
 
@@ -358,6 +359,7 @@ public class InlineGenerator {
                 });
             } else {
                 // Record path: apply param + declr transforms (no extends, no methods/return/case)
+                PermuteOmitTransformer.transform(generated, ctx);
                 PermuteDeclrTransformer.transform(generated, ctx, null);
                 PermuteParamTransformer.transform(generated, ctx, null);
                 // PermuteStatementsTransformer is not applied to records — records cannot have
@@ -2546,7 +2548,8 @@ public class InlineGenerator {
                 "PermuteBodyFragment", "org.mvel.permuplate.PermuteBodyFragment",
                 "PermuteBodyFragments", "org.mvel.permuplate.PermuteBodyFragments",
                 "PermuteSealedFamily", "org.mvel.permuplate.PermuteSealedFamily",
-                "PermuteConst", "org.mvel.permuplate.PermuteConst");
+                "PermuteConst", "org.mvel.permuplate.PermuteConst",
+                "PermuteOmit", "org.mvel.permuplate.PermuteOmit");
 
         // Strip from the class itself
         classDecl.getAnnotations().removeIf(a -> PERMUPLATE_ANNOTATIONS.contains(a.getNameAsString()));

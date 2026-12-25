@@ -63,7 +63,7 @@ public class PermuteOmitTransformer {
             for (MemberValuePair pair : normal.getPairs()) {
                 if (!pair.getNameAsString().equals("when"))
                     continue;
-                String when = PermuteDeclrTransformer.stripQuotes(pair.getValue().toString());
+                String when = pair.getValue().asStringLiteralExpr().asString();
                 if (when.isEmpty())
                     return false;
                 try {

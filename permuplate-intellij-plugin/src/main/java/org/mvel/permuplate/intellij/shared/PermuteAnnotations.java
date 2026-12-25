@@ -41,7 +41,8 @@ public final class PermuteAnnotations {
             "org.mvel.permuplate.PermuteBodies",
             "org.mvel.permuplate.PermuteBodyFragment",
             "org.mvel.permuplate.PermuteMixin",
-            "org.mvel.permuplate.PermuteSealedFamily"
+            "org.mvel.permuplate.PermuteSealedFamily",
+            "org.mvel.permuplate.PermuteOmit"
     );
 
     /**
