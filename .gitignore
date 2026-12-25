@@ -6,3 +6,4 @@ target/
 .worktrees/
 .superpowers/
 _site/
+.plan
