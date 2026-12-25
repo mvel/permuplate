@@ -508,6 +508,9 @@ public class PermuteProcessor extends AbstractProcessor {
                     currentEmbeddedNum, postG1TypeParams);
         }
 
+        // 1d. @PermuteOmit — conditionally suppress methods/constructors (runs before all method-level transforms)
+        org.mvel.permuplate.core.PermuteOmitTransformer.transform(classDecl, ctx);
+
         // 2, 3 & 4. @PermuteDeclr — fields, constructor params, then for-each vars
         PermuteDeclrTransformer.transform(classDecl, ctx, processingEnv.getMessager());
 

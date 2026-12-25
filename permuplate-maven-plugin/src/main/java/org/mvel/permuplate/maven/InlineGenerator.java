@@ -28,6 +28,7 @@ import com.github.javaparser.ast.type.TypeParameter;
 import org.mvel.permuplate.core.AstUtils;
 import org.mvel.permuplate.core.EvaluationContext;
 import org.mvel.permuplate.core.PermuteBodyTransformer;
+import org.mvel.permuplate.core.PermuteOmitTransformer;
 import org.mvel.permuplate.core.PermuteCaseTransformer;
 import org.mvel.permuplate.core.PermuteConfig;
 import org.mvel.permuplate.core.PermuteDeclrTransformer;
@@ -220,6 +221,9 @@ public class InlineGenerator {
 
                 // Phase 2: build alpha inference map now that class type params are expanded.
                 java.util.IdentityHashMap<MethodDeclaration, String> alphaInference = buildAlphaInference(coid, alphaLetters);
+
+                // @PermuteOmit: conditionally suppress methods/constructors (runs before all method-level transforms)
+                PermuteOmitTransformer.transform(generated, ctx);
 
                 // @PermuteMethod: generate overloads with (i,j) context — before other transforms
                 applyPermuteMethod(coid, ctx, config, vars, allGeneratedNames);
