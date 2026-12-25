@@ -16,4 +16,4 @@ status: active
 - [x] mdproctor/permuplate#145 — Issue #145
 - [x] mdproctor/permuplate#146 — @PermuteOmit: conditionally suppress a method at specific arity ← done on issue-146-permute-omit
 - [ ] mdproctor/permuplate#148 — @PermuteBody/@PermuteReturn/@PermuteFilter not processed on interface default methods ← active
-- [ ] mdproctor/permuplate#149 — @PermuteReturn/@PermuteBody not processed with inline=false
+- [x] mdproctor/permuplate#149 — @PermuteReturn/@PermuteBody not processed with inline=false
