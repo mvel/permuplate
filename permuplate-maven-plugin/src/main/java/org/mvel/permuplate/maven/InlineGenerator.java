@@ -573,7 +573,7 @@ public class InlineGenerator {
         return names;
     }
 
-    private static void addNamesFromConfig(PermuteConfig config, Set<String> names) {
+    static void addNamesFromConfig(PermuteConfig config, Set<String> names) {
         for (Map<String, Object> vars : PermuteConfig.buildAllCombinations(config, externalProperties)) {
             try {
                 names.add(new EvaluationContext(vars).evaluate(config.className));
@@ -594,7 +594,7 @@ public class InlineGenerator {
      */
     // ===== @PermuteMethod — Method Overload Expansion =====
 
-    private static void applyPermuteMethod(ClassOrInterfaceDeclaration classDecl,
+    static void applyPermuteMethod(ClassOrInterfaceDeclaration classDecl,
             EvaluationContext ctx,
             PermuteConfig config,
             Map<String, Object> vars,
@@ -817,7 +817,7 @@ public class InlineGenerator {
     }
 
     /** Returns {@code true} if the class has a {@code @PermuteExtends} annotation. */
-    private static boolean hasPermuteExtendsAnnotation(ClassOrInterfaceDeclaration classDecl) {
+    static boolean hasPermuteExtendsAnnotation(ClassOrInterfaceDeclaration classDecl) {
         return classDecl.getAnnotations().stream()
                 .anyMatch(a -> {
                     String n = a.getNameAsString();
@@ -826,7 +826,7 @@ public class InlineGenerator {
     }
 
     /** Returns {@code true} if the class has a {@code @PermuteExtendsChain} annotation. */
-    private static boolean hasPermuteExtendsChainAnnotation(ClassOrInterfaceDeclaration classDecl) {
+    static boolean hasPermuteExtendsChainAnnotation(ClassOrInterfaceDeclaration classDecl) {
         return classDecl.getAnnotations().stream()
                 .anyMatch(a -> {
                     String n = a.getNameAsString();
@@ -844,7 +844,7 @@ public class InlineGenerator {
      */
     // ===== @PermuteExtends / @PermuteExtendsChain — Inheritance Expansion =====
 
-    private static void applyPermuteExtendsChain(
+    static void applyPermuteExtendsChain(
             ClassOrInterfaceDeclaration classDecl,
             PermuteConfig config,
             EvaluationContext ctx) {
@@ -909,7 +909,7 @@ public class InlineGenerator {
      * Only the parameters before the last one are passed to super — the last param is the
      * new field added by this level of the hierarchy.
      */
-    private static void inferSuperCalls(ClassOrInterfaceDeclaration classDecl,
+    static void inferSuperCalls(ClassOrInterfaceDeclaration classDecl,
             boolean templateHasExtendsAnnotation) {
         if (!templateHasExtendsAnnotation)
             return;
@@ -967,7 +967,7 @@ public class InlineGenerator {
      * was previously only stripped without being acted on — this method provides the
      * missing implementation.
      */
-    private static void applyPermuteExtendsAnnotation(ClassOrInterfaceDeclaration classDecl,
+    static void applyPermuteExtendsAnnotation(ClassOrInterfaceDeclaration classDecl,
             EvaluationContext ctx) {
 
         java.util.Optional<com.github.javaparser.ast.expr.AnnotationExpr> annOpt = classDecl.getAnnotations()
@@ -1076,7 +1076,7 @@ public class InlineGenerator {
      * Formula: {@code newNum = currentEmbeddedNum} — produces same-N extends
      * (Join2First extends Join2Second, not forward-reference Join3Second).
      */
-    private static void applyExtendsExpansion(ClassOrInterfaceDeclaration classDecl,
+    static void applyExtendsExpansion(ClassOrInterfaceDeclaration classDecl,
             String templateName,
             int templateEmbeddedNum,
             int currentEmbeddedNum,
@@ -1152,7 +1152,7 @@ public class InlineGenerator {
      * @PermuteTypeParam annotation. Uses identity keys (method node references) so that
      *                   parameter type renames by downstream transformers do not invalidate the lookup.
      */
-    private static java.util.IdentityHashMap<MethodDeclaration, String> collectAlphaLetters(
+    static java.util.IdentityHashMap<MethodDeclaration, String> collectAlphaLetters(
             ClassOrInterfaceDeclaration classDecl, EvaluationContext ctx) {
         java.util.IdentityHashMap<MethodDeclaration, String> result = new java.util.IdentityHashMap<>();
 
@@ -1209,7 +1209,7 @@ public class InlineGenerator {
      * Combines the pre-collected alpha letters with the post-expansion class type params
      * to produce the full inferred typeArgs string per method (identity-keyed).
      */
-    private static java.util.IdentityHashMap<MethodDeclaration, String> buildAlphaInference(
+    static java.util.IdentityHashMap<MethodDeclaration, String> buildAlphaInference(
             ClassOrInterfaceDeclaration classDecl,
             java.util.IdentityHashMap<MethodDeclaration, String> alphaLetters) {
         if (alphaLetters.isEmpty())
@@ -1234,13 +1234,13 @@ public class InlineGenerator {
      */
     // ===== @PermuteReturn — Return Type Control, Inference, and Boundary Omission =====
 
-    private static void applyPermuteReturn(ClassOrInterfaceDeclaration classDecl,
+    static void applyPermuteReturn(ClassOrInterfaceDeclaration classDecl,
             EvaluationContext ctx,
             Set<String> allGeneratedNames) {
         applyPermuteReturn(classDecl, ctx, allGeneratedNames, new java.util.IdentityHashMap<>());
     }
 
-    private static void applyPermuteReturn(ClassOrInterfaceDeclaration classDecl,
+    static void applyPermuteReturn(ClassOrInterfaceDeclaration classDecl,
             EvaluationContext ctx,
             Set<String> allGeneratedNames,
             java.util.IdentityHashMap<MethodDeclaration, String> alphaInference) {
@@ -1398,7 +1398,7 @@ public class InlineGenerator {
      * @PermuteReturn, replaces the return type with the evaluated class-level default.
      * Must run AFTER applyPermuteReturn so explicit @PermuteReturn annotations are already gone.
      */
-    private static void applyInlineDefaultReturn(ClassOrInterfaceDeclaration classDecl,
+    static void applyInlineDefaultReturn(ClassOrInterfaceDeclaration classDecl,
             EvaluationContext ctx,
             Set<String> allGeneratedNames) {
 
@@ -1543,7 +1543,7 @@ public class InlineGenerator {
     }
 
     /** Collects method keys that have explicit @PermuteReturn or @PermuteReturns — used to exclude from implicit inference. */
-    private static Set<String> collectExplicitReturnMethodNames(ClassOrInterfaceDeclaration classDecl) {
+    static Set<String> collectExplicitReturnMethodNames(ClassOrInterfaceDeclaration classDecl) {
         Set<String> names = new HashSet<>();
         classDecl.getMethods().forEach(method -> method.getAnnotations().stream()
                 .filter(a -> a.getNameAsString().equals("PermuteReturn")
@@ -1567,7 +1567,7 @@ public class InlineGenerator {
      * The growing tip is expanded: if the template has tip starting at T(n), the generated
      * class at permutation i gets tips T(n)..T(i+1), with fixed args in their original positions.
      */
-    private static void applyImplicitInference(ClassOrInterfaceDeclaration classDecl,
+    static void applyImplicitInference(ClassOrInterfaceDeclaration classDecl,
             EvaluationContext ctx,
             Set<String> allGeneratedNames,
             Set<String> explicitReturnMethods) {
@@ -1693,7 +1693,7 @@ public class InlineGenerator {
         return sb.toString();
     }
 
-    private static java.util.List<String> collectInlinePermuteImports(
+    static java.util.List<String> collectInlinePermuteImports(
             TypeDeclaration<?> classDecl, EvaluationContext ctx) {
         java.util.List<String> result = new java.util.ArrayList<>();
         classDecl.getAnnotations().forEach(ann -> {
@@ -1745,7 +1745,7 @@ public class InlineGenerator {
      * Reads all {@code @PermuteFilter} expression strings from the template type's annotations.
      * Handles both the single {@code @PermuteFilter} and the {@code @PermuteFilters} container.
      */
-    private static List<String> readFilterExpressions(
+    static List<String> readFilterExpressions(
             TypeDeclaration<?> templateClass) {
         List<String> result = new ArrayList<>();
         for (com.github.javaparser.ast.expr.AnnotationExpr ann : templateClass.getAnnotations()) {
@@ -2277,7 +2277,7 @@ public class InlineGenerator {
      * {@code @PermuteSelf} are already processed (their annotation consumed).
      * This inference post-pass catches the remaining unannotated self-return methods.
      */
-    private static void applySelfReturnInference(TypeDeclaration<?> classDecl) {
+    static void applySelfReturnInference(TypeDeclaration<?> classDecl) {
         String className = classDecl.getNameAsString();
         String typeParams = "";
         if (classDecl instanceof NodeWithTypeParameters<?> nwtp) {
@@ -2317,7 +2317,7 @@ public class InlineGenerator {
      * Explicit {@code @PermuteReturn} annotations are already consumed and removed
      * by this point.
      */
-    private static void inferReturnFromBody(ClassOrInterfaceDeclaration classDecl,
+    static void inferReturnFromBody(ClassOrInterfaceDeclaration classDecl,
             Set<String> allGeneratedNames) {
         classDecl.getMethods().forEach(method -> {
             if (!method.getType().asString().equals("Object"))
@@ -2493,7 +2493,7 @@ public class InlineGenerator {
      */
     // ===== Infrastructure — Stripping, Mixin Injection, Annotation Scanning =====
 
-    private static void applyPermuteConst(TypeDeclaration<?> classDecl, EvaluationContext ctx) {
+    static void applyPermuteConst(TypeDeclaration<?> classDecl, EvaluationContext ctx) {
         classDecl.findAll(FieldDeclaration.class).forEach(field -> {
             field.getAnnotations().stream()
                     .filter(a -> a.getNameAsString().equals("PermuteConst")
@@ -2695,7 +2695,7 @@ public class InlineGenerator {
      * types (outermost first, so innermost overrides outermost on name collision), evaluates each
      * fragment {@code value} with the current permutation context, and returns a name→evaluated-code map.
      */
-    private static java.util.Map<String, String> collectBodyFragments(
+    static java.util.Map<String, String> collectBodyFragments(
             TypeDeclaration<?> templateDecl, EvaluationContext ctx) {
         java.util.Deque<List<AnnotationExpr>> layers = new java.util.ArrayDeque<>();
         com.github.javaparser.ast.Node current = templateDecl.getParentNode().orElse(null);
@@ -2763,7 +2763,7 @@ public class InlineGenerator {
      * Substitutes {@code ${name}} fragment references in all {@code @PermuteBody} body attribute
      * strings on the given type declaration. Must be called BEFORE {@link PermuteBodyTransformer} runs.
      */
-    private static void applyBodyFragments(TypeDeclaration<?> classDecl,
+    static void applyBodyFragments(TypeDeclaration<?> classDecl,
             java.util.Map<String, String> fragments) {
         if (fragments.isEmpty())
             return;

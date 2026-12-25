@@ -266,9 +266,6 @@ public class PermuteMojo extends AbstractMojo {
         List<Map<String, Object>> allCombinations = PermuteConfig.buildAllCombinations(config);
 
         // Prefix check using full substring matching — consistent with APT processor.
-        // Skip when className has no static literals (all-variables case e.g. "${i}"):
-        // matches() returns false for those, but the appropriate error is a missing
-        // literal (caught as a JEXL evaluation error), not a match failure.
         AnnotationStringTemplate classNameTemplate = AnnotationStringAlgorithm.parse(config.className);
         if (!classNameTemplate.hasNoLiteral()
                 && !AnnotationStringAlgorithm.matches(classNameTemplate, templateClassName)) {
@@ -284,7 +281,37 @@ public class PermuteMojo extends AbstractMojo {
                     ": record templates require inline=true");
         }
 
-        for (Map<String, Object> vars : allCombinations) {
+        // Build generated class name set for @PermuteReturn boundary omission
+        Set<String> allGeneratedNames = new HashSet<>();
+        InlineGenerator.addNamesFromConfig(config, allGeneratedNames);
+
+        // Apply @PermuteFilter — drop combinations where any filter returns false
+        List<String> filterExprs = InlineGenerator.readFilterExpressions(entry.typeDecl());
+        final List<Map<String, Object>> filteredCombinations;
+        if (filterExprs.isEmpty()) {
+            filteredCombinations = allCombinations;
+        } else {
+            filteredCombinations = allCombinations.stream().filter(vars -> {
+                EvaluationContext filterCtx = new EvaluationContext(vars);
+                for (String expr : filterExprs) {
+                    try {
+                        if (!filterCtx.evaluateBoolean(expr))
+                            return false;
+                    } catch (Exception e) {
+                        System.err.println("[Permuplate] @PermuteFilter expression error (combination kept): "
+                                + expr + " — " + e.getMessage());
+                    }
+                }
+                return true;
+            }).collect(java.util.stream.Collectors.toList());
+        }
+
+        // Pre-compute whether the template has @PermuteExtends or @PermuteExtendsChain
+        boolean templateHasExtendsAnnotation = entry.typeDecl() instanceof ClassOrInterfaceDeclaration tcoid
+                && (InlineGenerator.hasPermuteExtendsAnnotation(tcoid)
+                    || InlineGenerator.hasPermuteExtendsChainAnnotation(tcoid));
+
+        for (Map<String, Object> vars : filteredCombinations) {
             EvaluationContext ctx = new EvaluationContext(vars);
             TypeDeclaration<?> typeDecl = entry.typeDecl().clone();
             if (typeDecl instanceof ClassOrInterfaceDeclaration coid)
@@ -296,15 +323,103 @@ public class PermuteMojo extends AbstractMojo {
             typeDecl.setName(newClassName);
             typeDecl.getConstructors().forEach(ctor -> ctor.setName(newClassName));
 
-            PermuteTypeParamTransformer.transform(typeDecl, ctx, null, null);
-            PermuteDeclrTransformer.transform(typeDecl, ctx, null);
-            PermuteParamTransformer.transform(typeDecl, ctx, null);
+            if (typeDecl instanceof ClassOrInterfaceDeclaration coid) {
+                // Phase 1: collect alpha letters before @PermuteTypeParam consumes method annotations
+                java.util.IdentityHashMap<MethodDeclaration, String> alphaLetters =
+                        InlineGenerator.collectAlphaLetters(coid, ctx);
 
-            // @PermuteAnnotation — add Java annotations to generated elements
-            org.mvel.permuplate.core.PermuteAnnotationTransformer.transform(
-                    typeDecl, ctx, null, null);
+                PermuteTypeParamTransformer.transform(typeDecl, ctx, null, null);
 
-            // Strip all Permuplate annotations (including @Permute, @PermuteAnnotation, etc.)
+                org.mvel.permuplate.core.PermuteSelfTransformer.transform(typeDecl);
+
+                // Capture post-G1 type parameter names for extends expansion
+                List<String> postG1TypeParams = new ArrayList<>();
+                coid.getTypeParameters().forEach(tp -> postG1TypeParams.add(tp.getNameAsString()));
+
+                // Phase 2: build alpha inference map now that class type params are expanded
+                java.util.IdentityHashMap<MethodDeclaration, String> alphaInference =
+                        InlineGenerator.buildAlphaInference(coid, alphaLetters);
+
+                org.mvel.permuplate.core.PermuteOmitTransformer.transform(typeDecl, ctx);
+
+                InlineGenerator.applyPermuteMethod(coid, ctx, config, vars, allGeneratedNames);
+
+                PermuteDeclrTransformer.transform(typeDecl, ctx, null);
+                PermuteParamTransformer.transform(typeDecl, ctx, null);
+
+                Set<String> explicitReturnMethods = InlineGenerator.collectExplicitReturnMethodNames(coid);
+                InlineGenerator.applyPermuteReturn(coid, ctx, allGeneratedNames, alphaInference);
+
+                InlineGenerator.applyInlineDefaultReturn(coid, ctx, allGeneratedNames);
+
+                InlineGenerator.applyImplicitInference(coid, ctx, allGeneratedNames, explicitReturnMethods);
+
+                org.mvel.permuplate.core.PermuteCaseTransformer.transform(typeDecl, ctx);
+                org.mvel.permuplate.core.PermuteSwitchArmTransformer.transform(typeDecl, ctx);
+                org.mvel.permuplate.core.PermuteValueTransformer.transform(typeDecl, ctx);
+                org.mvel.permuplate.core.PermuteStatementsTransformer.transform(typeDecl, ctx);
+
+                InlineGenerator.inferSuperCalls(coid, templateHasExtendsAnnotation);
+
+                java.util.Map<String, String> bodyFragments =
+                        InlineGenerator.collectBodyFragments(entry.typeDecl(), ctx);
+                InlineGenerator.applyBodyFragments(coid, bodyFragments);
+
+                org.mvel.permuplate.core.PermuteBodyTransformer.transform(typeDecl, ctx);
+
+                InlineGenerator.inferReturnFromBody(coid, allGeneratedNames);
+
+                org.mvel.permuplate.core.PermuteAnnotationTransformer.transform(
+                        typeDecl, ctx, null, null);
+                org.mvel.permuplate.core.PermuteThrowsTransformer.transform(
+                        typeDecl, ctx, null, null);
+
+                // @PermuteExtendsChain / @PermuteExtends / extends expansion
+                boolean hasExplicitPermuteExtends = InlineGenerator.hasPermuteExtendsAnnotation(coid);
+                boolean hasChain = !hasExplicitPermuteExtends
+                        && InlineGenerator.hasPermuteExtendsChainAnnotation(coid);
+                if (hasChain) {
+                    InlineGenerator.applyPermuteExtendsChain(coid, config, ctx);
+                }
+                boolean permuteExtendsApplied = hasExplicitPermuteExtends || hasChain;
+                InlineGenerator.applyPermuteExtendsAnnotation(coid, ctx);
+
+                if (!permuteExtendsApplied) {
+                    int templateEmbeddedNum = org.mvel.permuplate.core.AstUtils.firstEmbeddedNumber(templateClassName);
+                    int currentEmbeddedNum = org.mvel.permuplate.core.AstUtils.firstEmbeddedNumber(newClassName);
+                    if (templateEmbeddedNum >= 0 && currentEmbeddedNum >= 0) {
+                        InlineGenerator.applyExtendsExpansion(coid, templateClassName,
+                                templateEmbeddedNum, currentEmbeddedNum, postG1TypeParams);
+                    }
+                }
+            } else if (typeDecl instanceof EnumDeclaration) {
+                PermuteTypeParamTransformer.transform(typeDecl, ctx, null, null);
+                org.mvel.permuplate.core.PermuteOmitTransformer.transform(typeDecl, ctx);
+                PermuteDeclrTransformer.transform(typeDecl, ctx, null);
+                PermuteParamTransformer.transform(typeDecl, ctx, null);
+                org.mvel.permuplate.core.PermuteCaseTransformer.transform(typeDecl, ctx);
+                org.mvel.permuplate.core.PermuteSwitchArmTransformer.transform(typeDecl, ctx);
+                org.mvel.permuplate.core.PermuteValueTransformer.transform(typeDecl, ctx);
+                org.mvel.permuplate.core.PermuteStatementsTransformer.transform(typeDecl, ctx);
+
+                java.util.Map<String, String> enumBodyFragments =
+                        InlineGenerator.collectBodyFragments(entry.typeDecl(), ctx);
+                InlineGenerator.applyBodyFragments(typeDecl, enumBodyFragments);
+
+                org.mvel.permuplate.core.PermuteBodyTransformer.transform(typeDecl, ctx);
+                org.mvel.permuplate.core.PermuteEnumConstTransformer.transform(typeDecl, ctx);
+                org.mvel.permuplate.core.PermuteAnnotationTransformer.transform(
+                        typeDecl, ctx, null, null);
+                org.mvel.permuplate.core.PermuteThrowsTransformer.transform(
+                        typeDecl, ctx, null, null);
+            }
+
+            InlineGenerator.applySelfReturnInference(typeDecl);
+            InlineGenerator.applyPermuteConst(typeDecl, ctx);
+
+            // @PermuteImport — collect before stripping annotations
+            List<String> permuteImports = InlineGenerator.collectInlinePermuteImports(typeDecl, ctx);
+
             InlineGenerator.stripPermuteAnnotations(typeDecl);
 
             CompilationUnit generatedCu = new CompilationUnit();
@@ -313,6 +428,15 @@ public class PermuteMojo extends AbstractMojo {
                 if (!imp.getNameAsString().startsWith("org.mvel.permuplate"))
                     generatedCu.addImport(imp.clone());
             });
+
+            for (String importStr : permuteImports) {
+                boolean alreadyPresent = generatedCu.getImports().stream()
+                        .anyMatch(imp -> imp.getNameAsString().equals(importStr));
+                if (!alreadyPresent) {
+                    generatedCu.addImport(importStr);
+                }
+            }
+
             generatedCu.addType(typeDecl);
 
             String packageName = entry.cu().getPackageDeclaration()
@@ -323,8 +447,6 @@ public class PermuteMojo extends AbstractMojo {
         }
 
         // keepTemplate=true: write the template class itself (annotations stripped) as its own file.
-        // This is required when the template class is referenced directly by other code
-        // (e.g. NotScope is used by JoinBuilder alongside the generated ExistsScope).
         if (config.keepTemplate) {
             TypeDeclaration<?> templateDecl = entry.typeDecl().clone();
             if (templateDecl instanceof ClassOrInterfaceDeclaration coid)
