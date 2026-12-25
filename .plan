@@ -13,4 +13,4 @@ flyway-next-v: none
 status: drained
 
 ## Queue
-- [ ] mdproctor/permuplate#145 — Issue #145 ← done on issue-145-when-conditions-apt
+- [x] mdproctor/permuplate#145 — Issue #145 ← done on issue-145-when-conditions-apt
