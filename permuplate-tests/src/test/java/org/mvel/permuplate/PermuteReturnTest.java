@@ -114,6 +114,92 @@ public class PermuteReturnTest {
         assertThat(src2).contains("ForcedChain3");
     }
 
+    @Test
+    public void testAptRepeatableWhenSelection() {
+        // Two @PermuteReturn with when= conditions: first match wins.
+        // For i < 3: return Cond${i+1}
+        // For i == 3: return String (fallback)
+        var template = JavaFileObjects.forSourceString(
+                "org.mvel.permuplate.example.CondT",
+                """
+                        package org.mvel.permuplate.example;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteReturn;
+                        @Permute(varName="i", from="1", to="3", className="Cond${i}")
+                        public class CondT {
+                            @PermuteReturn(when="i < 3", className="Cond${i+1}", alwaysEmit=true)
+                            @PermuteReturn(className="String", typeArgs="", alwaysEmit=true)
+                            public Object next() { return null; }
+                        }
+                        """);
+
+        Compilation compilation = Compiler.javac()
+                .withProcessors(new PermuteProcessor())
+                .compile(template);
+
+        assertThat(compilation).succeeded();
+
+        // Cond1: when="i < 3" true → Cond2
+        String src1 = sourceOf(compilation
+                .generatedSourceFile("org.mvel.permuplate.example.Cond1").orElseThrow());
+        assertThat(src1).contains("Cond2 next()");
+
+        // Cond2: when="i < 3" true → Cond3
+        String src2 = sourceOf(compilation
+                .generatedSourceFile("org.mvel.permuplate.example.Cond2").orElseThrow());
+        assertThat(src2).contains("Cond3 next()");
+
+        // Cond3: when="i < 3" false → falls through to default → String
+        String src3 = sourceOf(compilation
+                .generatedSourceFile("org.mvel.permuplate.example.Cond3").orElseThrow());
+        assertThat(src3).contains("String next()");
+    }
+
+    @Test
+    public void testAptSingleWhenConditional() {
+        // Single @PermuteReturn with when= — method should stay with original return type
+        // when condition is false (not be removed)
+        var template = JavaFileObjects.forSourceString(
+                "org.mvel.permuplate.example.SingleCondT",
+                """
+                        package org.mvel.permuplate.example;
+                        import org.mvel.permuplate.Permute;
+                        import org.mvel.permuplate.PermuteReturn;
+                        import org.mvel.permuplate.PermuteBody;
+                        @Permute(varName="i", from="1", to="3", className="SingleCond${i}")
+                        public class SingleCondT {
+                            @PermuteReturn(when="i < 3", className="SingleCond${i+1}", alwaysEmit=true)
+                            @PermuteBody(when="i < 3", body="{ return new SingleCond${i+1}(); }")
+                            public Object next() { return null; }
+                            public void execute() {}
+                        }
+                        """);
+
+        Compilation compilation = Compiler.javac()
+                .withProcessors(new PermuteProcessor())
+                .compile(template);
+
+        assertThat(compilation).succeeded();
+
+        // SingleCond1: when true → SingleCond2 + body replaced
+        String src1 = sourceOf(compilation
+                .generatedSourceFile("org.mvel.permuplate.example.SingleCond1").orElseThrow());
+        assertThat(src1).contains("SingleCond2 next()");
+        assertThat(src1).contains("new SingleCond2()");
+
+        // SingleCond2: when true → SingleCond3 + body replaced
+        String src2 = sourceOf(compilation
+                .generatedSourceFile("org.mvel.permuplate.example.SingleCond2").orElseThrow());
+        assertThat(src2).contains("SingleCond3 next()");
+        assertThat(src2).contains("new SingleCond3()");
+
+        // SingleCond3: when false → original return type Object + original body
+        String src3 = sourceOf(compilation
+                .generatedSourceFile("org.mvel.permuplate.example.SingleCond3").orElseThrow());
+        assertThat(src3).containsMatch("Object\\s+next\\(\\)");
+        assertThat(src3).contains("execute()");
+    }
+
     // =========================================================================
     // Inline mode — implicit return type inference via InlineGenerator
     // =========================================================================
