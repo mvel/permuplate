@@ -14,4 +14,4 @@ status: active
 
 ## Queue
 - [x] mdproctor/permuplate#145 — Issue #145
-- [ ] mdproctor/permuplate#146 — @PermuteOmit: conditionally suppress a method at specific arity ← done on issue-146-permute-omit
+- [x] mdproctor/permuplate#146 — @PermuteOmit: conditionally suppress a method at specific arity ← done on issue-146-permute-omit
