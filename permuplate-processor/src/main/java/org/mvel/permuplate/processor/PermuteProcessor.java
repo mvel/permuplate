@@ -2006,12 +2006,12 @@ public class PermuteProcessor extends AbstractProcessor {
         }
     }
 
-    /** Extracts a named attribute value from a NormalAnnotationExpr, stripping quotes. Returns null if absent. */
     private record ReturnCfg(String className, String typeArgVarName, String typeArgFrom,
             String typeArgTo, String typeArgName, String typeArgs, String when,
             boolean alwaysEmit, String replaceLastTypeArgWith, String typeParam) {
     }
 
+    /** Extracts a named attribute value from a NormalAnnotationExpr, stripping quotes. Returns null if absent. */
     private static String getAnnAttr(NormalAnnotationExpr ann, String attrName) {
         for (MemberValuePair pair : ann.getPairs()) {
             if (pair.getNameAsString().equals(attrName)) {
