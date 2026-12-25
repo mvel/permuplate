@@ -1,7 +1,7 @@
 # Work Plan — issue-145-when-conditions-apt
 
 ## State
-branch: issue-146-permute-omit
+branch: 
 state: scaffolded
 project-sha: 
 date: 
@@ -13,5 +13,5 @@ flyway-next-v: none
 status: active
 
 ## Queue
-- [x] mdproctor/permuplate#145 — Issue #145 ← done on issue-145-when-conditions-apt
-- [ ] mdproctor/permuplate#146 — issue 146 ← active
+- [x] mdproctor/permuplate#145 — Issue #145
+- [ ] mdproctor/permuplate#146 — @PermuteOmit: conditionally suppress a method at specific arity ← done on issue-146-permute-omit
