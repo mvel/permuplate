@@ -157,8 +157,11 @@ public class PermuteReturnTest {
 
     @Test
     public void testAptSingleWhenConditional() {
-        // Single @PermuteReturn with when= — method should stay with original return type
-        // when condition is false (not be removed)
+        // Single @PermuteReturn with when= and @PermuteBody with when=.
+        // When condition is true: return type changed + body replaced.
+        // When condition is false: method removed (no fallback @PermuteReturn).
+        // @PermuteBody when=false is a no-op (body stays), but @PermuteReturn
+        // when=false causes method omission — same as boundary omission.
         var template = JavaFileObjects.forSourceString(
                 "org.mvel.permuplate.example.SingleCondT",
                 """
@@ -193,10 +196,10 @@ public class PermuteReturnTest {
         assertThat(src2).contains("SingleCond3 next()");
         assertThat(src2).contains("new SingleCond3()");
 
-        // SingleCond3: when false → original return type Object + original body
+        // SingleCond3: when false → method omitted (no fallback), execute() stays
         String src3 = sourceOf(compilation
                 .generatedSourceFile("org.mvel.permuplate.example.SingleCond3").orElseThrow());
-        assertThat(src3).containsMatch("Object\\s+next\\(\\)");
+        assertThat(src3).doesNotContain("next(");
         assertThat(src3).contains("execute()");
     }
 
