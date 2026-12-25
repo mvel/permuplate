@@ -1229,8 +1229,11 @@ public class PermuteProcessor extends AbstractProcessor {
             // applyPermuteReturnSimple removes the annotation from clones that had it, so we
             // check the original method before cloning.
             boolean originalHasExplicitReturn = method.getAnnotations().stream().anyMatch(
-                    a -> a.getNameAsString().equals("PermuteReturn")
-                            || a.getNameAsString().equals("org.mvel.permuplate.PermuteReturn"));
+                    a -> {
+                        String n = a.getNameAsString();
+                        return n.equals("PermuteReturn") || n.equals("org.mvel.permuplate.PermuteReturn")
+                                || n.equals("PermuteReturns") || n.equals("org.mvel.permuplate.PermuteReturns");
+                    });
 
             // Collect class-level declared type params for j-based growing-tip detection.
             // These are the type params of the CURRENT generated class (after @PermuteTypeParam
@@ -1376,27 +1379,61 @@ public class PermuteProcessor extends AbstractProcessor {
             TypeElement element,
             ClassOrInterfaceDeclaration classDecl) {
 
-        Optional<NormalAnnotationExpr> annOpt = method.getAnnotations().stream()
-                .filter(a -> {
-                    String n = a.getNameAsString();
-                    return (n.equals("PermuteReturn") || n.equals("org.mvel.permuplate.PermuteReturn"))
-                            && a instanceof NormalAnnotationExpr;
-                })
-                .map(a -> (NormalAnnotationExpr) a)
-                .findFirst();
+        // Collect all @PermuteReturn configs from direct or @PermuteReturns container
+        List<ReturnCfg> allCfgs = new ArrayList<>();
+        for (AnnotationExpr a : List.copyOf(method.getAnnotations())) {
+            String n = a.getNameAsString();
+            if (n.equals("PermuteReturns") || n.equals("org.mvel.permuplate.PermuteReturns")) {
+                if (a instanceof NormalAnnotationExpr normal) {
+                    for (MemberValuePair p : normal.getPairs()) {
+                        if (p.getNameAsString().equals("value")
+                                && p.getValue() instanceof com.github.javaparser.ast.expr.ArrayInitializerExpr arr) {
+                            for (com.github.javaparser.ast.expr.Expression v : arr.getValues()) {
+                                if (v instanceof NormalAnnotationExpr inner) {
+                                    allCfgs.add(readReturnCfg(inner));
+                                }
+                            }
+                        }
+                    }
+                }
+            } else if (n.equals("PermuteReturn") || n.equals("org.mvel.permuplate.PermuteReturn")) {
+                if (a instanceof NormalAnnotationExpr normal) {
+                    allCfgs.add(readReturnCfg(normal));
+                }
+            }
+        }
 
-        if (annOpt.isEmpty())
+        if (allCfgs.isEmpty())
             return;
 
-        NormalAnnotationExpr ann = annOpt.get();
-        String classNameTemplate = getAnnAttr(ann, "className");
-        String typeArgVarName = getAnnAttr(ann, "typeArgVarName");
-        String typeArgFrom = getAnnAttr(ann, "typeArgFrom");
-        String typeArgTo = getAnnAttr(ann, "typeArgTo");
-        String typeArgName = getAnnAttr(ann, "typeArgName");
-        String typeArgs = getAnnAttr(ann, "typeArgs");
-        String replaceLastTypeArgWith = getAnnAttr(ann, "replaceLastTypeArgWith");
+        // Selection: pick the first config whose when= evaluates to true
+        ReturnCfg selected = null;
+        for (ReturnCfg cfg : allCfgs) {
+            if (cfg.when() == null || cfg.when().isEmpty()) {
+                selected = cfg;
+                break;
+            }
+            try {
+                boolean matches = Boolean.parseBoolean(ctx.evaluate("${" + cfg.when() + "}"));
+                if (matches) {
+                    selected = cfg;
+                    break;
+                }
+            } catch (Exception ignored) {
+            }
+        }
 
+        // Remove all @PermuteReturn/@PermuteReturns annotations regardless of outcome
+        method.getAnnotations().removeIf(a -> {
+            String n = a.getNameAsString();
+            return n.equals("PermuteReturn") || n.equals("org.mvel.permuplate.PermuteReturn")
+                    || n.equals("PermuteReturns") || n.equals("org.mvel.permuplate.PermuteReturns");
+        });
+
+        if (selected == null)
+            return;
+
+        String classNameTemplate = selected.className();
         if (classNameTemplate == null || classNameTemplate.isEmpty())
             return;
 
@@ -1410,6 +1447,12 @@ public class PermuteProcessor extends AbstractProcessor {
                     element);
             return;
         }
+
+        String typeArgVarName = selected.typeArgVarName();
+        String typeArgFrom = selected.typeArgFrom();
+        String typeArgTo = selected.typeArgTo();
+        String typeArgs = selected.typeArgs();
+        String replaceLastTypeArgWith = selected.replaceLastTypeArgWith();
 
         // replaceLastTypeArgWith= — replaces the last type param in the return type
         if (replaceLastTypeArgWith != null && !replaceLastTypeArgWith.isEmpty()
@@ -1430,14 +1473,12 @@ public class PermuteProcessor extends AbstractProcessor {
                         "@PermuteReturn: cannot parse computed return type \"" + typeSrc
                                 + "\": " + e.getMessage(),
                         element);
-                return;
             }
-            method.getAnnotations().removeIf(a -> a == ann);
             return;
         }
 
         String returnTypeStr = buildReturnTypeStr(evaluatedClassName,
-                typeArgVarName, typeArgFrom, typeArgTo, typeArgName, typeArgs, ctx);
+                typeArgVarName, typeArgFrom, typeArgTo, selected.typeArgName(), typeArgs, ctx);
 
         try {
             method.setType(StaticJavaParser.parseType(returnTypeStr));
@@ -1446,11 +1487,7 @@ public class PermuteProcessor extends AbstractProcessor {
                     "@PermuteReturn: cannot parse computed return type \"" + returnTypeStr
                             + "\": " + e.getMessage(),
                     element);
-            return;
         }
-
-        // Remove @PermuteReturn annotation from the method
-        method.getAnnotations().removeIf(a -> a == ann);
     }
 
     /**
@@ -1468,19 +1505,33 @@ public class PermuteProcessor extends AbstractProcessor {
         java.util.IdentityHashMap<MethodDeclaration, String> result = new java.util.IdentityHashMap<>();
 
         classDecl.getMethods().forEach(method -> {
-            // Only fire when @PermuteReturn is present with no typeArgs
-            Optional<NormalAnnotationExpr> retAnnOpt = method.getAnnotations().stream()
-                    .filter(a -> {
-                        String n = a.getNameAsString();
-                        return (n.equals("PermuteReturn") || n.equals("org.mvel.permuplate.PermuteReturn"))
-                                && a instanceof NormalAnnotationExpr;
-                    })
-                    .map(a -> (NormalAnnotationExpr) a)
-                    .findFirst();
-            if (retAnnOpt.isEmpty())
+            // Only fire when @PermuteReturn is present with no typeArgs.
+            // Check both direct @PermuteReturn and @PermuteReturns container.
+            NormalAnnotationExpr firstRetAnn = null;
+            for (AnnotationExpr a : method.getAnnotations()) {
+                String n = a.getNameAsString();
+                if ((n.equals("PermuteReturn") || n.equals("org.mvel.permuplate.PermuteReturn"))
+                        && a instanceof NormalAnnotationExpr normal) {
+                    firstRetAnn = normal;
+                    break;
+                }
+                if ((n.equals("PermuteReturns") || n.equals("org.mvel.permuplate.PermuteReturns"))
+                        && a instanceof NormalAnnotationExpr container) {
+                    for (MemberValuePair p : container.getPairs()) {
+                        if (p.getNameAsString().equals("value")
+                                && p.getValue() instanceof com.github.javaparser.ast.expr.ArrayInitializerExpr arr
+                                && !arr.getValues().isEmpty()
+                                && arr.getValues().get(0) instanceof NormalAnnotationExpr inner) {
+                            firstRetAnn = inner;
+                        }
+                    }
+                    break;
+                }
+            }
+            if (firstRetAnn == null)
                 return;
-            String existingTypeArgs = getAnnAttr(retAnnOpt.get(), "typeArgs");
-            String existingTypeArgVarName = getAnnAttr(retAnnOpt.get(), "typeArgVarName");
+            String existingTypeArgs = getAnnAttr(firstRetAnn, "typeArgs");
+            String existingTypeArgVarName = getAnnAttr(firstRetAnn, "typeArgVarName");
             if ((existingTypeArgs != null && !existingTypeArgs.isEmpty())
                     || (existingTypeArgVarName != null && !existingTypeArgVarName.isEmpty()))
                 return; // explicit typeArgs — inference must not override
@@ -1975,13 +2026,16 @@ public class PermuteProcessor extends AbstractProcessor {
     // Extends expansion helpers
     // =========================================================================
 
-    /** Collects method keys that already have explicit @PermuteReturn (to exclude from inference). */
+    /** Collects method keys that already have explicit @PermuteReturn or @PermuteReturns (to exclude from inference). */
     private static java.util.Set<String> collectExplicitReturnMethods(
             com.github.javaparser.ast.body.TypeDeclaration<?> classDecl) {
         java.util.Set<String> keys = new java.util.HashSet<>();
         classDecl.getMethods().forEach(m -> m.getAnnotations().stream()
-                .filter(a -> a.getNameAsString().equals("PermuteReturn")
-                        || a.getNameAsString().equals("org.mvel.permuplate.PermuteReturn"))
+                .filter(a -> {
+                    String n = a.getNameAsString();
+                    return n.equals("PermuteReturn") || n.equals("org.mvel.permuplate.PermuteReturn")
+                            || n.equals("PermuteReturns") || n.equals("org.mvel.permuplate.PermuteReturns");
+                })
                 .findFirst()
                 .ifPresent(a -> keys.add(m.getNameAsString() + m.getParameters().toString())));
         return keys;
