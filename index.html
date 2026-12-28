@@ -20,6 +20,8 @@ description: "Permuplate turns one annotated Java class into a whole family: tup
         <br><br>
         With Permuplate you write one version in Java and mark the parts that grow.
         The build generates the others, fully typed.
+        <br><br>
+        <strong>It is not a runtime dependency.</strong> The annotations are gone once your code is compiled, and your users get plain Java classes.
       </p>
 
       <div class="hero-actions">
@@ -395,11 +397,11 @@ public interface Predicate1&lt;
           <p><a href="{{ '/docs/start/concepts/' | relative_url }}#what-is-checked-and-when">What is checked, and when</a></p>
         </div>
         <div class="feature-item">
-          <h3>Nothing left behind</h3>
+          <h3>No runtime dependency</h3>
           <p>
-            Generated files stay in <code>target/</code>, so there is nothing to commit. There is no run-time library.
+            The compiler drops the annotations, so your class files and your users never see Permuplate. Generated sources stay in <code>target/</code>, so there is nothing to commit.
           </p>
-          <p><a href="{{ '/docs/start/concepts/' | relative_url }}">Core concepts</a></p>
+          <p><a href="{{ '/docs/start/setup/' | relative_url }}#not-a-runtime-dependency">How that works</a></p>
         </div>
       </div>
     </div>
@@ -427,7 +429,7 @@ public interface Predicate1&lt;
           <ul>
             <li>You need two or three sizes and they will not change. Write them.</li>
             <li>All the arguments have one type. Use varargs or a list.</li>
-            <li>You need a stable release from Maven Central. Permuplate is an alpha, available from GitHub Packages or built from source.</li>
+            <li>You need a stable release. Permuplate is an alpha, and annotations may still change.</li>
           </ul>
         </div>
       </div>

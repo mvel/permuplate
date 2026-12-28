@@ -20,9 +20,15 @@ Permuplate supports Maven builds. The annotation processor is a standard one, so
 
 ## Get the artifacts
 
+<!-- released
+### From Maven Central
+
+The latest release is `PERMUPLATE_VERSION`. No repository settings are needed.
+-->
+
 ### From GitHub Packages
 
-Released versions are in GitHub Packages, and the latest is `1.0.0-alpha2`. GitHub asks you to log in even to download public packages. Create a personal access token with the `read:packages` scope and put it in `~/.m2/settings.xml`:
+Published versions are also listed on [GitHub Packages](https://github.com/orgs/mvel/packages?repo_name=permuplate). GitHub asks you to log in even to download public packages. Create a personal access token with the `read:packages` scope and put it in `~/.m2/settings.xml`:
 
 ```xml
 <settings>
@@ -57,7 +63,26 @@ Then add the repository to your `pom.xml`. The `id` must match:
 
 ### From source
 
-Clone the repository and run `mvn install -DskipTests`. The version is the one in the root `pom.xml`, currently `1.0.0-alpha1`.
+Clone the repository and run `mvn install -DskipTests`. The version is the one in the root `pom.xml`, which may be newer than the latest release.
+
+## Set the version
+
+The examples below use one property for the version:
+
+```xml
+<properties>
+  <permuplate.version>PERMUPLATE_VERSION</permuplate.version>
+</properties>
+```
+
+## Not a runtime dependency
+
+Permuplate is needed only while your code compiles:
+
+- The annotations exist only in source code. The compiler drops them, so no class file mentions Permuplate.
+- The annotation processor and the Maven plugin run during the build and are never on your class path.
+
+This is why `permuplate-annotations` has `provided` scope below. Maven then leaves it out of your application, and users of your library do not download it.
 
 ## Annotation processor
 

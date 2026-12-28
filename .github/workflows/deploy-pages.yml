@@ -3,6 +3,8 @@ name: Deploy Site to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 5 * * *"   # picks up a new release from Maven Central
   workflow_dispatch:
 
 permissions:
@@ -30,6 +32,20 @@ jobs:
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v4
+
+      - name: Find the latest release
+        run: |
+          url=https://repo1.maven.org/maven2/org/mvel/permuplate/permuplate-annotations/maven-metadata.xml
+          status=$(curl -sS --retry 5 --retry-all-errors -o metadata.xml -w '%{http_code}' "$url")
+          if [ "$status" = 200 ]; then
+            version=$(sed -n 's:.*<release>\(.*\)</release>.*:\1:p' metadata.xml)
+            test -n "$version"
+          elif [ "$status" != 404 ]; then
+            echo "Maven Central answered $status"; exit 1
+          fi
+          rm metadata.xml
+          echo "Latest release: ${version:-none, using pom.xml}"
+          echo "PERMUPLATE_VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Build with Jekyll
         run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"

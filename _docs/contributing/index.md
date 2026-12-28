@@ -45,6 +45,8 @@ bundle exec jekyll serve
 
 Link between pages with relative links to the `.md` file, such as `../how-to/tuples.md`. They work on GitHub, and the build turns them into website links.
 
+Write `PERMUPLATE_VERSION` where the version belongs. The site build replaces it with the latest release on Maven Central, or with the version in the root `pom.xml` if there is none. Text that depends on this goes between comments, explained in `_plugins/permuplate_version.rb`.
+
 Code samples are tested. `DocumentationSamplesTest` runs every marked sample through Permuplate, compiles it, and compares generated code with what the page shows. Put a comment on the line above a code block to mark it:
 
 | Comment | Meaning |

@@ -7,9 +7,14 @@ description: What state the project is in, what it does not do, and when not to 
 
 ## Status
 
-Permuplate is an **alpha**. The latest published version is `1.0.0-alpha2`. Annotations may still change between versions.
+Permuplate is an **alpha**. Annotations may still change between versions.
 
-- It is not on Maven Central. See [Set up your build](../start/setup.md#get-the-artifacts).
+<!-- unreleased -->
+- It is not on Maven Central yet. See [Set up your build](../start/setup.md#get-the-artifacts).
+<!-- /unreleased -->
+<!-- released
+- The latest release on Maven Central is `PERMUPLATE_VERSION`.
+-->
 - It is built and tested on Java 21, and the generated code targets the Java version you compile for, 17 or later.
 - Maven is the only build tool we support.
 - It is used in the build of [MVEL3](../in-use/mvel.md), also an alpha.

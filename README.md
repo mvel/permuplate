@@ -6,13 +6,15 @@ Java has `Predicate` and `BiPredicate`, and then stops. A library that needs typ
 
 With Permuplate you write one of them in Java and mark the parts that grow. The build generates the others.
 
+**It is not a runtime dependency.** The compiler drops the annotations, and your users get plain Java classes.
+
 Permuplate is part of the [MVEL](https://github.com/mvel/mvel) family. MVEL3 uses it to generate its tuples, functional interfaces and OOPath builders. It does not depend on MVEL and works in any Java project.
 
 - [Website](https://mvel.github.io/permuplate/)
 - [Getting started](https://mvel.github.io/permuplate/docs/start/getting-started/)
 - [All documentation](https://mvel.github.io/permuplate/docs/)
 
-> **Alpha.** Annotations may still change. Not yet on Maven Central.
+> **Alpha.** Annotations may still change.
 
 ## Example
 
@@ -60,7 +62,7 @@ Nothing marked the call `test(a)`. It became `test(a, b, c)` because calls follo
 
 ## Quick start
 
-Build it into your local Maven repository:
+To try the latest code, build it into your local Maven repository:
 
 ```bash
 git clone https://github.com/mvel/permuplate.git
@@ -70,13 +72,13 @@ git clone https://github.com/mvel/permuplate.git
 mvn -f permuplate/pom.xml install -DskipTests
 ```
 
-Then add this to your project:
+[Getting started](https://mvel.github.io/permuplate/docs/start/getting-started/) shows the current version. Set it as the property `permuplate.version`, and add this to your project:
 
 ```xml
 <dependency>
   <groupId>org.mvel.permuplate</groupId>
   <artifactId>permuplate-annotations</artifactId>
-  <version>1.0.0-alpha1</version>
+  <version>${permuplate.version}</version>
   <scope>provided</scope>
 </dependency>
 ```
@@ -91,7 +93,7 @@ Then add this to your project:
       <path>
         <groupId>org.mvel.permuplate</groupId>
         <artifactId>permuplate-processor</artifactId>
-        <version>1.0.0-alpha1</version>
+        <version>${permuplate.version}</version>
       </path>
     </annotationProcessorPaths>
   </configuration>
@@ -100,7 +102,7 @@ Then add this to your project:
 
 Put the example above in `src/main/java/demo/Predicate1.java` and compile. The results are in `target/generated-sources/annotations`.
 
-[Getting started](https://mvel.github.io/permuplate/docs/start/getting-started/) goes through this step by step. Published packages are covered in [Set up your build](https://mvel.github.io/permuplate/docs/start/setup/).
+The same page goes through this step by step. Published packages are covered in [Set up your build](https://mvel.github.io/permuplate/docs/start/setup/).
 
 ## APT vs Maven Plugin
 

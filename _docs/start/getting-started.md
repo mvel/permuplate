@@ -11,6 +11,7 @@ You need Java 17 or later and Maven.
 
 ## 1. Get Permuplate
 
+<!-- unreleased -->
 Permuplate is an alpha release and is not on Maven Central. The quickest way to try it is to build it into your local Maven repository:
 
 ```bash
@@ -21,7 +22,11 @@ git clone https://github.com/mvel/permuplate.git
 mvn -f permuplate/pom.xml install -DskipTests
 ```
 
-That installs version `1.0.0-alpha1`. To use the published packages instead, see [Set up your build](setup.md).
+That installs version `PERMUPLATE_VERSION`. To use the published packages instead, see [Set up your build](setup.md).
+<!-- /unreleased -->
+<!-- released
+There is nothing to install: Maven downloads Permuplate from Maven Central. The latest release is `PERMUPLATE_VERSION`, an alpha.
+-->
 
 ## 2. Create a project
 
@@ -32,12 +37,12 @@ Make a new folder with this `pom.xml`:
   <modelVersion>4.0.0</modelVersion>
   <groupId>demo</groupId>
   <artifactId>predicates</artifactId>
-  <version>1.0-SNAPSHOT</version>
+  <version>1</version>
 
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <permuplate.version>1.0.0-alpha1</permuplate.version>
+    <permuplate.version>PERMUPLATE_VERSION</permuplate.version>
   </properties>
 
   <dependencies>
@@ -70,7 +75,7 @@ Make a new folder with this `pom.xml`:
 </project>
 ```
 
-The annotations have `provided` scope because nothing from Permuplate is needed at run time.
+Permuplate is [not a runtime dependency](setup.md#not-a-runtime-dependency). The compiler drops the annotations, so they have `provided` scope and never reach your application.
 
 ## 3. Write one interface by hand
 
