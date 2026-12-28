@@ -45,7 +45,7 @@ Only arguments of calls are expanded. `f(a)` becomes `f(a, b, c)`, but `a + 1`, 
 | `name string "" has no static literal` | `@PermuteDeclr` on a constructor parameter needs a `name`. |
 | `invalid range: from=… is greater than to=…` | Nothing would be generated. Check the two ends. |
 | `from/to expression failed to evaluate: … is undefined` | A name in the range is not set. See [Set the range from outside](configure.md#set-the-range-from-outside). |
-| `Expression did not evaluate to a number` | The value is text. Write `${name * 1}`, and do not use `max` as a name. |
+| `Expression did not evaluate to a number` | The value is not a whole number. Check what `strings`, `-D` or `-A` gives the name. |
 | `@PermuteFilter eliminates all permutations in the range` | No value passes the filter. |
 | `inline = true requires permuplate-maven-plugin` | Nested results need the [Maven plugin](../start/setup.md#maven-plugin). |
 | `@PermuteSource requires the Maven plugin` | As above. |

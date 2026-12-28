@@ -29,12 +29,14 @@ Each attribute must be a single string literal. Text blocks and strings joined w
 | the `varName` of `@Permute` | a number, or text when `values` is used |
 | the `varName` of each `@PermuteVar` | the same |
 | the `varName` of an inner annotation | only inside that annotation, or for `@PermuteMethod` the whole method |
-| `strings` entries | `"key=value"` on `@Permute`; always text |
+| `strings` entries | `"key=value"` on `@Permute` |
 | `macros` entries | evaluated for each arity, in order |
-| `-Apermuplate.name=value` | compiler arguments; annotation processor only; text |
-| `-Dpermuplate.name=value` | system properties; annotation processor only for ranges; text |
+| `-Apermuplate.name=value` | compiler arguments; annotation processor only |
+| `-Dpermuplate.name=value` | system properties |
 
 If the same name is set more than once, `strings` wins, then `-A`, then `-D`.
+
+A value from `strings`, `-A` or `-D` is a number if it is a plain whole number such as `8` or `-2`. Anything else, `007` and `1.5` included, is text.
 
 ## Functions
 
@@ -59,4 +61,4 @@ The `style` of `typeArgList`:
 
 Any style other than `alpha` or `lower` is used as a prefix.
 
-These seven names are taken. A variable, string or macro called `max`, for example, is replaced by the function without a warning.
+A value may have the same name as a function. `max` is then the value and `max(a, b)` is still the function.

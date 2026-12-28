@@ -57,7 +57,7 @@ Requires Maven modules built first (`mvn install`) — the plugin depends on `pe
 
 29 annotations in `permuplate-annotations/`. For per-annotation API detail and usage examples, see [_docs/reference/annotations.md](_docs/reference/annotations.md).
 
-**`from`/`to` are JEXL expression strings**, not int literals — `"3"`, `"${i-1}"`, `"${maxArity * 1}"` are all valid. Named constants resolve in priority order: system properties (`-Dpermuplate.*`) < APT options (`-Apermuplate.*`, APT only) < annotation `strings`. Values from outside and `strings` are text: a range needs `${name * 1}`, `max` is taken by the built-in function, and the Maven plugin does not apply `-D` to ranges. See [_docs/how-to/configure.md](_docs/how-to/configure.md).
+**`from`/`to` are JEXL expression strings**, not int literals — `"3"`, `"${i-1}"`, `"${max}"` are all valid. Named constants resolve in priority order: system properties (`-Dpermuplate.*`) < APT options (`-Apermuplate.*`, APT only) < annotation `strings`. Plain whole numbers from outside and `strings` are Integers; other values are text. A value may share its name with a built-in function (`max(max, 2)`). See [_docs/how-to/configure.md](_docs/how-to/configure.md).
 
 ---
 

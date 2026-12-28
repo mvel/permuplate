@@ -153,13 +153,30 @@ public final class PermuteConfig {
      * {@code from}/{@code to} independently for validation.
      */
     public static Map<String, Object> buildBaseVars(PermuteConfig config, Map<String, Object> externalProps) {
-        Map<String, Object> base = new LinkedHashMap<>(externalProps);
+        Map<String, Object> base = new LinkedHashMap<>();
+        externalProps.forEach((name, value) -> base.put(name, numberIfWhole(value)));
         for (String entry : config.strings) {
             int sep = entry.indexOf('=');
             if (sep >= 0)
-                base.put(entry.substring(0, sep).trim(), entry.substring(sep + 1));
+                base.put(entry.substring(0, sep).trim(), numberIfWhole(entry.substring(sep + 1)));
         }
         return base;
+    }
+
+    /**
+     * Turns the text of a plain whole number into an {@code Integer}, so that a named value
+     * can be a range bound and {@code ${max + 1}} adds instead of joining text. A value that
+     * would not print the same way again ({@code 007}, {@code 1.5}) stays text.
+     */
+    private static Object numberIfWhole(Object value) {
+        if (value instanceof String s && s.matches("0|-?[1-9]\\d{0,9}")) {
+            try {
+                return Integer.valueOf(s);
+            } catch (NumberFormatException tooLarge) {
+                return value;
+            }
+        }
+        return value;
     }
 
     /**
@@ -179,12 +196,7 @@ public final class PermuteConfig {
     public static List<Map<String, Object>> buildAllCombinations(
             PermuteConfig config, Map<String, Object> externalProps) {
         // Build the base context: external props + annotation strings (strings win)
-        Map<String, Object> baseVars = new LinkedHashMap<>(externalProps);
-        for (String entry : config.strings) {
-            int sep = entry.indexOf('=');
-            if (sep >= 0)
-                baseVars.put(entry.substring(0, sep).trim(), entry.substring(sep + 1));
-        }
+        Map<String, Object> baseVars = buildBaseVars(config, externalProps);
         // Start with the primary variable's range (string-set or integer)
         List<Map<String, Object>> result = new ArrayList<>();
         if (config.values.length > 0) {

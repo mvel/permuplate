@@ -1,5 +1,6 @@
 package org.mvel.permuplate.core;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -226,6 +227,14 @@ public class EvaluationContext {
             "max", JEXL_MAX,
             "min", JEXL_MIN);
 
+    /** Prefix under which a built-in function is also registered; see {@link #expression}. */
+    private static final String FUNCTION_PREFIX = "__fn_";
+
+    /** A quoted string, or a call of a built-in function (not a method such as {@code s.max()}). */
+    private static final Pattern STRING_OR_CALL = Pattern.compile(
+            "'(?:\\\\.|[^'\\\\])*'|\"(?:\\\\.|[^\"\\\\])*\"|(?<![\\w.$])("
+                    + String.join("|", JEXL_FUNCTIONS.keySet()) + ")(?=\\s*\\()");
+
     private final Map<String, Object> variables;
 
     /**
@@ -261,12 +270,28 @@ public class EvaluationContext {
      * {@code typeArgList}, {@code max}, {@code min}) pre-loaded as JEXL lambdas,
      * and the {@code __throwHelper} used by those lambdas to raise
      * {@link IllegalArgumentException} for error conditions (unknown style, out-of-range n).
-     * The static {@link #JEXL_FUNCTIONS} map is merged in once per call.
+     * Variables win over functions of the same name; {@link #expression} keeps the functions callable.
      */
     private MapContext buildJexlContext() {
-        Map<String, Object> vars = new HashMap<>(variables);
-        vars.putAll(JEXL_FUNCTIONS);
+        Map<String, Object> vars = new HashMap<>(JEXL_FUNCTIONS);
+        vars.putAll(variables);
+        JEXL_FUNCTIONS.forEach((name, function) -> vars.put(FUNCTION_PREFIX + name, function));
+        vars.put("__throwHelper", JEXL_THROW_HELPER);
         return new MapContext(vars);
+    }
+
+    /**
+     * Creates the JEXL expression. JEXL keeps variables and functions under one set of names,
+     * so a variable called {@code max} would hide the function. When a variable has the name
+     * of a built-in function, calls are pointed at the function's prefixed name:
+     * {@code max(max, 2)} is the larger of the variable {@code max} and 2.
+     */
+    private JexlExpression expression(String expr) {
+        if (Collections.disjoint(variables.keySet(), JEXL_FUNCTIONS.keySet()))
+            return JEXL.createExpression(expr);
+        String calls = STRING_OR_CALL.matcher(expr).replaceAll(m -> Matcher.quoteReplacement(
+                m.group(1) == null ? m.group() : FUNCTION_PREFIX + m.group(1)));
+        return JEXL.createExpression(calls);
     }
 
     /**
@@ -282,7 +307,7 @@ public class EvaluationContext {
         MapContext jexlCtx = buildJexlContext();
         while (m.find()) {
             String expr = m.group(1).trim();
-            JexlExpression jexlExpr = JEXL.createExpression(expr);
+            JexlExpression jexlExpr = expression(expr);
             Object result = jexlExpr.evaluate(jexlCtx);
             m.appendReplacement(sb, Matcher.quoteReplacement(String.valueOf(result)));
         }
@@ -307,7 +332,7 @@ public class EvaluationContext {
         if (expr.startsWith("${") && expr.endsWith("}") && expr.indexOf("${", 2) < 0) {
             String inner = expr.substring(2, expr.length() - 1).trim();
             MapContext jexlCtx = buildJexlContext();
-            return JEXL.createExpression(inner).evaluate(jexlCtx);
+            return expression(inner).evaluate(jexlCtx);
         }
         // Multi-segment or plain string — fall back to string interpolation.
         return evaluate(template);
@@ -331,7 +356,7 @@ public class EvaluationContext {
         // e.g. "${i} != 4" → "i != 4"; "${i} != ${j}" → "i != j"; "${i != 4}" → "i != 4"
         String expr = INTERPOLATION.matcher(expression.trim()).replaceAll("$1");
         MapContext jexlCtx = buildJexlContext();
-        Object result = JEXL.createExpression(expr).evaluate(jexlCtx);
+        Object result = expression(expr).evaluate(jexlCtx);
         if (result instanceof Boolean b)
             return b;
         throw new IllegalArgumentException(
@@ -350,7 +375,7 @@ public class EvaluationContext {
             expr = expr.substring(2, expr.length() - 1).trim();
         }
         MapContext jexlCtx = buildJexlContext();
-        Object result = JEXL.createExpression(expr).evaluate(jexlCtx);
+        Object result = expression(expr).evaluate(jexlCtx);
         if (result instanceof Number) {
             return ((Number) result).intValue();
         }

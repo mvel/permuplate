@@ -263,7 +263,7 @@ public class PermuteMojo extends AbstractMojo {
     private void generateTopLevel(SourceScanner.AnnotatedType entry, PermuteConfig config)
             throws Exception {
         String templateClassName = entry.typeDecl().getNameAsString();
-        List<Map<String, Object>> allCombinations = PermuteConfig.buildAllCombinations(config);
+        List<Map<String, Object>> allCombinations = PermuteConfig.buildAllCombinations(config, externalProperties);
 
         // Prefix check using full substring matching — consistent with APT processor.
         AnnotationStringTemplate classNameTemplate = AnnotationStringAlgorithm.parse(config.className);
@@ -474,7 +474,7 @@ public class PermuteMojo extends AbstractMojo {
     private void generateInline(SourceScanner.AnnotatedType entry, PermuteConfig config)
             throws Exception {
         config = InlineGenerator.mergeContainerMacros(config, entry.typeDecl());
-        List<Map<String, Object>> allCombinations = PermuteConfig.buildAllCombinations(config);
+        List<Map<String, Object>> allCombinations = PermuteConfig.buildAllCombinations(config, externalProperties);
         CompilationUnit outputCu = InlineGenerator.generate(
                 entry.cu(), entry.typeDecl(), config, allCombinations);
 
@@ -549,7 +549,7 @@ public class PermuteMojo extends AbstractMojo {
             // may come from a previously-generated (stripped) CU when processing the second
             // template in a chained group.
             config = InlineGenerator.mergeContainerMacros(config, entry.typeDecl());
-            java.util.List<java.util.Map<String, Object>> allCombinations = PermuteConfig.buildAllCombinations(config);
+            java.util.List<java.util.Map<String, Object>> allCombinations = PermuteConfig.buildAllCombinations(config, externalProperties);
             // Inject mixin methods before generate() so they participate in the full pipeline.
             InlineGenerator.injectMixinMethods(currentTemplate, allTemplateCus);
             currentCu = InlineGenerator.generate(currentCu, currentTemplate, config, allCombinations);
@@ -600,7 +600,7 @@ public class PermuteMojo extends AbstractMojo {
         }
         validateConfig(config, entry.sourceFile().toString());
 
-        List<Map<String, Object>> allCombinations = PermuteConfig.buildAllCombinations(config);
+        List<Map<String, Object>> allCombinations = PermuteConfig.buildAllCombinations(config, externalProperties);
         EvaluationContext firstCtx = new EvaluationContext(allCombinations.get(0));
         String outputClassName = firstCtx.evaluate(config.className);
 
@@ -710,7 +710,7 @@ public class PermuteMojo extends AbstractMojo {
                         new String[0], new PermuteVarConfig[0],
                         true, false);
 
-                List<Map<String, Object>> combos = PermuteConfig.buildAllCombinations(syntheticConfig);
+                List<Map<String, Object>> combos = PermuteConfig.buildAllCombinations(syntheticConfig, externalProperties);
                 CompilationUnit outputCu = InlineGenerator.generate(workCu, workTd, syntheticConfig, combos);
 
                 String packageName = cu.getPackageDeclaration()

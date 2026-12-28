@@ -28,10 +28,8 @@ import java.lang.annotation.Target;
 public @interface PermuteBodyFragment {
     /**
      * Reference key used as {@code ${name}} in {@link PermuteBody#body()}.
-     * Must not clash with JEXL built-in function names ({@code alpha}, {@code lower},
-     * {@code typeArgList}, {@code capitalize}, {@code decapitalize}, {@code max},
-     * {@code min}) or loop variable names — such names are silently overwritten by
-     * the JEXL context after fragment substitution.
+     * Must not be the name of a loop variable, string or macro: {@code ${name}} is replaced
+     * by the fragment before expressions are evaluated.
      */
     String name();
 

@@ -20,7 +20,6 @@ Permuplate is an **alpha**. The latest published version is `1.0.0-alpha2`. Anno
 - `alpha` and `lower` stop at 26.
 - Annotation text must be a single string literal, and expressions in it are checked only by building.
 - Text in `@PermuteBody` is not checked until the generated class is compiled.
-- Values set with `-D` cannot set a range in the Maven plugin.
 - Related families, such as a function and its partially applied form, need `@PermuteReturn` and `@PermuteBody` by hand. See [issue 143](https://github.com/mvel/permuplate/issues/143).
 
 ## When not to use it

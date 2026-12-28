@@ -7,34 +7,29 @@ description: Give names to long expressions, and set the largest arity from the 
 
 ## Set the range from outside
 
-This works with the **annotation processor** only. Use a name in the range, and multiply it by one:
+Use a name in the range:
 
 ```java
-@Permute(varName = "i", from = "2", to = "${maxArity * 1}", className = "Tuple${i}")
+@Permute(varName = "i", from = "2", to = "${max}", className = "Tuple${i}")
 ```
 
 Then set it on the command line:
 
 ```bash
-mvn compile -Dpermuplate.maxArity=8
+mvn compile -Dpermuplate.max=8
 ```
 
-Or fix it in the `pom.xml` with a compiler argument:
+This works with the annotation processor and with the Maven plugin. With the **annotation processor** you can also fix it in the `pom.xml`, as a compiler argument:
 
 ```xml
 <compilerArgs>
-  <arg>-Apermuplate.maxArity=8</arg>
+  <arg>-Apermuplate.max=8</arg>
 </compilerArgs>
 ```
 
-The part after `permuplate.` is the name to use. If both are given, `-A` wins. If neither is, the build fails with an error on the annotation.
+The part after `permuplate.` is the name to use. If both are given, `-A` wins. If neither is, the build fails with an error.
 
-Two details matter in the current alpha:
-
-- **Why `* 1`?** Values from outside arrive as text, and a range must be a number. The arithmetic converts it.
-- **Do not use the name `max`.** That is a [built-in function](../reference/expressions.md#functions), and the built-in one wins.
-
-With the Maven plugin, `-Dpermuplate.*` values do not reach the range yet. Write the limit in the annotation.
+A whole number is a number in expressions, so `${max + 1}` adds. Any other value is text.
 
 ## Fixed names
 
@@ -72,6 +67,6 @@ public interface Fun1<
 }
 ```
 
-A macro must not share its name with a [built-in function](../reference/expressions.md#functions), because the built-in one wins without a warning. A macro that cannot be evaluated is skipped, and the error appears where it is used.
+A macro that cannot be evaluated is skipped, and the error appears where it is used.
 
 With the Maven plugin you can also share macros between nested templates with [`@PermuteMacros`](../reference/annotations.md#permutemacros), pieces of body text with [`@PermuteBodyFragment`](../reference/annotations.md#permutebodyfragment), and whole methods with [`@PermuteMixin`](../reference/annotations.md#permutemixin).
