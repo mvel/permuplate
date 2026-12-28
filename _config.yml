@@ -1,5 +1,5 @@
 title: Permuplate
-description: "Write one arity as ordinary Java and generate the rest: tuples, functional interfaces and typed builders. Part of the MVEL family."
+description: "Write one class as ordinary Java and generate the rest: tuples, functional interfaces and typed builders. Part of the MVEL family."
 baseurl: "/permuplate"
 url: "https://mvel.github.io"
 author: Mark Proctor

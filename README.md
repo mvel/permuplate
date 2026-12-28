@@ -1,6 +1,6 @@
 # Permuplate
 
-**Write one arity. Generate the rest.**
+**Write one class. Generate the rest.**
 
 Java has `Predicate` and `BiPredicate`, and then stops. A library that needs typed tuples, functions or builders of every size ends up with many nearly identical classes, kept in step by hand.
 
