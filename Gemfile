@@ -8,4 +8,5 @@ gem "ostruct"
 
 group :jekyll_plugins do
   gem "jekyll-feed", "~> 0.17"
+  gem "jekyll-relative-links", "~> 0.7"
 end

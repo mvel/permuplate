@@ -87,3 +87,13 @@ Prioritised list of improvements beyond the current feature set. Updated 2026-04
 - **Runtime bytecode generation** — contradicts the core value proposition (compile-time, IDE-navigable, zero runtime dep)
 - **External template files (Freemarker, Mustache)** — contradicts the core value proposition (template must be valid, compilable Java)
 - **`@PermuteCase` guard condition** — integer case labels (`case 1:`, `case 2 ->`) cannot have guards in Java 21+. Guards are only valid for pattern labels (`case Integer n when guard ->`). Use `@PermuteSwitchArm` which already has `when=` for guarded pattern cases.
+
+---
+
+## Tooling and distribution
+
+Moved here from the former `OVERVIEW.md`.
+
+- **Gradle support.** Only Maven is supported and tested today.
+- **VS Code extension.** Parked (issue #4). The `permuplate-ide-support` algorithm is ready; a TypeScript port is needed. See `permuplate-ide-support/DESIGN.md`.
+- **Maven Central.** Today the artifacts are in GitHub Packages only.

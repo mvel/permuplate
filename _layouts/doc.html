@@ -1,34 +1,44 @@
 ---
 layout: default
 ---
-<article class="post-content">
-  <div class="container" style="max-width:860px;padding-top:var(--space-xl);padding-bottom:var(--space-xl)">
-    <div style="margin-bottom:var(--space-lg)">
-      <a href="{{ '/docs/' | relative_url }}" style="font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--orange);text-decoration:none">← Documentation</a>
-    </div>
-    <div class="post-body">
+{%- assign section_ids = "start,how-to,in-use,reference,contributing" | split: "," -%}
+{%- assign section_names = "Start here,How-to guides,In use,Reference,Contributing" | split: "," -%}
+{%- assign prev_page = nil -%}{%- assign next_page = nil -%}{%- assign seen = false -%}{%- assign last = nil -%}
+{%- for id in section_ids -%}
+  {%- assign pages = site.docs | where: "section", id | sort: "order" -%}
+  {%- for d in pages -%}
+    {%- if seen and next_page == nil -%}{%- assign next_page = d -%}{%- endif -%}
+    {%- if d.url == page.url -%}{%- assign seen = true -%}{%- assign prev_page = last -%}{%- endif -%}
+    {%- assign last = d -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- capture menu -%}
+<ul class="docs-menu">
+  <li><a href="{{ '/docs/' | relative_url }}">All documentation</a></li>
+  {% for id in section_ids %}
+  <li><span class="docs-menu-title">{{ section_names[forloop.index0] }}</span>
+    <ul>
+      {% assign pages = site.docs | where: "section", id | sort: "order" %}
+      {% for d in pages %}<li><a href="{{ d.url | relative_url }}"{% if d.url == page.url %} aria-current="page"{% endif %}>{{ d.title }}</a></li>
+      {% endfor %}{% if id == "contributing" %}<li><a href="{{ '/docs/contributing/architecture/' | relative_url }}"{% if page.path == "ARCHITECTURE.md" %} aria-current="page"{% endif %}>Architecture</a></li>{% endif %}
+    </ul>
+  </li>
+  {% endfor %}
+</ul>
+{%- endcapture -%}
+<div class="docs-shell">
+  <nav class="docs-sidebar" aria-label="Documentation">{{ menu }}</nav>
+  <main class="docs-main">
+    <details class="docs-menu-mobile"><summary>Documentation menu</summary>{{ menu }}</details>
+    <article class="docs-body">
+      {% if page.section %}<h1>{{ page.title }}</h1>
+      <p class="docs-lead">{{ page.description }}</p>{% endif %}
       {{ content }}
+    </article>
+    <div class="docs-pager">
+      {% if prev_page %}<a href="{{ prev_page.url | relative_url }}" rel="prev"><span>Previous</span>{{ prev_page.title }}</a>{% endif %}
+      {% if next_page %}<a href="{{ next_page.url | relative_url }}" rel="next"><span>Next</span>{{ next_page.title }}</a>{% endif %}
     </div>
-  </div>
-</article>
-
-<style>
-  .post-body h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin-bottom: var(--space-lg); line-height: 1.1; }
-  .post-body h2 { font-size: 1.4rem; margin-top: var(--space-xl); margin-bottom: var(--space-md); color: var(--fg); border-top: 1px solid var(--rule); padding-top: var(--space-lg); }
-  .post-body h3 { font-size: 1.1rem; margin-top: var(--space-lg); margin-bottom: var(--space-sm); color: var(--fg); }
-  .post-body h4 { font-size: 0.95rem; margin-top: var(--space-md); margin-bottom: var(--space-sm); color: var(--orange); font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
-  .post-body p { color: var(--muted); line-height: 1.75; margin-bottom: var(--space-md); font-size: 0.95rem; }
-  .post-body pre { background: var(--plate); border: 1px solid var(--rule); padding: var(--space-md); overflow-x: auto; margin-bottom: var(--space-md); }
-  .post-body code { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; }
-  .post-body p code { color: var(--orange); background: var(--plate); padding: 1px 5px; }
-  .post-body ul, .post-body ol { color: var(--muted); line-height: 1.75; margin-bottom: var(--space-md); padding-left: 1.5rem; font-size: 0.95rem; }
-  .post-body li { margin-bottom: 0.3rem; }
-  .post-body blockquote { border-left: 3px solid var(--orange); padding-left: var(--space-md); margin: var(--space-lg) 0; color: var(--muted); font-style: italic; }
-  .post-body hr { border: none; border-top: 1px solid var(--rule); margin: var(--space-xl) 0; }
-  .post-body strong { color: var(--fg); }
-  .post-body img { max-width: 100%; height: auto; margin: var(--space-lg) 0; }
-  .post-body table { width: 100%; border-collapse: collapse; margin-bottom: var(--space-lg); font-size: 0.88rem; }
-  .post-body th { font-family: 'Barlow Condensed', sans-serif; font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--orange); border-bottom: 1px solid var(--rule); padding: var(--space-sm) var(--space-md); text-align: left; }
-  .post-body td { border-bottom: 1px solid var(--rule); padding: var(--space-sm) var(--space-md); color: var(--muted); vertical-align: top; }
-  .post-body td code { font-size: 0.78rem; }
-</style>
+    <p class="docs-edit"><a href="https://github.com/mvel/permuplate/edit/main/{{ page.path }}">Suggest a change to this page</a></p>
+  </main>
+</div>

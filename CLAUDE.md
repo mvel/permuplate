@@ -4,7 +4,7 @@
 
 **Type:** java
 
-This file gives future Claude sessions everything needed to contribute to Permuplate without re-deriving the architecture from scratch. Read this first, then consult [OVERVIEW.md](OVERVIEW.md) for the annotation API reference, [ARCHITECTURE.md](ARCHITECTURE.md) for the transformation pipeline, module structure, and test coverage map, and [DECISIONS.md](DECISIONS.md) for non-obvious implementation decisions and past bugs. See [README.md](README.md) for the user-facing picture.
+This file gives future Claude sessions everything needed to contribute to Permuplate without re-deriving the architecture from scratch. Read this first, then consult [_docs/reference/annotations.md](_docs/reference/annotations.md) for the annotation reference, [ARCHITECTURE.md](ARCHITECTURE.md) for the transformation pipeline, module structure, and test coverage map, and [DECISIONS.md](DECISIONS.md) for non-obvious implementation decisions and past bugs. See [README.md](README.md) for the user-facing picture.
 
 ---
 
@@ -14,7 +14,7 @@ This file gives future Claude sessions everything needed to contribute to Permup
 
 The key insight: **the template is valid, compilable Java**. The IDE can navigate it, refactor it, and type-check it. No external script. No committed generated files. No separate build step.
 
-This is genuinely novel. Every comparable tool (Vavr generators, Freemarker templates, RxJava scripts) uses a template that is *not* valid Java. See [OVERVIEW.md § Market Comparison](OVERVIEW.md#market-comparison--why-this-is-novel) for details.
+See [_docs/reference/status.md](_docs/reference/status.md) for the comparison with other ways of doing this. Do not claim more than that page does: templates in `src/main/permuplate` are read by the Maven plugin and never compiled as they are.
 
 ---
 
@@ -55,9 +55,9 @@ Requires Maven modules built first (`mvn install`) — the plugin depends on `pe
 
 ## The annotations
 
-29 annotations in `permuplate-annotations/`. For per-annotation API detail and usage examples, see [OVERVIEW.md § Annotation API Detail](OVERVIEW.md#annotation-api-detail).
+29 annotations in `permuplate-annotations/`. For per-annotation API detail and usage examples, see [_docs/reference/annotations.md](_docs/reference/annotations.md).
 
-**`from`/`to` are JEXL expression strings**, not int literals — `"3"`, `"${i-1}"`, `"${max}"` are all valid. Named constants resolve in priority order: system properties (`-Dpermuplate.*`) < APT options (`-Apermuplate.*`, APT only) < annotation `strings`. See [OVERVIEW.md § External Property Injection](OVERVIEW.md#external-property-injection).
+**`from`/`to` are JEXL expression strings**, not int literals — `"3"`, `"${i-1}"`, `"${maxArity * 1}"` are all valid. Named constants resolve in priority order: system properties (`-Dpermuplate.*`) < APT options (`-Apermuplate.*`, APT only) < annotation `strings`. Values from outside and `strings` are text: a range needs `${name * 1}`, `max` is taken by the built-in function, and the Maven plugin does not apply `-D` to ranges. See [_docs/how-to/configure.md](_docs/how-to/configure.md).
 
 ---
 
@@ -87,7 +87,7 @@ Annotation string parameters (`type = "Callable${i}"`, `name = "c${i}"`) are opa
 
 Workflow: do the rename → `git diff` to spot changed lines → update the matching annotation strings → rebuild.
 
-This is a known limitation. See [OVERVIEW.md § Roadmap](OVERVIEW.md#possible-roadmap) for ideas on addressing it.
+This is a known limitation. The IntelliJ plugin updates these strings on rename.
 
 ---
 
@@ -119,8 +119,9 @@ Key files: `ExtensionPointTest`, `OOPathTest`, `Filter1Test`,
 
 ## What to read next
 
-- [README.md](README.md) — user-facing overview with examples and quick start
-- [OVERVIEW.md](OVERVIEW.md) — annotation API reference, market comparison, roadmap (user-facing)
+- [README.md](README.md) — short introduction and quick start; the detail is in `_docs/`
+- [_docs/](_docs/) — the published documentation: start, how-to, reference, in use (MVEL and Drools), contributing. Samples marked `sample:`/`generated` are compiled by `DocumentationSamplesTest`; run it after editing them. Conventions: [_docs/contributing/index.md](_docs/contributing/index.md)
+- [docs/ROADMAP.md](docs/ROADMAP.md) — what may come next
 - [ARCHITECTURE.md](ARCHITECTURE.md) — transformation pipeline, module structure, testing strategy (contributor-facing). **Serves as `DESIGN.md` for this project** — `java-git-commit` references to `docs/DESIGN.md` should read `ARCHITECTURE.md` instead.
 - [DECISIONS.md](DECISIONS.md) — non-obvious implementation decisions and past bugs
 - [ADRs](docs/adr/) — formal records of key architectural decisions (ADR-0001..0006 cover DSL sandbox)
@@ -131,7 +132,7 @@ Key files: `ExtensionPointTest`, `OOPathTest`, `Filter1Test`,
 
 ## Blog
 
-Blog posts are Jekyll posts — they must have YAML frontmatter (layout, title, date, phase, phase_label). The site is built with Jekyll from the repo root and deployed to `mdproctor.github.io/permuplate/`.
+Blog posts are Jekyll posts — they must have YAML frontmatter (layout, title, date, phase, phase_label). The site is built with Jekyll from the repo root and deployed to `mvel.github.io/permuplate/`.
 
 **The writing style guide at `~/claude-workspace/writing-styles/blog-technical.md` is mandatory for all blog and diary entries.** Load it in full before drafting any entry. Complete the pre-draft voice classification (I / we / Claude-named) before generating any prose. Do not show a draft without first verifying it against the style guide's "What to Avoid" section.
 
@@ -147,7 +148,7 @@ The guide covers Mark's voice and personality, the three collaboration registers
 ## Work Tracking
 
 **Issue tracking:** enabled
-**GitHub repo:** mdproctor/permuplate
+**GitHub repo:** mvel/permuplate
 **Changelog:** GitHub Releases (run `gh release create --generate-notes` at milestones)
 
 **Automatic behaviours (Claude follows these when this section is present):**

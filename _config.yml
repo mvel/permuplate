@@ -1,7 +1,7 @@
 title: Permuplate
-description: "Java annotation processor that generates type-safe arity permutations from a single compilable template. No external tools. Full IDE support."
+description: "Write one arity as ordinary Java and generate the rest: tuples, functional interfaces and typed builders. Part of the MVEL family."
 baseurl: "/permuplate"
-url: "https://mdproctor.github.io"
+url: "https://mvel.github.io"
 author: Mark Proctor
 
 permalink: /blog/:year/:month/:day/:title/
@@ -12,11 +12,24 @@ kramdown:
 
 plugins:
   - jekyll-feed
+  - jekyll-relative-links
+
+# Links between pages are written as relative .md links, so they also work on GitHub.
+relative_links:
+  enabled: true
+  collections: true
+
+collections:
+  docs:
+    output: true
+    permalink: /docs/:path/
 
 exclude:
   - Gemfile
   - Gemfile.lock
   - DECISIONS.md
+  - README.md
+  - IDEAS.md
   - HANDOFF.md
   - CLAUDE.md
   - pom.xml
@@ -30,7 +43,7 @@ exclude:
   - permuplate-tests
   - permuplate-test-support
   - permuplate-intellij-plugin
-  - docs
+  - docs/
   - snapshots
   - target
   - _site
@@ -44,19 +57,10 @@ defaults:
       layout: post
 
   - scope:
-      path: "README.md"
+      path: ""
+      type: "docs"
     values:
       layout: doc
-      title: "Quick Start"
-      permalink: /quick-start/
-      render_with_liquid: false
-
-  - scope:
-      path: "OVERVIEW.md"
-    values:
-      layout: doc
-      title: "Overview"
-      permalink: /overview/
       render_with_liquid: false
 
   - scope:
@@ -64,5 +68,5 @@ defaults:
     values:
       layout: doc
       title: "Architecture"
-      permalink: /architecture/
+      permalink: /docs/contributing/architecture/
       render_with_liquid: false

@@ -1,67 +1,60 @@
 ---
 layout: default
-title: "One Template. Infinite Arities."
-description: "Permuplate is a Java annotation processor that generates type-safe arity permutations from a single compilable template. No external tools. Full IDE support."
+title: "Write one arity. Generate the rest."
+description: "Permuplate turns one annotated Java class into a whole family: tuples, functional interfaces and typed builders of every size. Part of the MVEL family, usable in any Java project."
 ---
 
-  <!-- ============================================================
-       HERO
-       ============================================================ -->
   <section class="hero">
     <div class="hero-mark-tl"></div>
     <div class="container">
-      <div class="hero-eyebrow">Type-Safe Arity for Java</div>
+      <div class="hero-eyebrow">A code generator for Java, from the MVEL family</div>
 
       <h1 class="hero-headline">
-        One Template.
-        <span class="line2">Infinite Arities.</span>
+        Write one arity.
+        <span class="line2">Generate the rest.</span>
       </h1>
 
       <p class="hero-sub">
-        Scala ships Tuple22, Function22, and the entire functional hierarchy to go with them.
-        Java ships <code style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:#e85d04">BiFunction</code> — then stops.
+        <code>Predicate</code> takes one argument, <code>BiPredicate</code> takes two, and then Java stops.
+        If your library needs three, four or eight typed arguments, you write each version by hand and keep them all in step.
         <br><br>
-        The gap isn't just missing tuple types. It's every <code style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:#e85d04">Callable</code>,
-        <code style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:#e85d04">Function</code>, and builder DSL that should exist for each arity, but doesn't.
-        Any API that grows with the number of typed inputs means maintaining N near-identical classes by hand.
-        <br><br>
-        Permuplate closes that gap. One compilable template — your entire arity-varying
-        infrastructure. Tuples, functional types, stateful builder DSLs. Type-safe.
-        IDE-refactorable. Zero committed generated files.
+        With Permuplate you write one version in Java and mark the parts that grow.
+        The build generates the others, fully typed.
       </p>
 
       <div class="hero-actions">
-        <a href="{{ '/docs/' | relative_url }}" class="btn btn-primary">Get Started →</a>
-        <a href="https://github.com/mdproctor/permuplate" target="_blank" class="btn btn-ghost">View on GitHub →</a>
+        <a href="{{ '/docs/start/getting-started/' | relative_url }}" class="btn btn-primary">Get started</a>
+        <a href="#example" class="btn btn-ghost">See an example</a>
       </div>
 
       <div class="hero-stats">
+        <p class="stat-caption">In the build of MVEL3, measured December 2026</p>
         <div class="hero-stat">
-          <div class="hero-stat-num">1</div>
-          <div class="hero-stat-label">Template file</div>
+          <div class="hero-stat-num">5</div>
+          <div class="hero-stat-label">templates</div>
         </div>
         <div class="hero-stat">
-          <div class="hero-stat-num">8</div>
-          <div class="hero-stat-label">Classes generated</div>
+          <div class="hero-stat-num">47</div>
+          <div class="hero-stat-label">types generated</div>
         </div>
         <div class="hero-stat">
-          <div class="hero-stat-num">0</div>
-          <div class="hero-stat-label">Files committed</div>
+          <div class="hero-stat-num">586</div>
+          <div class="hero-stat-label">lines written</div>
         </div>
         <div class="hero-stat">
-          <div class="hero-stat-num">13</div>
-          <div class="hero-stat-label">Annotations</div>
+          <div class="hero-stat-num">2,274</div>
+          <div class="hero-stat-label">lines generated</div>
         </div>
       </div>
     </div>
 
-    <!-- ONE PLATE, EIGHT PRINTS — full-bleed graphic -->
+    <!-- ONE PLATE, SEVEN PRINTS — full-bleed graphic -->
     <div class="hero-graphic">
-      <svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" aria-label="One template plate on the left, a compile arrow in the centre, eight generated class files cascading to the right">
+      <svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" aria-label="One template plate on the left, a compile arrow in the centre, seven generated class files cascading to the right">
 
         <!-- ── TEMPLATE PLATE ─────────────────────────────── -->
         <text x="119" y="24" font-family="JetBrains Mono,monospace" font-size="11"
-              fill="#555" text-anchor="middle">Join2.java</text>
+              fill="#999" text-anchor="middle">Predicate1.java</text>
 
         <rect x="28" y="32" width="182" height="232" fill="#111" stroke="#e85d04" stroke-width="2.5"/>
 
@@ -107,26 +100,25 @@ description: "Permuplate is a Java annotation processor that generates type-safe
           <line x1="100" y1="20" x2="100" y2="6" stroke="#e85d04" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
           <line x1="136" y1="20" x2="136" y2="6" stroke="#e85d04" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
           <text x="74" y="108" font-family="JetBrains Mono,monospace" font-size="10"
-                fill="#555" text-anchor="middle">mvn compile</text>
+                fill="#999" text-anchor="middle">mvn compile</text>
         </g>
 
         <!-- ── OUTPUT CASCADE (back → front) ──────────────── -->
-        <rect x="565" y="30"  width="125" height="162" fill="#0e0e0e" stroke="#222"    stroke-width="1"/>
         <rect x="549" y="44"  width="125" height="162" fill="#101010" stroke="#242424" stroke-width="1"/>
         <rect x="533" y="58"  width="125" height="162" fill="#111"    stroke="#262626" stroke-width="1"/>
         <rect x="517" y="72"  width="125" height="162" fill="#121212" stroke="#282828" stroke-width="1"/>
         <rect x="501" y="86"  width="125" height="162" fill="#141414" stroke="#2c2c2c" stroke-width="1"/>
         <rect x="485" y="100" width="125" height="162" fill="#161616" stroke="#303030" stroke-width="1"/>
 
-        <!-- card 2 — Join4 -->
+        <!-- card 2 — Predicate3 -->
         <rect x="469" y="114" width="125" height="162" fill="#191919" stroke="#393939" stroke-width="1"/>
         <text x="531" y="109" font-family="JetBrains Mono,monospace" font-size="9"
-              fill="#3e3e3e" text-anchor="middle">Join4.java</text>
+              fill="#888" text-anchor="middle">Predicate3.java</text>
 
-        <!-- card 1 — Join3 (frontmost) -->
+        <!-- card 1 — Predicate2 (frontmost) -->
         <rect x="453" y="128" width="125" height="162" fill="#1c1c1c" stroke="#585858" stroke-width="1.5"/>
         <text x="515" y="123" font-family="JetBrains Mono,monospace" font-size="9"
-              fill="#777" text-anchor="middle">Join3.java</text>
+              fill="#bbb" text-anchor="middle">Predicate2.java</text>
 
         <rect x="466" y="145" width="99" height="5" rx="1" fill="#2c2c2c"/>
         <rect x="466" y="157" width="82" height="5" rx="1" fill="#282828"/>
@@ -136,485 +128,316 @@ description: "Permuplate is a Java annotation processor that generates type-safe
         <rect x="480" y="207" width="50" height="4" rx="1" fill="#252525"/>
         <rect x="466" y="218" width="32" height="4" rx="1" fill="#2c2c2c"/>
 
-        <!-- "8 CLASSES" callout -->
-        <text x="694" y="26" font-family="Bebas Neue,sans-serif" font-size="26"
-              fill="#e85d04" text-anchor="end" letter-spacing="0.04em">8 CLASSES</text>
-        <text x="694" y="42" font-family="Barlow Condensed,sans-serif" font-size="10"
-              font-weight="600" fill="#444" text-anchor="end" letter-spacing="0.2em">GENERATED</text>
+        <!-- "7 INTERFACES" callout -->
+        <text x="850" y="60" font-family="Bebas Neue,sans-serif" font-size="26"
+              fill="#e85d04" text-anchor="end" letter-spacing="0.04em">7 INTERFACES</text>
+        <text x="850" y="78" font-family="Barlow Condensed,sans-serif" font-size="10"
+              font-weight="600" fill="#999" text-anchor="end" letter-spacing="0.2em">GENERATED</text>
 
       </svg>
     </div>
 
   </section>
 
-  <!-- ============================================================
-       THE BOILERPLATE TAX
-       ============================================================ -->
   <section class="section tax-section">
     <div class="container">
       <div class="section-header">
-        <div class="section-label">The Problem</div>
-        <h2>Java's Arity Ceiling</h2>
+        <div class="section-label">The problem</div>
+        <h2>Java's arity ceiling</h2>
       </div>
 
-      <p style="color:var(--muted);max-width:640px;font-size:0.95rem;line-height:1.7;margin-bottom:var(--space-xl)">
-        Java's <code style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--orange)">Function</code> goes to 2 arguments.
-        Its <code style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--orange)">Supplier</code> is unary.
-        Libraries like Vavr (Tuple1–8) and jOOL patch corners of the gap — but any API that
-        <em>varies by arity</em> still forces N hand-maintained classes. That's the ceiling.
-      </p>
+      <div class="lede">
+        <p><em>Arity</em> is the number of inputs something takes. Java has no way to write one type that covers every arity,
+        so libraries that care about types repeat themselves: <code>Tuple1</code> to <code>Tuple8</code>, <code>Function3</code> to <code>Function9</code>.</p>
+      </div>
 
       <div class="tax-grid">
         <div class="tax-col">
           <span class="tax-col-num">01</span>
-          <h3>The Ceiling</h3>
-          <p>Java's built-in functional types stop at 2. No native tuples. No <code style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--orange)">Callable3</code>, no <code style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--orange)">Tuple5</code>, no typed join builder. Hit arity 3 and you're writing these by hand:</p>
+          <h3>Java stops at two</h3>
+          <p>Past <code>BiFunction</code> and <code>BiPredicate</code> you are on your own:</p>
           <ul class="file-list">
-            <li>Join3.java</li>
-            <li>Join4.java</li>
-            <li>Join5.java</li>
-            <li>Join6.java</li>
-            <li>Join7.java</li>
-            <li>Join8.java</li>
-            <li>Join9.java</li>
-            <li>Join10.java</li>
+            <li>Predicate3.java</li>
+            <li>Predicate4.java</li>
+            <li>Predicate5.java</li>
+            <li>Predicate6.java</li>
+            <li>Predicate7.java</li>
+            <li>Predicate8.java</li>
           </ul>
         </div>
 
         <div class="tax-col">
           <span class="tax-col-num">02</span>
-          <h3>All Identical Except</h3>
-          <p>The number. That's it. Every declaration. Every parameter. Every call site.</p>
+          <h3>Only the count differs</h3>
+          <p>Each file is the one before with another letter added, in every signature and every call.</p>
           <div class="diff-block">
-            <span class="diff-old">- class Join2&lt;A, B&gt;</span>
-            <span class="diff-new">+ class Join3&lt;A, B, C&gt;</span>
+            <span class="diff-old">- Predicate2&lt;A, B&gt;</span>
+            <span class="diff-new">+ Predicate3&lt;A, B, C&gt;</span>
             <br>
-            <span class="diff-old">-   Callable2&lt;A, B&gt; c2</span>
-            <span class="diff-new">+   Callable3&lt;A, B, C&gt; c3</span>
+            <span class="diff-old">- test(A a, B b)</span>
+            <span class="diff-new">+ test(A a, B b, C c)</span>
             <br>
-            <span class="diff-old">-   DataSource&lt;Tuple2&lt;A,B&gt;&gt; right</span>
-            <span class="diff-new">+   DataSource&lt;Tuple3&lt;A,B,C&gt;&gt; right</span>
+            <span class="diff-old">- return !test(a, b);</span>
+            <span class="diff-new">+ return !test(a, b, c);</span>
           </div>
         </div>
 
         <div class="tax-col">
           <span class="tax-col-num">03</span>
-          <h3>Every Change</h3>
-          <p>
-            Fix a bug in <code style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:#e85d04">Join3</code>?
-            Fix it in <code style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:#e85d04">Join4</code>,
-            <code style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:#e85d04">Join5</code>...
-            <code style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:#e85d04">Join10</code>.
-            Every time. The tax compounds with every arity added.
-          </p>
-          <p style="margin-top:16px">Permuplate is the fourth option — the one that doesn't hurt.</p>
+          <h3>Every change, every copy</h3>
+          <p>Add a method, and you add it to all of them. Fix a mistake, and you fix it in all of them.</p>
+          <p style="margin-top:16px">The usual ways out are to fall back on <code>Object[]</code> and casts, which gives up the types, or to write a program that prints Java.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============================================================
-       KILLER EXAMPLE — SPLIT SCREEN
-       ============================================================ -->
-  <section class="section example-section">
+  <section class="section example-section" id="example">
     <div class="container">
       <div class="section-header">
-        <div class="section-label">The Killer Example</div>
-        <h2>One Plate, Eight Prints</h2>
+        <div class="section-label">The answer</div>
+        <h2>One template, seven interfaces</h2>
       </div>
 
-      <div class="example-meta">
-        <p style="color:var(--muted);max-width:500px;font-size:0.9rem">
-          The template is a real, compilable Java class. Your IDE can navigate it,
-          refactor it, and type-check it. At compile time, <code style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--orange)">javac</code>
-          generates eight complete, type-safe classes. Type parameters grow in lockstep
-          across the class, its <code style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--orange)">Callable</code>,
-          and its <code style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--orange)">DataSource&lt;Tuple&gt;</code>:
-          <code style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--orange)">&lt;A, B&gt;</code> →
-          <code style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--orange)">&lt;A, B, C&gt;</code> →
-          <code style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--orange)">&lt;A, B, C, D, E, F, G, H, I, J&gt;</code>.
-          No <code style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--orange)">Object</code> anywhere.
-        </p>
-        <div class="example-ratio">
-          <span>1</span>
-          <span class="arrow">→</span>
-          <span>8</span>
-        </div>
+      <div class="lede">
+        <p>The template is an ordinary Java interface with annotations on the parts that grow. The compiler accepts it as it is, and your IDE understands it.</p>
+        <p>Look at the body of <code>fails</code>. You wrote <code>test(a)</code> with nothing marking it, and it became <code>test(a, b, c)</code>. Permuplate works on the structure of the code, so calls follow the parameters they use.</p>
       </div>
 
       <div class="split-screen">
-        <!-- Template panel -->
         <div class="split-panel panel-template">
           <div class="split-label">
-            <span class="split-label-text">The Template</span>
-            <span class="split-label-file">Join2.java</span>
+            <span class="split-label-text">You write</span>
+            <span class="split-label-file">Predicate1.java</span>
           </div>
-          <pre><code class="language-java">@Permute(varName = "i", from = "3", to = "10",
-         className = "Join${i}")
-public class Join2&lt;A,
-        @PermuteTypeParam(varName = "k",
-            from = "2", to = "${i}",
-            name = "${alpha(k)}") B&gt; {
+          <!-- sample:apt home -->
+          <pre><code class="language-java">@Permute(varName = "i", from = "2", to = "8",
+         className = "Predicate${i}")
+public interface Predicate1&lt;
+        @PermuteTypeParam(varName = "k", from = "1", to = "${i}",
+                name = "${alpha(k)}") A&gt; {
 
-    private @PermuteDeclr(
-        type = "Callable${i}&lt;${typeArgList(1,i,\"alpha\")}&gt;",
-        name = "c${i}") Callable2&lt;A, B&gt; c2;
+    boolean test(
+            @PermuteParam(varName = "k", from = "1", to = "${i}",
+                    type = "${alpha(k)}", name = "${lower(k)}") A a);
 
-    private @PermuteDeclr(
-        type = "DataSource&lt;Tuple${i}&lt;${typeArgList(1,i,\"alpha\")}&gt;&gt;")
-        DataSource&lt;Tuple2&lt;A, B&gt;&gt; right;
+    default boolean fails(
+            @PermuteParam(varName = "k", from = "1", to = "${i}",
+                    type = "${alpha(k)}", name = "${lower(k)}") A a) {
+        return !test(a);
+    }
 }</code></pre>
         </div>
 
-        <!-- Generated panel with tabs -->
         <div class="split-panel panel-generated">
           <div class="split-label">
-            <span class="split-label-text">Generates</span>
+            <span class="split-label-text">The build generates</span>
           </div>
           <div class="gen-tabs">
-            <button class="gen-tab active" data-pane="join3">Join3.java</button>
-            <button class="gen-tab" data-pane="join4">Join4.java</button>
-            <button class="gen-tab" data-pane="join10">Join10.java</button>
-            <span class="gen-more">+5 more</span>
+            <button class="gen-tab" data-pane="predicate2">Predicate2</button>
+            <button class="gen-tab active" data-pane="predicate3">Predicate3</button>
+            <button class="gen-tab" data-pane="predicate8">Predicate8</button>
+            <span class="gen-more">and 4 to 7</span>
           </div>
           <div class="gen-content">
-            <div class="gen-pane active" id="join3">
-              <pre><code class="language-java">public class Join3&lt;A, B, C&gt; {
+            <div class="gen-pane" id="predicate2">
+              <!-- generated home Predicate2 -->
+              <pre><code class="language-java">public interface Predicate2&lt;A, B&gt; {
 
-    private Callable3&lt;A, B, C&gt; c3;
-    private DataSource&lt;Tuple3&lt;A, B, C&gt;&gt; right;
+    boolean test(A a, B b);
+
+    default boolean fails(A a, B b) {
+        return !test(a, b);
+    }
 }</code></pre>
             </div>
-            <div class="gen-pane" id="join4">
-              <pre><code class="language-java">public class Join4&lt;A, B, C, D&gt; {
+            <div class="gen-pane active" id="predicate3">
+              <!-- generated home Predicate3 -->
+              <pre><code class="language-java">public interface Predicate3&lt;A, B, C&gt; {
 
-    private Callable4&lt;A, B, C, D&gt; c4;
-    private DataSource&lt;Tuple4&lt;A, B, C, D&gt;&gt; right;
+    boolean test(A a, B b, C c);
+
+    default boolean fails(A a, B b, C c) {
+        return !test(a, b, c);
+    }
 }</code></pre>
             </div>
-            <div class="gen-pane" id="join10">
-              <pre><code class="language-java">public class Join10&lt;A, B, C, D, E, F, G, H, I, J&gt; {
+            <div class="gen-pane" id="predicate8">
+              <!-- generated home Predicate8 -->
+              <pre><code class="language-java">public interface Predicate8&lt;A, B, C, D, E, F, G, H&gt; {
 
-    private Callable10&lt;A, B, C, D, E, F, G, H, I, J&gt; c10;
-    private DataSource&lt;
-        Tuple10&lt;A, B, C, D, E, F, G, H, I, J&gt;&gt; right;
+    boolean test(A a, B b, C c, D d,
+            E e, F f, G g, H h);
+
+    default boolean fails(A a, B b, C c, D d,
+            E e, F f, G g, H h) {
+        return !test(a, b, c, d, e, f, g, h);
+    }
 }</code></pre>
             </div>
           </div>
         </div>
+      </div>
+
+      <div class="section-actions">
+        <a href="{{ '/docs/start/getting-started/' | relative_url }}" class="btn btn-primary">Build this one yourself</a>
       </div>
     </div>
   </section>
 
-  <!-- ============================================================
-       WHAT YOU CAN BUILD
-       ============================================================ -->
   <section class="section why-section">
     <div class="container">
       <div class="section-header">
-        <div class="section-label">The Scope</div>
-        <h2>One Pattern. Every Arity.</h2>
+        <div class="section-label">What you can build</div>
+        <h2>Anything that grows by one</h2>
       </div>
-
-      <p style="color:var(--muted);max-width:620px;font-size:0.95rem;line-height:1.7;margin-bottom:var(--space-xl)">
-        Permuplate isn't a tuple library — it's the tool that lets you build your own.
-        Any type whose signature grows with the number of inputs is a template waiting to be written.
-      </p>
 
       <div class="features-grid">
         <div class="feature-item">
-          <span class="feature-tag">01</span>
-          <h3>Tuple Families</h3>
+          <h3>Tuples</h3>
           <p>
-            <code>Tuple2&lt;A,B&gt;</code> through <code>TupleN&lt;A,…,N&gt;</code>.
-            Type-safe multi-value containers with full IDE navigation.
-            One record template. The whole family generated at compile time.
+            As records in a few lines, or as classes where a <code>Tuple3</code> is also a <code>Tuple2</code>.
           </p>
+          <p><a href="{{ '/docs/how-to/tuples/' | relative_url }}">Build tuples</a></p>
         </div>
         <div class="feature-item">
-          <span class="feature-tag">02</span>
-          <h3>Functional Infrastructure</h3>
+          <h3>Functional interfaces</h3>
           <p>
-            <code>Callable1</code> through <code>CallableN</code>.
-            <code>Function</code>, <code>Consumer</code>, <code>Supplier</code> — every
-            variant Java stops short of. All type-checked, all refactorable, all from one template each.
+            <code>Function</code>, <code>Predicate</code> and <code>Consumer</code> past two arguments, with <code>andThen</code> and <code>negate</code>.
           </p>
+          <p><a href="{{ '/docs/how-to/functional-interfaces/' | relative_url }}">Build functional interfaces</a></p>
         </div>
         <div class="feature-item">
-          <span class="feature-tag">03</span>
-          <h3>Complete DSLs</h3>
+          <h3>Typed builders</h3>
           <p>
-            Stateful builder chains where each step adds a type parameter and the
-            compiler enforces arity. Rule engines. Query builders. Domain APIs.
-            What would take thousands of lines of boilerplate is now one template file.
+            Fluent chains where each call adds a type, and the compiler remembers all of them to the end.
           </p>
+          <p><a href="{{ '/docs/how-to/builders/' | relative_url }}">Build a fluent builder</a></p>
         </div>
+      </div>
+      <div class="section-actions">
+        <a href="{{ '/docs/' | relative_url }}#how-to-guides" class="btn btn-ghost">All how-to guides</a>
       </div>
     </div>
   </section>
 
-  <!-- ============================================================
-       GETTING STARTED
-       ============================================================ -->
-  <section class="section install-section">
+  <section class="section tax-section" id="mvel">
     <div class="container">
       <div class="section-header">
-        <div class="section-label">Get Started</div>
-        <h2>Clone &amp; Build</h2>
-        <p class="section-intro">Permuplate is not yet on Maven Central — a public release is coming soon. For now, clone and install locally.</p>
+        <div class="section-label">Where it is used</div>
+        <h2>Part of the MVEL family</h2>
       </div>
 
-      <div class="install-steps">
-        <div class="install-step">
-          <div class="install-step-num">01</div>
-          <div class="install-step-body">
-            <h3>Clone and install</h3>
-            <pre><code class="language-bash">git clone https://github.com/mdproctor/permuplate.git
-cd permuplate
-mvn install -DskipTests</code></pre>
-          </div>
-        </div>
+      <div class="lede">
+        <p><a href="https://github.com/mvel/mvel">MVEL</a> is an expression language for Java. MVEL3 compiles expressions to typed Java, so it needs real types for every number of values. Permuplate generates them, in MVEL3's normal build.</p>
+      </div>
 
-        <div class="install-step">
-          <div class="install-step-num">02</div>
-          <div class="install-step-body">
-            <h3>Add the processor to your Maven build</h3>
-            <pre><code class="language-xml">&lt;plugin&gt;
-  &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
-  &lt;artifactId&gt;maven-compiler-plugin&lt;/artifactId&gt;
-  &lt;configuration&gt;
-    &lt;annotationProcessorPaths&gt;
-      &lt;path&gt;
-        &lt;groupId&gt;org.mvel.permuplate&lt;/groupId&gt;
-        &lt;artifactId&gt;permuplate-processor&lt;/artifactId&gt;
-        &lt;version&gt;1.0.0-alpha1&lt;/version&gt;
-      &lt;/path&gt;
-    &lt;/annotationProcessorPaths&gt;
-  &lt;/configuration&gt;
-&lt;/plugin&gt;</code></pre>
-          </div>
+      <div class="family-grid">
+        <div>
+          <h3>Walking objects, with types</h3>
+          <p>OOPath walks through nested objects, filtering on the way. Each <code>path</code> returns a different generated builder that knows one more type, so a wrong step does not compile:</p>
+          <pre><code class="language-java">List&lt;Doctor&gt; results = OOPath.&lt;Hospital&gt;query()
+        .path(Hospital::departments)
+        .path(Department::teams)
+        .path(Team::members)
+        .&lt;Doctor&gt;select()
+        .where(d -&gt; d.salary() &gt; 130000)
+        .toList(sampleHospital());</code></pre>
+          <p style="margin-top:var(--space-md)"><a href="{{ '/docs/in-use/mvel/' | relative_url }}">How MVEL3 uses Permuplate</a></p>
         </div>
-
-        <div class="install-step">
-          <div class="install-step-num">03</div>
-          <div class="install-step-body">
-            <h3>Add the annotations dependency</h3>
-            <pre><code class="language-xml">&lt;dependency&gt;
-  &lt;groupId&gt;org.mvel.permuplate&lt;/groupId&gt;
-  &lt;artifactId&gt;permuplate-annotations&lt;/artifactId&gt;
-  &lt;version&gt;1.0.0-alpha1&lt;/version&gt;
-  &lt;scope&gt;provided&lt;/scope&gt;
-&lt;/dependency&gt;</code></pre>
-          </div>
+        <div>
+          <h3>What MVEL3 generates</h3>
+          <ul class="family-list">
+            <li>Typed groups of values <b>Tuple1–8</b></li>
+            <li>Traversal and evaluation <b>Function1–8</b></li>
+            <li>Filters <b>Predicate1–8</b></li>
+            <li>Actions <b>Consumer1–8</b></li>
+            <li>OOPath builders <b>PathBuilder1–8</b></li>
+            <li>Reusable paths <b>TypedPath2–8</b></li>
+          </ul>
         </div>
+      </div>
 
-        <div class="install-step install-step--coming-soon">
-          <div class="install-step-num">—</div>
-          <div class="install-step-body">
-            <h3>Maven Central <span class="badge-soon">Coming Soon</span></h3>
-            <p>A public release on Maven Central is planned. Watch the <a href="https://github.com/mdproctor/permuplate" target="_blank">GitHub repo</a> for updates.</p>
-          </div>
+      <div class="family-grid" style="margin-top:var(--space-xl)">
+        <div class="family-note">
+          <h3>Next: Drools</h3>
+          <p>A rule engine joins facts one after another, so its join nodes exist for every number of facts on the left and every size of input on the right. The plan is to generate all of those nodes, with their logic.</p>
+          <p>Today the work is early: Permuplate generates rule-builder classes on a development branch, and released Drools does not use it yet. <a href="{{ '/docs/in-use/drools/' | relative_url }}">What exists and what is planned</a></p>
+        </div>
+        <div class="family-note">
+          <h3>And your library</h3>
+          <p>Permuplate does not depend on MVEL, and nothing in it is specific to MVEL or rules. It is a build tool: your compiled code has no dependency on either.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============================================================
-       WHY IT'S DIFFERENT
-       ============================================================ -->
   <section class="section why-section">
     <div class="container">
       <div class="section-header">
-        <div class="section-label">The Differentiator</div>
-        <h2>Still Valid Java</h2>
+        <div class="section-label">How it works</div>
+        <h2>Only at build time</h2>
       </div>
 
-      <p style="color:var(--muted);max-width:620px;font-size:0.95rem;line-height:1.7;margin-bottom:var(--space-xl)">
-        Every other generator — Freemarker templates, Python scripts, Groovy code-gen —
-        uses a template that is <em>not</em> valid Java. Your IDE can't navigate it,
-        refactor it, or type-check it. When you rename a field, the generated classes break silently.
-        Permuplate templates ARE valid, compilable Java. The same tools you already trust —
-        the compiler, the IDE, Find Usages, Rename — all work, because the template is
-        just Java.
-      </p>
-
-      <table class="comparison-table">
-        <thead>
-          <tr>
-            <th>Approach</th>
-            <th>Template is valid Java?</th>
-            <th>IDE refactor support?</th>
-            <th>No committed generated files?</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Vavr / RxJava scripts</td>
-            <td><span class="check-no">✗</span></td>
-            <td><span class="check-no">✗</span></td>
-            <td><span class="check-no">✗</span></td>
-          </tr>
-          <tr>
-            <td>Freemarker + Maven</td>
-            <td><span class="check-no">✗</span></td>
-            <td><span class="check-no">✗</span></td>
-            <td><span class="check-no">✗</span></td>
-          </tr>
-          <tr>
-            <td>JavaPoet</td>
-            <td><span class="check-no">—</span></td>
-            <td><span class="check-no">✗</span></td>
-            <td><span class="check-yes">✓</span></td>
-          </tr>
-          <tr>
-            <td>Lombok</td>
-            <td><span class="check-yes">✓</span></td>
-            <td><span class="check-no">Partial</span></td>
-            <td><span class="check-yes">✓</span></td>
-          </tr>
-          <tr class="highlight">
-            <td>Permuplate</td>
-            <td><span class="check-yes">✓ Yes</span></td>
-            <td><span class="check-yes">✓ Yes</span></td>
-            <td><span class="check-yes">✓ Yes</span></td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="features-grid mt-xl">
+      <div class="features-grid">
         <div class="feature-item">
-          <span class="feature-tag">01</span>
-          <h3>IDE Native</h3>
+          <h3>Two ways to run</h3>
           <p>
-            Full IntelliJ and VS Code support. Navigate the template like any Java file.
-            Set breakpoints. Use Find Usages. Rename a field and Permuplate propagates
-            the change through every generated arity automatically.
+            As an annotation processor inside <code>javac</code>, or as a Maven plugin when you want nested classes or one family built from another.
           </p>
+          <p><a href="{{ '/docs/start/setup/' | relative_url }}">Choose one</a></p>
         </div>
         <div class="feature-item">
-          <span class="feature-tag">02</span>
-          <h3>Zero Runtime</h3>
+          <h3>Checked by the compiler</h3>
           <p>
-            Pure compile-time generation via standard <code>javac</code>.
-            No runtime dependencies. No classpath pollution. Generated classes live
-            in <code>target/</code> — never committed to source control.
+            Every generated class is compiled with your code. Names inside annotations are text, so a rename can miss them, but the build then fails. It does not reach your users.
           </p>
+          <p><a href="{{ '/docs/start/concepts/' | relative_url }}#what-is-checked-and-when">What is checked, and when</a></p>
         </div>
         <div class="feature-item">
-          <span class="feature-tag">03</span>
-          <h3>JEXL Expressions</h3>
+          <h3>Nothing left behind</h3>
           <p>
-            Fully programmable loop bounds. <code>from="${min}"</code>,
-            <code>to="${max * 2}"</code>. Inject from system properties at build time.
-            Named string constants, built-in functions <code>alpha()</code>,
-            <code>lower()</code>, cross-product generation — all in the annotation.
+            Generated files stay in <code>target/</code>, so there is nothing to commit. There is no run-time library.
           </p>
+          <p><a href="{{ '/docs/start/concepts/' | relative_url }}">Core concepts</a></p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============================================================
-       ANNOTATION ROSTER
-       ============================================================ -->
-  <section class="section roster-section">
+  <section class="section tax-section">
     <div class="container">
       <div class="section-header">
-        <div class="section-label">The Toolbox</div>
-        <h2>Thirteen Tools. One Goal.</h2>
+        <div class="section-label">Is it for you?</div>
+        <h2>When to use it</h2>
       </div>
 
-      <div class="annotation-roster">
-        <div class="roster-header">
-          <div class="roster-col-head">Annotation</div>
-          <div class="roster-col-head">Placed on</div>
-          <div class="roster-col-head">What it does</div>
+      <div class="fit-grid">
+        <div>
+          <h3>A good fit</h3>
+          <ul>
+            <li>You maintain a library or DSL whose types come in numbered families.</li>
+            <li>The types matter to the people calling it.</li>
+            <li>The versions differ in how many, and hardly in what they do.</li>
+            <li>You build with Maven, on Java 17 or later.</li>
+          </ul>
         </div>
-
-        <div class="roster-row">
-          <div class="roster-cell"><span class="annot-name">@Permute</span></div>
-          <div class="roster-cell"><span class="roster-on">class / method</span></div>
-          <div class="roster-cell"><span class="roster-desc">Declares the permutation loop. The master switch — drives the outer <code style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--orange)">i</code> iteration from <code style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--orange)">from</code> to <code style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--orange)">to</code>, generating one class per value.</span></div>
+        <div>
+          <h3>Better without it</h3>
+          <ul>
+            <li>You need two or three sizes and they will not change. Write them.</li>
+            <li>All the arguments have one type. Use varargs or a list.</li>
+            <li>You need a stable release from Maven Central. Permuplate is an alpha, available from GitHub Packages or built from source.</li>
+          </ul>
         </div>
-
-        <div class="roster-row">
-          <div class="roster-cell"><span class="annot-name">@PermuteVar</span></div>
-          <div class="roster-cell"><span class="roster-on">nested on @Permute</span></div>
-          <div class="roster-cell"><span class="roster-desc">Adds extra integer loop axes for cross-product generation. <code style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--orange)">BiCallable${i}x${k}</code> produces 9 classes from one template.</span></div>
-        </div>
-
-        <div class="roster-row">
-          <div class="roster-cell"><span class="annot-name">@PermuteDeclr</span></div>
-          <div class="roster-cell"><span class="roster-on">field / param / for-each</span></div>
-          <div class="roster-cell"><span class="roster-desc">Renames type and identifier per permutation value. Scope-aware: field renames propagate class-wide; for-each variable renames are contained to the loop body.</span></div>
-        </div>
-
-        <div class="roster-row">
-          <div class="roster-cell"><span class="annot-name">@PermuteParam</span></div>
-          <div class="roster-cell"><span class="roster-on">method / constructor param</span></div>
-          <div class="roster-cell"><span class="roster-desc">Expands one sentinel parameter into a full generated sequence. Automatically rewrites every call site where the sentinel appears as an argument — no annotation at the call site required.</span></div>
-        </div>
-
-        <div class="roster-row">
-          <div class="roster-cell"><span class="annot-name">@PermuteTypeParam</span></div>
-          <div class="roster-cell"><span class="roster-on">type parameter</span></div>
-          <div class="roster-cell"><span class="roster-desc">Expands a sentinel type parameter into a sequence. <code style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--orange)">&lt;A&gt;</code> becomes <code style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--orange)">&lt;A, B, C&gt;</code>. Implicit when using <code style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--orange)">T${j}</code> naming convention.</span></div>
-        </div>
-
-        <div class="roster-row">
-          <div class="roster-cell"><span class="annot-name">@PermuteConst</span></div>
-          <div class="roster-cell"><span class="roster-on">field / local var</span></div>
-          <div class="roster-cell"><span class="roster-desc">Replaces an initializer with the evaluated JEXL expression. <code style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--orange)">@PermuteConst("${i}") int ARITY = 2;</code> becomes <code style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--orange)">int ARITY = 3;</code> in Join3.</span></div>
-        </div>
-
-        <div class="roster-row">
-          <div class="roster-cell"><span class="annot-name">@PermuteValue</span></div>
-          <div class="roster-cell"><span class="roster-on">field / var / method</span></div>
-          <div class="roster-cell"><span class="roster-desc">Superset of @PermuteConst. Replaces the RHS of any assignment statement at a given index position in a method body — not just initializers.</span></div>
-        </div>
-
-        <div class="roster-row">
-          <div class="roster-cell"><span class="annot-name">@PermuteReturn</span></div>
-          <div class="roster-cell"><span class="roster-on">method</span></div>
-          <div class="roster-cell"><span class="roster-desc">Controls the return type per permutation value. Enables stateful builder chains where each <code style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--orange)">.join()</code> returns the next step type with an additional type parameter.</span></div>
-        </div>
-
-        <div class="roster-row">
-          <div class="roster-cell"><span class="annot-name">@PermuteMethod</span></div>
-          <div class="roster-cell"><span class="roster-on">method</span></div>
-          <div class="roster-cell"><span class="roster-desc">Generates multiple overloads from one method using an inner loop variable. Leaf classes automatically drop the method when the range is empty — no compile error.</span></div>
-        </div>
-
-        <div class="roster-row">
-          <div class="roster-cell"><span class="annot-name">@PermuteExtends</span></div>
-          <div class="roster-cell"><span class="roster-on">class</span></div>
-          <div class="roster-cell"><span class="roster-desc">Explicit control over the extends/implements clause. Implicit same-N expansion fires automatically for standard <code style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--orange)">T${j}</code> naming — use this only when inference doesn't apply.</span></div>
-        </div>
-
-        <div class="roster-row">
-          <div class="roster-cell"><span class="annot-name">@PermuteCase</span></div>
-          <div class="roster-cell"><span class="roster-on">method / constructor</span></div>
-          <div class="roster-cell"><span class="roster-desc">Expands a switch statement by inserting new cases per inner-loop value, fully inlined. The seed case and default are preserved; new cases appear before default.</span></div>
-        </div>
-
-        <div class="roster-row">
-          <div class="roster-cell"><span class="annot-name">@PermuteStatements</span></div>
-          <div class="roster-cell"><span class="roster-on">method / constructor</span></div>
-          <div class="roster-cell"><span class="roster-desc">Inserts generated statements at the first or last position in a method body. Works with or without an inner loop. Applied after @PermuteValue.</span></div>
-        </div>
-
-        <div class="roster-row">
-          <div class="roster-cell"><span class="annot-name">@PermuteImport</span></div>
-          <div class="roster-cell"><span class="roster-on">class (repeatable)</span></div>
-          <div class="roster-cell"><span class="roster-desc">Adds a JEXL-evaluated import statement to each generated class. Essential when generated types reference classes whose import can't be derived from the template's own imports.</span></div>
-        </div>
+      </div>
+      <div class="section-actions">
+        <a href="{{ '/docs/start/getting-started/' | relative_url }}" class="btn btn-primary">Get started</a>
+        <a href="{{ '/docs/reference/status/' | relative_url }}" class="btn btn-ghost">Status and limits</a>
       </div>
     </div>
   </section>
 
-  <!-- ============================================================
-       BLOG PREVIEW
-       ============================================================ -->
   <section class="section blog-section">
     <div class="container">
       <div class="section-header">
@@ -654,7 +477,7 @@ mvn install -DskipTests</code></pre>
           const pane = document.getElementById(paneId);
           if (pane) {
             pane.classList.add('active');
-            pane.querySelectorAll('code:not(.hljs)').forEach(el => hljs.highlightElement(el));
+            if (window.hljs) pane.querySelectorAll('code:not(.hljs)').forEach(el => hljs.highlightElement(el));
           }
         });
       });

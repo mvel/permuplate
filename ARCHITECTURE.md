@@ -2,7 +2,7 @@
 ---
 # Permuplate — Architecture Reference
 
-Contributor guide to the processor internals. For the annotation API reference, see [OVERVIEW.md](OVERVIEW.md).
+Contributor guide to the processor internals. For the annotation API reference, see [Annotations](_docs/reference/annotations.md).
 
 ---
 

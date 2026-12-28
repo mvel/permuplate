@@ -7,3 +7,4 @@ target/
 .superpowers/
 _site/
 .plan
+.jekyll-cache/

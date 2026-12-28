@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% if page.title %}{{ page.title }} — {% endif %}Permuplate</title>
+  <title>{% if page.url == '/' %}Permuplate: {{ page.title }}{% elsif page.title %}{{ page.title }} — Permuplate{% else %}Permuplate{% endif %}</title>
   <meta name="description" content="{{ page.description | default: site.description | strip_html | normalize_whitespace | truncate: 160 }}" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,7 +19,7 @@
   <nav class="nav">
     <div class="nav-inner">
       <a href="{{ '/' | relative_url }}" class="nav-logo">
-        Permu<span>plate</span>
+        <div>Permu<span>plate</span></div>
         <svg class="nav-logo-glyph" viewBox="0 0 160 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <rect x="1" y="2" width="32" height="40" fill="#111" stroke="#e85d04" stroke-width="1.5"/>
           <rect x="7" y="8"  width="2" height="12" fill="#e85d04" opacity="0.9"/>
@@ -45,9 +45,10 @@
       </a>
       <ul class="nav-links">
         <li><a href="{{ '/docs/' | relative_url }}">Docs</a></li>
-        <li><a href="{{ '/blog/' | relative_url }}">Blog</a></li>
-        <li><a href="https://github.com/mdproctor/permuplate" target="_blank">GitHub</a></li>
-        <li><a href="{{ '/docs/' | relative_url }}" class="nav-cta">Get Started →</a></li>
+        <li class="nav-wide"><a href="{{ '/docs/in-use/mvel/' | relative_url }}">In MVEL</a></li>
+        <li class="nav-wide"><a href="{{ '/blog/' | relative_url }}">Blog</a></li>
+        <li class="nav-wide"><a href="https://github.com/mvel/permuplate">GitHub</a></li>
+        <li><a href="{{ '/docs/start/getting-started/' | relative_url }}" class="nav-cta">Get started</a></li>
       </ul>
     </div>
   </nav>
@@ -62,11 +63,11 @@
         <a href="{{ '/' | relative_url }}">Home</a>
         <a href="{{ '/docs/' | relative_url }}">Docs</a>
         <a href="{{ '/blog/' | relative_url }}">Blog</a>
-        <a href="https://github.com/mdproctor/permuplate" target="_blank">GitHub</a>
-        <a href="https://github.com/mdproctor/permuplate/blob/main/LICENSE" target="_blank">Apache 2.0</a>
+        <a href="https://github.com/mvel/permuplate">GitHub</a>
+        <a href="https://github.com/mvel/mvel">MVEL</a>
       </div>
       <div class="footer-bottom">
-        <span class="footer-copy">Permuplate — Java annotation processor for arity permutations.</span>
+        <span class="footer-copy">Part of the MVEL family. Usable in any Java project.</span>
         <span class="footer-license">Apache-2.0</span>
       </div>
     </div>
@@ -78,6 +79,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
+      if (!window.hljs) return;
       document.querySelectorAll('pre code').forEach(function(el) {
         hljs.highlightElement(el);
       });
